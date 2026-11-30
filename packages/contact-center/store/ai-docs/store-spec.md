@@ -52,6 +52,8 @@ TypeScript 5.6.3, MobX 6.13.5 (`makeAutoObservable`, `observable.ref`, `runInAct
 
 ## Folder / Package Structure
 
+See the [npm release guide](../../../../ai-docs/RELEASING.md) for store release and verification steps.
+
 ```
 packages/contact-center/store/src/
 ├── index.ts                 # Barrel: default StoreWrapper instance + re-export of types & task-utils
@@ -583,7 +585,7 @@ stored `legacyAuxCodeId`, and finally the shared Available `DEFAULT_CODE` (`'0'`
 fallback consistent with login and state-change handling while preserving an existing wellness or Idle code.
 Evidence: `src/storeEventsWrapper.ts` (`captureWellnessSession`).
 
-The store consumes the existing public Wellness Break symbols from `@webex/contact-center` 3.12.0-next.131.
+The store consumes the existing public Wellness Break symbols from `@webex/contact-center` 3.13.0-next.5.
 The registration session projection requires the companion SDK change and a later published package.
 It does not consume an AI Assistant RTD status event. See
 [`agent-wellness-break-intake.md`](../../../../ai-docs/features/agent-wellness-break-intake.md).
@@ -598,3 +600,12 @@ It does not consume an AI Assistant RTD status event. See
 | `STORE-R-042` | `agent:stationLoginSuccess`, `agent:reloginSuccess`, and unified `agent:stateChange` supply `channelStates` snapshots for V2; V1 events omit them and clear the map. Registration-level listeners capture restoration events before `register()` resolves. Logout, matched session eviction, and SDK-instance replacement clear the observables. | `src/storeEventsWrapper.ts` | `tests/storeEventsWrapper.ts` covers channel-state handlers and event registration; `tests/store.ts` covers refresh and reset. |
 
 `store.types.ts` defines the `ChannelType` and `AgentChannelTypeStates` shapes in the store package, aligned with the companion SDK types. Channel state comes from existing login, relogin, and state-change events; configured capacity remains in the multimedia profile.
+
+## Browser voice readiness addendum (CAI-8629)
+
+The store type barrel re-exports the SDK-owned `VOICE_CONNECTION_EVENTS`,
+`VOICE_CONNECTION_STATUS`, and line/Mobius/snapshot types so widgets consume this contract
+without importing the SDK directly. `IContactCenter` includes `getVoiceConnectionState()`;
+widgets subscribe to the event and read this snapshot through `store.cc`. The installed
+SDK dependency is `3.13.0-next.5`. Evidence: `src/store.types.ts`, `package.json`, and the
+installed SDK declarations.

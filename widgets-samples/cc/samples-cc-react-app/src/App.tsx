@@ -11,8 +11,15 @@ import {
   OutdialCall,
   RealTimeTranscript,
 } from '@webex/cc-widgets';
+import {UserStateComponent} from '@webex/cc-components';
 import {AIAssistant, type WellnessBreakOverlayTarget} from '@webex/cc-ai-assistant';
-import {ERROR_TRIGGERING_IDLE_CODES} from '@webex/cc-store';
+import {
+  ERROR_TRIGGERING_IDLE_CODES,
+  VOICE_CONNECTION_STATUS,
+  VoiceLineStatus,
+  VoiceMobiusSocketStatus,
+  type VoiceConnectionState,
+} from '@webex/cc-store';
 import Webex from 'webex';
 import {
   ThemeProvider,
@@ -43,6 +50,38 @@ const defaultWidgets = {
   aiAssistant: false,
 };
 
+const voiceReadinessScenarios = {
+  ready: {
+    status: VOICE_CONNECTION_STATUS.READY,
+    lineStatus: VoiceLineStatus.REGISTERED,
+    mobiusSocketStatus: VoiceMobiusSocketStatus.CONNECTED,
+  },
+  connecting: {
+    status: VOICE_CONNECTION_STATUS.UNAVAILABLE,
+    lineStatus: VoiceLineStatus.CONNECTING,
+    mobiusSocketStatus: VoiceMobiusSocketStatus.UNKNOWN,
+  },
+  reconnecting: {
+    status: VOICE_CONNECTION_STATUS.UNAVAILABLE,
+    lineStatus: VoiceLineStatus.RECONNECTING,
+    mobiusSocketStatus: VoiceMobiusSocketStatus.DISCONNECTED,
+  },
+  unavailable: {
+    status: VOICE_CONNECTION_STATUS.UNAVAILABLE,
+    lineStatus: VoiceLineStatus.ERROR,
+    mobiusSocketStatus: VoiceMobiusSocketStatus.DISCONNECTED,
+    reason: 'Sample preview: browser voice unavailable',
+    retryable: true,
+  },
+  notRequired: {
+    status: VOICE_CONNECTION_STATUS.NOT_REQUIRED,
+    lineStatus: VoiceLineStatus.UNKNOWN,
+    mobiusSocketStatus: VoiceMobiusSocketStatus.NOT_IN_USE,
+  },
+} satisfies Record<string, VoiceConnectionState>;
+
+type VoiceReadinessScenario = keyof typeof voiceReadinessScenarios;
+
 type WellnessBreakOverlayMode = 'viewport' | 'assistant' | 'custom';
 
 const wellnessBreakOverlayDescriptions: Record<WellnessBreakOverlayMode, string> = {
@@ -66,8 +105,10 @@ function App() {
       return defaultWidgets;
     }
   });
-  // Initialize accessToken from local storage if available
-  const [accessToken, setAccessToken] = useState('');
+  // DEV ONLY: persist token in sessionStorage so page refresh skips re-login
+  const [accessToken, setAccessToken] = useState(() => {
+    return sessionStorage.getItem('__dev_access_token') ?? '';
+  });
   const [currentTheme, setCurrentTheme] = useState(() => {
     const savedTheme = window.localStorage.getItem('currentTheme');
     return savedTheme ? savedTheme : store.currentTheme;
@@ -79,6 +120,11 @@ function App() {
   const [showRejectedPopup, setShowRejectedPopup] = useState(false);
   const [rejectedReason, setRejectedReason] = useState('');
   const [selectedState, setSelectedState] = useState('');
+  const [voiceReadinessScenario, setVoiceReadinessScenario] = useState<VoiceReadinessScenario>('ready');
+  const [showVoiceReadinessPreview, setShowVoiceReadinessPreview] = useState(false);
+  const [voicePreviewDialogOpen, setVoicePreviewDialogOpen] = useState(false);
+  const [voiceLossSimulationPending, setVoiceLossSimulationPending] = useState(false);
+  const [voicePreviewCurrentState, setVoicePreviewCurrentState] = useState<string>();
   const [showOutdialFailedModal, setShowOutdialFailedModal] = useState(false);
   const [outdialFailedReason, setOutdialFailedReason] = useState('');
   const [isAddressBookEnabled, setIsAddressBookEnabled] = useState(true);
@@ -88,6 +134,19 @@ function App() {
   const [loginType, setLoginType] = useState('token');
   const [showAgentProfile, setShowAgentProfile] = useState(false);
   const [doStationLogout, setDoStationLogout] = useState(true);
+
+  useEffect(() => {
+    if (!voiceLossSimulationPending) return undefined;
+
+    const timeoutId = window.setTimeout(() => {
+      const defaultIdleCode = store.idleCodes.find((idleCode) => idleCode.isDefault);
+      if (defaultIdleCode) setVoicePreviewCurrentState(defaultIdleCode.id);
+      setVoicePreviewDialogOpen(true);
+      setVoiceLossSimulationPending(false);
+    }, 2000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [voiceLossSimulationPending]);
 
   const [collapsedTasks, setCollapsedTasks] = React.useState([]);
   const [showLoader, setShowLoader] = useState(false);
@@ -153,20 +212,43 @@ function App() {
     playNotificationSound();
   };
 
+  // DEV ONLY: persist + auto-init on refresh
   useEffect(() => {
     // Remove token persisted by older sample builds — no longer read or written (SPARK-833336)
     window.localStorage.removeItem('accessToken');
 
+    let tokenToUse = accessToken;
+
     if (window.location.hash) {
       const urlParams = new URLSearchParams(window.location.hash.replace('#', '?'));
+      const hashToken = urlParams.get('access_token');
 
-      const accessToken = urlParams.get('access_token');
-
-      if (accessToken) {
-        setAccessToken(accessToken);
-        // Clear the hash from the URL to remove the token from browser history
+      if (hashToken) {
+        tokenToUse = hashToken;
+        setAccessToken(hashToken);
         window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
       }
+    }
+
+    // Save token for session persistence
+    if (tokenToUse) {
+      sessionStorage.setItem('__dev_access_token', tokenToUse);
+    }
+
+    // Auto-init SDK when a saved token is available (skip if already initializing via hash)
+    if (tokenToUse && !isSdkReady) {
+      setShowLoader(true);
+      store
+        .init({webexConfig, access_token: tokenToUse})
+        .then(() => {
+          setIsSdkReady(true);
+          setShowLoader(false);
+        })
+        .catch((error) => {
+          console.error('Auto-init failed (token may have expired):', error);
+          setShowLoader(false);
+          sessionStorage.removeItem('__dev_access_token');
+        });
     }
   }, []);
 
@@ -619,7 +701,10 @@ function App() {
                     {loginType === 'token' && (
                       <div>
                         <span>Your access token: </span>
-                        <input type="text" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} />
+                        <input type="text" value={accessToken} onChange={(e) => {
+                          setAccessToken(e.target.value);
+                          sessionStorage.setItem('__dev_access_token', e.target.value);
+                        }} />
                       </div>
                     )}
                     {loginType === 'oauth' && (
@@ -876,6 +961,7 @@ function App() {
               <Button
                 disabled={accessToken.trim() === ''}
                 onClick={() => {
+                  sessionStorage.setItem('__dev_access_token', accessToken);
                   setShowLoader(true);
                   store
                     .init({webexConfig, access_token: accessToken})
@@ -1099,6 +1185,77 @@ function App() {
                           <fieldset className="fieldset">
                             <legend className="legend-box">User State</legend>
                             <UserState onStateChange={onStateChange} />
+                            <div className="voice-readiness-preview" data-testid="samples:voice-readiness-preview">
+                              <Checkbox
+                                label="Show simulated voice readiness preview"
+                                checked={showVoiceReadinessPreview}
+                                onChange={(e) => setShowVoiceReadinessPreview(Boolean(e?.target?.checked))}
+                                data-testid="samples:toggle-voice-readiness-preview"
+                              />
+                              {showVoiceReadinessPreview && (
+                                <>
+                                  <h4>Browser voice readiness preview</h4>
+                                  <p>
+                                    Preview only. This does not change the SDK connection or agent state. Select a state for
+                                    its UI, or simulate a two-second voice loss to preview the default-idle transition and
+                                    recovery dialog.
+                                  </p>
+                                  <Select
+                                    label="Simulated browser voice state"
+                                    value={voiceReadinessScenario}
+                                    onChange={(e: CustomEvent) => {
+                                      const scenario = e.detail.value as VoiceReadinessScenario;
+                                      if (scenario in voiceReadinessScenarios) {
+                                        setVoiceReadinessScenario(scenario);
+                                        setVoicePreviewCurrentState(undefined);
+                                        setVoicePreviewDialogOpen(scenario === 'unavailable');
+                                        setVoiceLossSimulationPending(false);
+                                      }
+                                    }}
+                                  >
+                                    <Option value="ready" label="Ready">Ready</Option>
+                                    <Option value="connecting" label="Connecting">Connecting</Option>
+                                    <Option value="reconnecting" label="Reconnecting">Reconnecting</Option>
+                                    <Option value="unavailable" label="Unavailable">Unavailable</Option>
+                                    <Option value="notRequired" label="Not required">Not required</Option>
+                                  </Select>
+                                  <Button
+                                    size={32}
+                                    variant="primary"
+                                    type="button"
+                                    disabled={voiceLossSimulationPending}
+                                    onClick={() => {
+                                      setVoiceReadinessScenario('unavailable');
+                                      setVoicePreviewCurrentState(undefined);
+                                      setVoicePreviewDialogOpen(false);
+                                      setVoiceLossSimulationPending(true);
+                                    }}
+                                    data-testid="samples:simulate-voice-loss"
+                                  >
+                                    Simulate voice loss (2 seconds)
+                                  </Button>
+                                  <UserStateComponent
+                                    idleCodes={store.idleCodes}
+                                    setAgentStatus={() => {
+                                      console.info('Sample voice readiness preview: agent state change is not sent.');
+                                    }}
+                                    isSettingAgentStatus={false}
+                                    elapsedTime={0}
+                                    lastIdleStateChangeElapsedTime={0}
+                                    currentState={voicePreviewCurrentState ?? store.currentState}
+                                    customState={store.customState}
+                                    voiceConnectionState={voiceReadinessScenarios[voiceReadinessScenario]}
+                                    voiceConnectionLossDialogOpen={voicePreviewDialogOpen}
+                                    onVoiceReconnect={() => {
+                                      setVoiceReadinessScenario('ready');
+                                      setVoicePreviewDialogOpen(false);
+                                    }}
+                                    onVoiceConnectionLossDialogClose={() => setVoicePreviewDialogOpen(false)}
+                                    logger={store.logger}
+                                  />
+                                </>
+                              )}
+                            </div>
                           </fieldset>
                         </section>
                       </div>
