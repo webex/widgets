@@ -10,6 +10,7 @@ const popupContainer = document.getElementById('popup-container');
 const taskRejectedSubmitButton = document.getElementById('task-rejected-submit-button');
 const ccStationLogin = document.createElement('widget-cc-station-login');
 const ccUserState = document.createElement('widget-cc-user-state');
+const ccGranularAgentState = document.createElement('widget-cc-granular-agent-state');
 const ccIncomingTask = document.createElement('widget-cc-incoming-task');
 const ccTaskList = document.createElement('widget-cc-task-list');
 const ccCallControl = document.createElement('widget-cc-call-control');
@@ -233,7 +234,9 @@ function initWidgets() {
 
 function loginSuccess() {
   if (userStateCheckbox.checked) {
-    ccUserState.classList.remove('disabled');
+    // Agents with Manage Channel Availability get the granular (per-channel) agent state widget.
+    const ccAgentState = store.manageChannelAvailability ? ccGranularAgentState : ccUserState;
+    ccAgentState.classList.remove('disabled');
 
     const userStateContainer = document.createElement('div');
     userStateContainer.className = 'box';
@@ -245,9 +248,9 @@ function loginSuccess() {
       </section>
     `;
 
-    userStateContainer.querySelector('fieldset').appendChild(ccUserState);
+    userStateContainer.querySelector('fieldset').appendChild(ccAgentState);
     widgetsContainer.appendChild(userStateContainer);
-    ccUserState.onStateChange = onStateChange;
+    ccAgentState.onStateChange = onStateChange;
   }
   if (incomingTaskCheckbox.checked) {
     ccIncomingTask.classList.remove('disabled');
@@ -323,6 +326,7 @@ function loginSuccess() {
 function logoutSuccess() {
   console.log('Agent logout has been successful');
   ccUserState.classList.add('disabled');
+  ccGranularAgentState.classList.add('disabled');
   ccIncomingTask.classList.add('disabled');
   ccTaskList.classList.add('disabled');
   ccCallControl.classList.add('disabled');

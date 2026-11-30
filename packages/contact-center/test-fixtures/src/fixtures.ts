@@ -8,7 +8,7 @@ import type {
   AddressBookEntriesResponse,
   ContactServiceQueuesResponse,
 } from '@webex/contact-center';
-import type {VoiceConnectionState} from '@webex/contact-center';
+import type {VoiceConnectionState, ChannelStates} from '@webex/contact-center';
 import type {IContactCenter, ITask} from '@webex/cc-store';
 
 const mockProfile: Profile = {
@@ -734,8 +734,41 @@ const mockCallAssociatedData: Record<
   },
 };
 
+/** Granular agent state: every channel Idle on code1, idle code changed after the state change. */
+const mockChannelStates: ChannelStates = {
+  telephony: {
+    agentState: 'Idle',
+    pendingIdle: false,
+    auxCodeId: 'code1',
+    stateChangeTimestamp: 1000,
+    lastIdleCodeChangeTimestamp: 2000,
+  },
+  chat: {
+    agentState: 'Idle',
+    pendingIdle: false,
+    auxCodeId: 'code1',
+    stateChangeTimestamp: 1000,
+    lastIdleCodeChangeTimestamp: 2000,
+  },
+  email: {
+    agentState: 'Idle',
+    pendingIdle: false,
+    auxCodeId: 'code1',
+    stateChangeTimestamp: 1000,
+    lastIdleCodeChangeTimestamp: 2000,
+  },
+  social: {
+    agentState: 'Idle',
+    pendingIdle: false,
+    auxCodeId: 'code1',
+    stateChangeTimestamp: 1000,
+    lastIdleCodeChangeTimestamp: 2000,
+  },
+};
+
 export {
   mockProfile,
+  mockChannelStates,
   mockCC,
   mockTask,
   makeMockTask,

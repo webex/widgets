@@ -33,6 +33,7 @@ import {
   WidgetsBehavioralMetric,
   WELLNESS_BREAK_NOTIFICATION_ACTIONS,
   AI_SUMMARY_EDITABLE_SECTION_KEYS,
+  ChannelStates,
 } from './store.types';
 import type {AISummaryEntry, AISummaryResponseSubmissionResult, AISummaryRole} from './store.types';
 import Store from './store';
@@ -217,6 +218,18 @@ class StoreWrapper implements IStoreWrapper {
 
   get lastIdleCodeChangeTimestamp() {
     return this.store.lastIdleCodeChangeTimestamp;
+  }
+
+  get manageChannelAvailability() {
+    return this.store.manageChannelAvailability;
+  }
+
+  get channelStates() {
+    return this.store.channelStates;
+  }
+
+  get isGranularAgentStateActive() {
+    return this.store.manageChannelAvailability && Object.keys(this.store.channelStates).length > 0;
   }
 
   get showMultipleLoginAlert() {
@@ -933,6 +946,12 @@ class StoreWrapper implements IStoreWrapper {
   setLastIdleCodeChangeTimestamp = (timestamp: number): void => {
     runInAction(() => {
       this.store.lastIdleCodeChangeTimestamp = timestamp;
+    });
+  };
+
+  setChannelStates = (channelStates: ChannelStates): void => {
+    runInAction(() => {
+      this.store.channelStates = channelStates;
     });
   };
 
@@ -1987,6 +2006,7 @@ class StoreWrapper implements IStoreWrapper {
         this.store.legacyAgentState = data.subStatus || '';
         this.store.legacyAuxCodeId = data.auxCodeId?.trim() || DEFAULT_CODE;
       });
+      if (data.channelStates) this.setChannelStates(data.channelStates);
     }
   };
 
@@ -2267,6 +2287,7 @@ class StoreWrapper implements IStoreWrapper {
       this.refreshTaskList();
       this.setLastStateChangeTimestamp(undefined);
       this.setLastIdleCodeChangeTimestamp(undefined);
+      this.setChannelStates({});
       this.setShowMultipleLoginAlert(false);
       this.setConsultStartTimeStamp(undefined);
       this.setTeamId('');
@@ -2352,6 +2373,7 @@ class StoreWrapper implements IStoreWrapper {
         this.setLastIdleCodeChangeTimestamp(payload.lastIdleCodeChangeTimestamp);
         // @ts-expect-error To be fixed in SDK - https://jira-eng-sjc12.cisco.com/jira/browse/CAI-6762
         this.setTeamId(payload.teamId);
+        this.setChannelStates((payload as Profile & {channelStates?: ChannelStates}).channelStates ?? {});
       });
       this.captureWellnessSession(payload as AgentLoginProfile);
     };
@@ -2368,6 +2390,7 @@ class StoreWrapper implements IStoreWrapper {
           if (event === CC_EVENTS.AGENT_RELOGIN_SUCCESS) {
             this.setAgentProfile(payload);
             this.setTeamId(payload.teamId);
+            this.setChannelStates(payload.channelStates ?? {});
             this.captureWellnessSession(payload);
           }
         });

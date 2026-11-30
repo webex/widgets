@@ -2267,6 +2267,91 @@ describe('storeEventsWrapper', () => {
       expect(storeWrapper.setCurrentState).toHaveBeenCalledWith('available');
     });
 
+    describe('granular agent state', () => {
+      const channelStates = {
+        telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', stateChangeTimestamp: 1000},
+        chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0', stateChangeTimestamp: 2000},
+      };
+
+      const initAndGetCallback = async (event: string) => {
+        const cc = storeWrapper['store'].cc;
+        const onSpy = jest.spyOn(cc, 'on');
+        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
+          setupIncomingTaskHandler(cc);
+          return Promise.resolve();
+        });
+        await storeWrapper.init(options);
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_DN_REGISTERED)[1]({});
+        });
+        return onSpy.mock.calls.find((call) => call[0] === event)[1];
+      };
+
+      afterEach(() => {
+        storeWrapper.setChannelStates({});
+        storeWrapper['store'].manageChannelAvailability = false;
+      });
+
+      it('should store channelStates from the station login payload', async () => {
+        const loginCb = await initAndGetCallback(CC_EVENTS.AGENT_STATION_LOGIN_SUCCESS);
+        act(() => {
+          loginCb({...mockAgentProfilePayload, channelStates});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should store channelStates from the relogin payload', async () => {
+        const reloginCb = await initAndGetCallback(CC_EVENTS.AGENT_RELOGIN_SUCCESS);
+        act(() => {
+          reloginCb({...mockAgentProfilePayload, channelStates});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should replace channelStates from a per-channel agent:stateChange event', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE);
+        const updated = {...channelStates, telephony: {...channelStates.telephony, agentState: 'Available'}};
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: '0',
+            channelType: 'telephony',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+      });
+
+      it('should keep channelStates when a V1 agent:stateChange event has none', async () => {
+        storeWrapper.setChannelStates(channelStates);
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE);
+        act(() => {
+          stateChangeCb({type: 'AgentStateChangeSuccess', auxCodeId: '0'});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should clear channelStates when the store is cleaned up on logout', () => {
+        storeWrapper.setChannelStates(channelStates);
+        storeWrapper.cleanUpStore();
+        expect(storeWrapper.channelStates).toEqual({});
+      });
+
+      it.each([
+        [false, {}, false],
+        [false, channelStates, false],
+        [true, {}, false],
+        [true, channelStates, true],
+      ])(
+        'should report isGranularAgentStateActive when manageChannelAvailability is %s and channelStates is %j',
+        (manageChannelAvailability, states, expected) => {
+          storeWrapper['store'].manageChannelAvailability = manageChannelAvailability as boolean;
+          storeWrapper.setChannelStates(states);
+          expect(storeWrapper.isGranularAgentStateActive).toBe(expected);
+        }
+      );
+    });
+
     it('should handle hydrating the store with correct data', async () => {
       const onSpy = jest.spyOn(storeWrapper['cc'], 'on');
       const setCurrentTaskSpy = jest.spyOn(storeWrapper, 'setCurrentTask');

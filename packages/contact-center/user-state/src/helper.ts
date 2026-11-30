@@ -1,9 +1,19 @@
-import {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef, useMemo} from 'react';
 import store from '@webex/cc-store';
 import {VOICE_CONNECTION_EVENTS} from '@webex/cc-store';
-import type {VoiceConnectionState, IContactCenter} from '@webex/cc-store';
+import type {VoiceConnectionState, IContactCenter, IdleCode, ChannelType} from '@webex/cc-store';
 import {VOICE_CONNECTION_STATUS, VoiceLineStatus, VoiceMobiusSocketStatus} from '@webex/cc-store';
-import {UseUserStateProps} from './user-state.types';
+import {AGENT_STATE_AVAILABLE} from '@webex/cc-store';
+import {
+  AGENT_STATE_IDLE,
+  AVAILABLE_AUX_CODE_ID,
+  buildChannelViews,
+  getChannelsToChange,
+  getLastSetIdleCode,
+  getSelectableIdleCodes,
+} from '@webex/cc-components';
+import type {ChannelAvailabilityChanges} from '@webex/cc-components';
+import {UseUserStateProps, UseGranularAgentStateProps} from './user-state.types';
 
 const VOICE_CONNECTION_LOSS_TIMEOUT_MS = 2000;
 
@@ -573,5 +583,122 @@ export const useUserState = ({
     onVoiceReconnect: onVoiceReconnect ? handleVoiceReconnect : undefined,
     onVoiceConnectionLossDialogClose: dismissVoiceConnectionLossDialog,
     voiceReconnectError,
+  };
+};
+
+const TICK_WORKER_SCRIPT = `
+  const intervalId = setInterval(() => self.postMessage(Date.now()), 1000);
+  self.onmessage = (event) => {
+    if (event.data === 'stop') clearInterval(intervalId);
+  };
+`;
+
+/**
+ * Granular (per-channel) agent state: builds the channel views from the store's `channelStates`
+ * and sends `setAgentState` requests with `channelType`. Channel state updates arrive through
+ * the store (`agent:stateChange`), so nothing is updated here on success.
+ */
+export const useGranularAgentState = ({
+  cc,
+  agentId,
+  channelStates,
+  idleCodes,
+  logger,
+  onStateChange,
+}: UseGranularAgentStateProps) => {
+  const [now, setNow] = useState(Date.now());
+  const [isSettingAgentState, setIsSettingAgentState] = useState(false);
+  const [hasStateChangeError, setHasStateChangeError] = useState(false);
+
+  // A worker keeps the timers ticking while the tab is in the background.
+  useEffect(() => {
+    let worker: Worker | undefined;
+    try {
+      const workerUrl = URL.createObjectURL(new Blob([TICK_WORKER_SCRIPT], {type: 'application/javascript'}));
+      worker = new Worker(workerUrl);
+      worker.onmessage = (event: MessageEvent<number>) => setNow(event.data);
+    } catch (error) {
+      logger?.error(`CC-Widgets: GranularAgentState: Error initializing timer worker - ${error.message}`, {
+        module: 'useGranularAgentState',
+        method: 'useEffect - timer',
+      });
+    }
+    return () => {
+      worker?.postMessage('stop');
+      worker?.terminate();
+    };
+  }, []);
+
+  const channels = useMemo(() => buildChannelViews(channelStates, idleCodes), [channelStates, idleCodes]);
+  const selectableIdleCodes = useMemo(() => getSelectableIdleCodes(idleCodes), [idleCodes]);
+  const channelTypes = channels.map((channel) => channel.channelType);
+
+  const requestStateChange = async (
+    state: typeof AGENT_STATE_AVAILABLE | typeof AGENT_STATE_IDLE,
+    idleCode: IdleCode,
+    targetChannels: ChannelType[]
+  ) => {
+    const channelType = getChannelsToChange(channelStates, targetChannels, state, idleCode.id);
+    if (channelType.length === 0) {
+      logger.info('CC-Widgets: GranularAgentState: channels already in the requested state', {
+        module: 'useGranularAgentState',
+        method: 'requestStateChange',
+      });
+      return;
+    }
+    await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
+    onStateChange?.(idleCode);
+  };
+
+  const runStateChange = async (requests: () => Promise<void>) => {
+    setIsSettingAgentState(true);
+    setHasStateChangeError(false);
+    try {
+      await requests();
+    } catch (error) {
+      setHasStateChangeError(true);
+      logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
+        module: 'useGranularAgentState',
+        method: 'runStateChange',
+      });
+    } finally {
+      setIsSettingAgentState(false);
+    }
+  };
+
+  const availableIdleCode: IdleCode = idleCodes.find((code) => code.id === AVAILABLE_AUX_CODE_ID) ?? {
+    id: AVAILABLE_AUX_CODE_ID,
+    name: AGENT_STATE_AVAILABLE,
+    isSystem: true,
+    isDefault: false,
+  };
+
+  const setAllAvailable = () =>
+    runStateChange(() => requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, channelTypes));
+
+  const setAllIdle = (idleCode: IdleCode) =>
+    runStateChange(() => requestStateChange(AGENT_STATE_IDLE, idleCode, channelTypes));
+
+  // Available channels first, then Idle channels with the last used idle code.
+  const applyChannelAvailability = (changes: ChannelAvailabilityChanges) =>
+    runStateChange(async () => {
+      const toAvailable = channelTypes.filter((channelType) => changes[channelType] === true);
+      const toIdle = channelTypes.filter((channelType) => changes[channelType] === false);
+      await requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, toAvailable);
+      if (toIdle.length === 0) return;
+      const idleCode = getLastSetIdleCode(channelStates, idleCodes);
+      if (!idleCode) throw new Error('No idle code available');
+      await requestStateChange(AGENT_STATE_IDLE, idleCode, toIdle);
+    });
+
+  return {
+    channels,
+    idleCodes: selectableIdleCodes,
+    now,
+    isSettingAgentState,
+    hasStateChangeError,
+    setAllAvailable,
+    setAllIdle,
+    applyChannelAvailability,
   };
 };
