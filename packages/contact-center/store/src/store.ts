@@ -17,8 +17,6 @@ import {
   RealTimeAssistPayload,
   OfferActionErrorDisplay,
   WellnessBreakState,
-  ChannelType,
-  AgentChannelTypeStates,
 } from './store.types';
 
 import {getFeatureFlags} from './util';
@@ -79,10 +77,6 @@ class Store implements IStore {
   wellnessEventSequence = 0;
   legacyAgentState = '';
   legacyAuxCodeId = '';
-  /** True when the SDK pinned the session to granular (V2) agent state. Drives the V2 widget. */
-  isGranularAgentStateActive = false;
-  /** Per-channel snapshots from SDK agent events; empty for V1 sessions. */
-  channelStatesMap: Partial<Record<ChannelType, AgentChannelTypeStates>> = {};
   private wellnessIdleCodeRequestGeneration = 0;
 
   constructor() {
@@ -94,21 +88,17 @@ class Store implements IStore {
 
   public static getInstance(): Store {
     if (!Store.instance) {
+      console.log('Creating new store instance');
       Store.instance = new Store();
     }
 
+    console.log('Returning store instance');
     return Store.instance;
   }
 
   registerCC(webex?: WithWebex['webex']): Promise<void> {
     if (webex) {
-      if (this.cc !== webex.cc) {
-        runInAction(() => {
-          this.aiSummaries = {};
-          this.isGranularAgentStateActive = false;
-          this.channelStatesMap = {};
-        });
-      }
+      if (this.cc !== webex.cc) this.aiSummaries = {};
       this.cc = webex.cc;
     }
 
@@ -265,14 +255,6 @@ class Store implements IStore {
         method: 'loadWellbeingBreakIdleCode',
       });
     }
-  }
-
-  /** Applies the channel snapshot supplied by an SDK agent event. */
-  refreshAgentStateControl(channelStates?: Partial<Record<ChannelType, AgentChannelTypeStates>>): void {
-    runInAction(() => {
-      this.isGranularAgentStateActive = channelStates !== undefined;
-      this.channelStatesMap = channelStates ? {...channelStates} : {};
-    });
   }
 
   init(options: InitParams, setupEventListeners): Promise<void> {

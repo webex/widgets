@@ -316,18 +316,6 @@ class StoreWrapper implements IStoreWrapper {
     return this.store.legacyAuxCodeId;
   }
 
-  get isGranularAgentStateActive() {
-    return this.store.isGranularAgentStateActive;
-  }
-
-  get channelStatesMap() {
-    return this.store.channelStatesMap;
-  }
-
-  refreshAgentStateControl = (): void => {
-    this.store.refreshAgentStateControl();
-  };
-
   setDataCenter = (value: string): void => {
     this.store.dataCenter = value;
   };
@@ -2291,8 +2279,6 @@ class StoreWrapper implements IStoreWrapper {
       this.setIsEmergencyModalAlreadyDisplayed(false);
       this.store.realTimeAssist = {};
       this.realTimeAssistListeners = {};
-      this.store.isGranularAgentStateActive = false;
-      this.store.channelStatesMap = {};
       this.resetWellnessSession();
 
       Object.values(this.aiSummaryTaskListeners).forEach(({task, summaryListener, enablementListener}) => {
@@ -2368,37 +2354,29 @@ class StoreWrapper implements IStoreWrapper {
         this.setTeamId(payload.teamId);
       });
       this.captureWellnessSession(payload as AgentLoginProfile);
-      this.store.refreshAgentStateControl();
     };
 
     ccSDK.on(CC_EVENTS.AGENT_STATION_LOGIN_SUCCESS, handleLogin);
 
-    const bootstrapSession = (payload) => {
-      runInAction(() => {
-        this.setAgentProfile(payload);
-        this.setTeamId(payload.teamId);
-        this.captureWellnessSession(payload);
-        this.store.refreshAgentStateControl();
-      });
-    };
-
-    [CC_EVENTS.AGENT_DN_REGISTERED, CC_EVENTS.AGENT_RELOGIN_SUCCESS].forEach(
-      (event) => {
-        ccSDK.on(`${event}`, (payload) => {
-          this.store.logger.info(`CC-Widgets: setupIncomingTaskHandler(): event '${event}' received`, {
-            module: 'storeEventsWrapper.ts',
-            method: 'setupIncomingTaskHandler',
-          });
-          if (event !== CC_EVENTS.AGENT_DN_REGISTERED) {
-            bootstrapSession(payload);
-          }
-          if (!listenersAdded) {
-            addEventListeners();
-            listenersAdded = true;
+    [CC_EVENTS.AGENT_DN_REGISTERED, CC_EVENTS.AGENT_RELOGIN_SUCCESS].forEach((event) => {
+      ccSDK.on(`${event}`, (payload) => {
+        this.store.logger.info(`CC-Widgets: setupIncomingTaskHandler(): event '${event}' received`, {
+          module: 'storeEventsWrapper.ts',
+          method: 'setupIncomingTaskHandler',
+        });
+        runInAction(() => {
+          if (event === CC_EVENTS.AGENT_RELOGIN_SUCCESS) {
+            this.setAgentProfile(payload);
+            this.setTeamId(payload.teamId);
+            this.captureWellnessSession(payload);
           }
         });
-      }
-    );
+        if (!listenersAdded) {
+          addEventListeners();
+          listenersAdded = true;
+        }
+      });
+    });
 
     // Registration-level listeners are deliberately independent of task listeners.
     // Keep these after the established registration order for backwards-compatible

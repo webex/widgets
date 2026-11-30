@@ -140,9 +140,6 @@ jest.mock('../src/store', () => ({
     showE911Modal: false,
     isEmergencyModalAlreadyDisplayed: false,
     realTimeAssist: {},
-    isGranularAgentStateActive: false,
-    channelStatesMap: {},
-    refreshAgentStateControl: jest.fn(),
     setShowMultipleLoginAlert: jest.fn(),
     setCurrentState: jest.fn(),
     setLastStateChangeTimestamp: jest.fn(),
@@ -5204,80 +5201,6 @@ describe('storeEventsWrapper', () => {
 
       expect(storeWrapper.offerActionErrors).toBe(beforePruneRef);
       expect(storeWrapper.offerActionErrors['active-id']).toBeDefined();
-    });
-  });
-
-  describe('V2 channel state event handlers', () => {
-    const options = {
-      webex: {
-        cc: mockCC,
-        logger: {
-          log: jest.fn(),
-          info: jest.fn(),
-          warn: jest.fn(),
-          trace: jest.fn(),
-          error: jest.fn(),
-        },
-      },
-    };
-
-    beforeEach(() => {
-      jest.clearAllMocks();
-    });
-
-    describe('event listener registration in setupIncomingTaskHandler', () => {
-      it('should NOT register V2-specific event handlers (unified into agent:stateChange)', async () => {
-        const cc = storeWrapper['store'].cc;
-        const onSpy = jest.spyOn(storeWrapper['cc'], 'on');
-        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
-          setupIncomingTaskHandler(cc);
-          return Promise.resolve();
-        });
-
-        await storeWrapper.init(options);
-
-        // Trigger a bootstrap event so addEventListeners is called
-        const reloginCb = onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_RELOGIN_SUCCESS)?.[1];
-        act(() => {
-          reloginCb?.({});
-        });
-
-        // V2-specific events removed — all handled via enriched agent:stateChange
-        const registeredEvents = onSpy.mock.calls.map((call) => call[0]);
-        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE);
-        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE_FAILED);
-        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_RECOVERY_DEFERRED);
-      });
-    });
-
-    describe('cleanUpStore resets V2 channel state', () => {
-      it('should reset isGranularAgentStateActive to false', () => {
-        storeWrapper['store'].isGranularAgentStateActive = true;
-
-        storeWrapper.cleanUpStore();
-
-        expect(storeWrapper['store'].isGranularAgentStateActive).toBe(false);
-      });
-
-      it('should reset channelStatesMap to {}', () => {
-        const makeChannelState = (agentState: string) => ({
-          agentState,
-          pendingIdle: false,
-          availableChannelCount: 1,
-          totalChannelCount: 1,
-          stateChangeReason: '',
-          stateChangeTimestamp: 0,
-        });
-
-        storeWrapper['store'].channelStatesMap = {
-          telephony: makeChannelState('Available'),
-          chat: makeChannelState('Idle'),
-        };
-
-        storeWrapper.cleanUpStore();
-
-        expect(storeWrapper['store'].channelStatesMap).toEqual({});
-      });
     });
   });
 });

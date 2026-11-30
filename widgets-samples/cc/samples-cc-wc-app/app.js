@@ -382,7 +382,7 @@ function changeAgentState(newState) {
     .then(function (response) {
       store.setCurrentState(response.data.auxCodeId);
       store.setLastStateChangeTimestamp(response.data.lastStateChangeTimestamp);
-      store.setLastIdleCodeChangeTimestamp(response.data.lastIdleCodeChangeTimestamp);
+      store.setLastIdleCodeChangeTimestamp(response.data.setLastIdleCodeChangeTimestamp);
       console.log('Agent state updated to', newState);
     })
     .catch(function (error) {

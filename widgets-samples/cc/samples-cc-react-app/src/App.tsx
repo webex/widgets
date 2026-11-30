@@ -2,7 +2,6 @@ import React, {useState, useEffect} from 'react';
 import {
   StationLogin,
   UserState,
-  GranularAgentState,
   IncomingTask,
   TaskList,
   CallControl,
@@ -40,7 +39,6 @@ const defaultWidgets = {
   stationLogin: true,
   stationLoginProfile: false,
   userState: true,
-  granularAgentState: true,
   incomingTask: true,
   taskList: true,
   callControl: true,
@@ -94,21 +92,10 @@ function App() {
   const [isSdkReady, setIsSdkReady] = useState(false);
   const [selectedWidgets, setSelectedWidgets] = useState(() => {
     const savedWidgets = window.localStorage.getItem('selectedWidgets');
-    if (!savedWidgets) return defaultWidgets;
-
-    try {
-      const parsedWidgets = JSON.parse(savedWidgets);
-      return parsedWidgets && typeof parsedWidgets === 'object' && !Array.isArray(parsedWidgets)
-        ? {...defaultWidgets, ...parsedWidgets}
-        : defaultWidgets;
-    } catch {
-      return defaultWidgets;
-    }
+    return savedWidgets ? JSON.parse(savedWidgets) : defaultWidgets;
   });
-  // DEV ONLY: persist token in sessionStorage so page refresh skips re-login
-  const [accessToken, setAccessToken] = useState(() => {
-    return sessionStorage.getItem('__dev_access_token') ?? '';
-  });
+  // Initialize accessToken from local storage if available
+  const [accessToken, setAccessToken] = useState('');
   const [currentTheme, setCurrentTheme] = useState(() => {
     const savedTheme = window.localStorage.getItem('currentTheme');
     return savedTheme ? savedTheme : store.currentTheme;
@@ -212,43 +199,20 @@ function App() {
     playNotificationSound();
   };
 
-  // DEV ONLY: persist + auto-init on refresh
   useEffect(() => {
     // Remove token persisted by older sample builds — no longer read or written (SPARK-833336)
     window.localStorage.removeItem('accessToken');
 
-    let tokenToUse = accessToken;
-
     if (window.location.hash) {
       const urlParams = new URLSearchParams(window.location.hash.replace('#', '?'));
-      const hashToken = urlParams.get('access_token');
 
-      if (hashToken) {
-        tokenToUse = hashToken;
-        setAccessToken(hashToken);
+      const accessToken = urlParams.get('access_token');
+
+      if (accessToken) {
+        setAccessToken(accessToken);
+        // Clear the hash from the URL to remove the token from browser history
         window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
       }
-    }
-
-    // Save token for session persistence
-    if (tokenToUse) {
-      sessionStorage.setItem('__dev_access_token', tokenToUse);
-    }
-
-    // Auto-init SDK when a saved token is available (skip if already initializing via hash)
-    if (tokenToUse && !isSdkReady) {
-      setShowLoader(true);
-      store
-        .init({webexConfig, access_token: tokenToUse})
-        .then(() => {
-          setIsSdkReady(true);
-          setShowLoader(false);
-        })
-        .catch((error) => {
-          console.error('Auto-init failed (token may have expired):', error);
-          setShowLoader(false);
-          sessionStorage.removeItem('__dev_access_token');
-        });
     }
   }, []);
 
@@ -608,11 +572,10 @@ function App() {
 
   const onStateChange = (status) => {
     console.log('onStateChange invoked', status);
-    // V1 UserState passes { name, ... }; V2 GranularAgentState passes { state, idleCode, ... }
-    const stateName = status?.name ?? status?.idleCode?.name ?? status?.state;
-    console.log('onStateChange invoked with state name:', stateName);
-    if (!status || !stateName) return;
-    if (!Object.values(ERROR_TRIGGERING_IDLE_CODES).includes(stateName)) {
+    //adding a log to be used for automation
+    console.log('onStateChange invoked with state name:', status?.name);
+    if (!status || !status.name) return;
+    if (!Object.values(ERROR_TRIGGERING_IDLE_CODES).includes(status.name)) {
       setShowRejectedPopup(false);
       setRejectedReason('');
     }
@@ -701,10 +664,7 @@ function App() {
                     {loginType === 'token' && (
                       <div>
                         <span>Your access token: </span>
-                        <input type="text" value={accessToken} onChange={(e) => {
-                          setAccessToken(e.target.value);
-                          sessionStorage.setItem('__dev_access_token', e.target.value);
-                        }} />
+                        <input type="text" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} />
                       </div>
                     )}
                     {loginType === 'oauth' && (
@@ -961,7 +921,6 @@ function App() {
               <Button
                 disabled={accessToken.trim() === ''}
                 onClick={() => {
-                  sessionStorage.setItem('__dev_access_token', accessToken);
                   setShowLoader(true);
                   store
                     .init({webexConfig, access_token: accessToken})
@@ -1167,19 +1126,7 @@ function App() {
                 )}
                 {(store.isAgentLoggedIn || isLoggedIn) && (
                   <>
-                    {/* V2: per-channel agent state — GranularAgentStateGate renders null for V1 sessions */}
-                    {selectedWidgets.granularAgentState && (
-                      <div className="box">
-                        <section className="section-box">
-                          <fieldset className="fieldset">
-                            <legend className="legend-box">Granular Agent State (V2)</legend>
-                            <GranularAgentState onStateChange={onStateChange} />
-                          </fieldset>
-                        </section>
-                      </div>
-                    )}
-                    {/* V1: agent-wide state dropdown — hidden when V2 is active */}
-                    {selectedWidgets.userState && !store.isGranularAgentStateActive && (
+                    {selectedWidgets.userState && (
                       <div className="box">
                         <section className="section-box">
                           <fieldset className="fieldset">

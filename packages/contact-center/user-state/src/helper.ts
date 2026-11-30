@@ -532,7 +532,7 @@ export const useUserState = ({
             module: 'useUserState',
             method: 'updateAgentState',
           });
-          if ('data' in response && 'lastStateChangeTimestamp' in response.data) {
+          if ('data' in response) {
             store.setLastStateChangeTimestamp(response.data.lastStateChangeTimestamp);
             store.setLastIdleCodeChangeTimestamp(response.data.lastIdleCodeChangeTimestamp);
           }

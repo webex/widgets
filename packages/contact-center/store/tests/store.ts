@@ -70,8 +70,6 @@ describe('Store', () => {
     expect(storeInstance.deviceType).toBe('');
     expect(storeInstance.taskList).toEqual({});
     expect(storeInstance.agentProfile).toEqual({});
-    expect(storeInstance.isGranularAgentStateActive).toBe(false);
-    expect(storeInstance.channelStatesMap).toEqual({});
 
     expect(makeAutoObservable).toHaveBeenCalledWith(storeInstance, {
       cc: expect.any(Function),
@@ -79,95 +77,7 @@ describe('Store', () => {
     });
   });
 
-  describe('refreshAgentStateControl', () => {
-    const channelState = (agentState: string) => ({
-      agentState,
-      pendingIdle: false,
-      availableChannelCount: 1,
-      totalChannelCount: 1,
-      stateChangeReason: '',
-      stateChangeTimestamp: 0,
-    });
-
-    beforeEach(() => {
-      storeInstance.isGranularAgentStateActive = false;
-      storeInstance.channelStatesMap = {};
-    });
-
-    it('replaces the map with a supplied channel snapshot', () => {
-      const channelStates = {chat: channelState('Available')};
-
-      storeInstance.refreshAgentStateControl(channelStates);
-
-      expect(storeInstance.isGranularAgentStateActive).toBe(true);
-      expect(storeInstance.channelStatesMap).toEqual(channelStates);
-      expect(storeInstance.channelStatesMap).not.toBe(channelStates);
-    });
-
-    it('treats an empty supplied snapshot as an active V2 session', () => {
-      storeInstance.refreshAgentStateControl({});
-
-      expect(storeInstance.isGranularAgentStateActive).toBe(true);
-      expect(storeInstance.channelStatesMap).toEqual({});
-    });
-
-    it('clears the map when a V1 event has no channel snapshot', () => {
-      storeInstance.isGranularAgentStateActive = true;
-      storeInstance.channelStatesMap = {telephony: channelState('Idle')};
-
-      storeInstance.refreshAgentStateControl();
-
-      expect(storeInstance.isGranularAgentStateActive).toBe(false);
-      expect(storeInstance.channelStatesMap).toEqual({});
-    });
-  });
-
   describe('registerCC', () => {
-    describe('channel snapshot lifetime', () => {
-      let previousAgentProfile: IStore['agentProfile'];
-
-      beforeEach(() => {
-        previousAgentProfile = {...storeInstance.agentProfile};
-      });
-
-      afterEach(() => {
-        storeInstance.agentProfile = previousAgentProfile;
-      });
-
-      it('preserves an active relogin snapshot received before register resolves', async () => {
-        const channelStates = {
-          chat: {
-            agentState: 'Engaged',
-            pendingIdle: true,
-            availableChannelCount: 0,
-            totalChannelCount: 2,
-            stateChangeReason: '',
-            stateChangeTimestamp: 1,
-          },
-        };
-        mockWebex.cc.register.mockImplementation(() => {
-          storeInstance.refreshAgentStateControl(channelStates);
-          return Promise.resolve(mockProfile);
-        });
-
-        await storeInstance.registerCC(mockWebex);
-
-        expect(storeInstance.isGranularAgentStateActive).toBe(true);
-        expect(storeInstance.channelStatesMap).toEqual(channelStates);
-      });
-
-      it('clears the previous snapshot when registering a different SDK instance', async () => {
-        storeInstance.cc = {} as never;
-        storeInstance.isGranularAgentStateActive = true;
-        storeInstance.channelStatesMap = {telephony: {agentState: 'Available'}} as never;
-
-        await storeInstance.registerCC(mockWebex);
-
-        expect(storeInstance.isGranularAgentStateActive).toBe(false);
-        expect(storeInstance.channelStatesMap).toEqual({});
-      });
-    });
-
     it('should initialise store values on successful register', async () => {
       const mockAgentName = 'John Doe';
       const date = new Date().getTime();
