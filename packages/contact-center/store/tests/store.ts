@@ -80,49 +80,40 @@ describe('Store', () => {
   });
 
   describe('refreshAgentStateControl', () => {
-    it('is a no-op when the SDK does not expose getAgentStateControl', () => {
-      storeInstance.cc = {} as never;
-      storeInstance.isGranularAgentStateActive = true;
-
-      storeInstance.refreshAgentStateControl();
-
-      // Unchanged because the SDK surface is unavailable
-      expect(storeInstance.isGranularAgentStateActive).toBe(true);
+    const channelState = (agentState: string) => ({
+      agentState,
+      pendingIdle: false,
+      availableChannelCount: 1,
+      totalChannelCount: 1,
+      stateChangeReason: '',
+      stateChangeTimestamp: 0,
     });
 
-    it('reflects the SDK granular agent state surface when active', () => {
-      const channelStatesMap = {telephony: {state: 'Available'}};
-      storeInstance.cc = {
-        getAgentStateControl: jest.fn().mockReturnValue({active: true}),
-        getChannelStates: jest.fn().mockReturnValue(channelStatesMap),
-      } as never;
-
-      storeInstance.refreshAgentStateControl();
-
-      expect(storeInstance.isGranularAgentStateActive).toBe(true);
-      expect(storeInstance.channelStatesMap).toEqual(channelStatesMap);
-    });
-
-    it('keeps the previous values when a getter throws', () => {
+    beforeEach(() => {
       storeInstance.isGranularAgentStateActive = false;
-      storeInstance.channelStatesMap = {telephony: {agentState: 'Idle'}} as never;
-      storeInstance.cc = {
-        getAgentStateControl: jest.fn().mockReturnValue({active: true}),
-        getChannelStates: jest.fn(() => {
-          throw new Error('sdk down');
-        }),
-      } as never;
-
-      storeInstance.refreshAgentStateControl();
-
-      expect(storeInstance.isGranularAgentStateActive).toBe(false);
-      expect(storeInstance.channelStatesMap).toEqual({telephony: {agentState: 'Idle'}});
+      storeInstance.channelStatesMap = {};
     });
 
-    it('falls back to empty maps when the optional SDK getters are absent', () => {
-      storeInstance.cc = {
-        getAgentStateControl: jest.fn().mockReturnValue({active: false}),
-      } as never;
+    it('replaces the map with a supplied channel snapshot', () => {
+      const channelStates = {chat: channelState('Available')};
+
+      storeInstance.refreshAgentStateControl(channelStates);
+
+      expect(storeInstance.isGranularAgentStateActive).toBe(true);
+      expect(storeInstance.channelStatesMap).toEqual(channelStates);
+      expect(storeInstance.channelStatesMap).not.toBe(channelStates);
+    });
+
+    it('treats an empty supplied snapshot as an active V2 session', () => {
+      storeInstance.refreshAgentStateControl({});
+
+      expect(storeInstance.isGranularAgentStateActive).toBe(true);
+      expect(storeInstance.channelStatesMap).toEqual({});
+    });
+
+    it('clears the map when a V1 event has no channel snapshot', () => {
+      storeInstance.isGranularAgentStateActive = true;
+      storeInstance.channelStatesMap = {telephony: channelState('Idle')};
 
       storeInstance.refreshAgentStateControl();
 
@@ -132,6 +123,51 @@ describe('Store', () => {
   });
 
   describe('registerCC', () => {
+    describe('channel snapshot lifetime', () => {
+      let previousAgentProfile: IStore['agentProfile'];
+
+      beforeEach(() => {
+        previousAgentProfile = {...storeInstance.agentProfile};
+      });
+
+      afterEach(() => {
+        storeInstance.agentProfile = previousAgentProfile;
+      });
+
+      it('preserves an active relogin snapshot received before register resolves', async () => {
+        const channelStates = {
+          chat: {
+            agentState: 'Engaged',
+            pendingIdle: true,
+            availableChannelCount: 0,
+            totalChannelCount: 2,
+            stateChangeReason: '',
+            stateChangeTimestamp: 1,
+          },
+        };
+        mockWebex.cc.register.mockImplementation(() => {
+          storeInstance.refreshAgentStateControl(channelStates);
+          return Promise.resolve(mockProfile);
+        });
+
+        await storeInstance.registerCC(mockWebex);
+
+        expect(storeInstance.isGranularAgentStateActive).toBe(true);
+        expect(storeInstance.channelStatesMap).toEqual(channelStates);
+      });
+
+      it('clears the previous snapshot when registering a different SDK instance', async () => {
+        storeInstance.cc = {} as never;
+        storeInstance.isGranularAgentStateActive = true;
+        storeInstance.channelStatesMap = {telephony: {agentState: 'Available'}} as never;
+
+        await storeInstance.registerCC(mockWebex);
+
+        expect(storeInstance.isGranularAgentStateActive).toBe(false);
+        expect(storeInstance.channelStatesMap).toEqual({});
+      });
+    });
+
     it('should initialise store values on successful register', async () => {
       const mockAgentName = 'John Doe';
       const date = new Date().getTime();

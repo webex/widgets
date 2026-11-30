@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import store, {IdleCode} from '@webex/cc-store';
+import {IdleCode} from '@webex/cc-store';
 import {
   AVAILABLE_AUX_CODE_ID,
   GranularAgentStateValue,
@@ -104,7 +104,6 @@ export const useGranularAgentState = ({
           module: MODULE,
           method: 'requestStateChange',
         });
-        store.refreshAgentStateControl();
         try {
           onStateChange?.({state, auxCodeId, channelTypes, idleCode});
         } catch (callbackError) {

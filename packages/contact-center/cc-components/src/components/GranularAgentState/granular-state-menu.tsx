@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {Icon, Input, Text} from '@momentum-design/components/dist/react';
+import {Divider, Icon, Searchfield, Text} from '@momentum-design/components/dist/react';
 import {GranularStateMenuProps} from './granular-agent-state.types';
 import {AVAILABLE_ICON, IDLE_CODE_ICON, granularAgentStateLabels} from './constant';
 import {filterIdleCodes, getSelectableIdleCodes} from './granular-agent-state.utils';
@@ -35,13 +35,13 @@ const GranularStateMenu: React.FunctionComponent<GranularStateMenuProps> = ({
 
   return (
     <div className="granular-state-menu" role="menu" data-testid="granular-state-menu">
-      <Input
+      <Searchfield
         className="granular-state-search"
         placeholder={granularAgentStateLabels.searchPlaceholder}
         aria-label={granularAgentStateLabels.searchPlaceholder}
-        leading-icon="search-bold"
         value={searchText}
         onInput={(event) => setSearchText((event.target as unknown as {value?: string}).value ?? '')}
+        onClear={() => setSearchText('')}
         data-testid="granular-state-search"
       />
 
@@ -61,7 +61,7 @@ const GranularStateMenu: React.FunctionComponent<GranularStateMenuProps> = ({
             </Text>
             <Icon name="arrow-right-bold" className="granular-state-chevron" />
           </button>
-          <hr className="granular-state-divider" />
+          <Divider className="granular-state-menu-divider" />
           <Text tagname="p" type="body-large-bold" className="granular-state-idle-title">
             {granularAgentStateLabels.setIdleAllChannels}
           </Text>

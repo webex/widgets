@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {Button, Icon, Text, Toggle} from '@momentum-design/components/dist/react';
+import {Button, Divider, Icon, Text, Toggle} from '@momentum-design/components/dist/react';
 import {ManageChannelAvailabilityProps, SelectableChannelType} from './granular-agent-state.types';
 import {ALL_CHANNELS_ICON, CHANNEL_MANAGE_ICONS, granularAgentStateLabels} from './constant';
 
@@ -98,6 +98,7 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
           allAvailable,
           setAll
         )}
+        <Divider className="manage-channel-availability-divider" />
         {channels.map((channel) =>
           toggleRow(
             channel.channelType,

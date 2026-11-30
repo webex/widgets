@@ -22,6 +22,8 @@ export interface ChannelStateInfo {
   pendingIdle: boolean;
   /** Seconds elapsed since the channel's last state change. */
   elapsedTime: number;
+  /** Seconds since the channel entered idle state (total), when distinct from the idle-code timer. */
+  totalIdleDuration?: number;
   /** True when the channel is counted as available in the "Manage channel availability" view. */
   isAvailable: boolean;
 }
@@ -41,7 +43,7 @@ export interface GranularStateChangePayload {
  */
 export interface IGranularAgentState {
   /**
-   * Per-channel states as reported by the SDK (`cc.getChannelStates()`).
+   * Per-channel snapshots supplied by SDK agent events through the store.
    */
   channelStatesMap: Partial<Record<ChannelType, AgentChannelTypeStates>>;
 

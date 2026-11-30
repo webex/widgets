@@ -103,6 +103,7 @@ describe('granular-agent-state.utils', () => {
           auxCodeId: '10',
           pendingIdle: false,
           elapsedTime: 60,
+          totalIdleDuration: 60,
           isAvailable: false,
         },
       ]);
@@ -111,6 +112,75 @@ describe('granular-agent-state.utils', () => {
     it('should never report negative elapsed time', () => {
       const [channel] = buildChannelStates({telephony: channelState()}, idleCodes, 0);
       expect(channel.elapsedTime).toBe(0);
+    });
+
+    it('should include totalIdleDuration when lastIdleCodeChangeTimestamp differs from stateChangeTimestamp', () => {
+      const channels = buildChannelStates(
+        {
+          telephony: channelState({
+            agentState: 'Idle',
+            auxCodeId: '10',
+            stateChangeTimestamp: 1_000_000,
+            lastIdleCodeChangeTimestamp: 1_060_000,
+          }),
+        },
+        idleCodes,
+        1_120_000
+      );
+
+      expect(channels[0].elapsedTime).toBe(60);
+      expect(channels[0].totalIdleDuration).toBe(120);
+    });
+
+    it('should use stateElapsed for both timers when lastIdleCodeChangeTimestamp equals stateChangeTimestamp', () => {
+      const channels = buildChannelStates(
+        {
+          telephony: channelState({
+            agentState: 'Idle',
+            auxCodeId: '10',
+            stateChangeTimestamp: 1_000_000,
+            lastIdleCodeChangeTimestamp: 1_000_000,
+          }),
+        },
+        idleCodes,
+        1_120_000
+      );
+
+      expect(channels[0].elapsedTime).toBe(120);
+      expect(channels[0].totalIdleDuration).toBe(120);
+    });
+
+    it('should not include totalIdleDuration for Available channels', () => {
+      const channels = buildChannelStates(
+        {
+          telephony: channelState({
+            agentState: 'Available',
+            stateChangeTimestamp: 1_000_000,
+            lastIdleCodeChangeTimestamp: 1_060_000,
+          }),
+        },
+        idleCodes,
+        1_120_000
+      );
+
+      expect(channels[0].totalIdleDuration).toBeUndefined();
+    });
+
+    it('should include totalIdleDuration when lastIdleCodeChangeTimestamp is absent and agent is Idle', () => {
+      const channels = buildChannelStates(
+        {
+          telephony: channelState({
+            agentState: 'Idle',
+            auxCodeId: '10',
+            stateChangeTimestamp: 1_000_000,
+          }),
+        },
+        idleCodes,
+        1_120_000
+      );
+
+      expect(channels[0].elapsedTime).toBe(120);
+      expect(channels[0].totalIdleDuration).toBe(120);
     });
   });
 

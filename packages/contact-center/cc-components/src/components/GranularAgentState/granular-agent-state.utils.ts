@@ -49,7 +49,14 @@ export const buildChannelStates = (
     .filter((channelType) => Boolean(channelStatesMap?.[channelType]?.agentState))
     .map((channelType) => {
       const state = channelStatesMap[channelType];
-      const elapsed = state.stateChangeTimestamp ? Math.floor((now - state.stateChangeTimestamp) / 1000) : 0;
+      const stateElapsed = state.stateChangeTimestamp ? Math.floor((now - state.stateChangeTimestamp) / 1000) : 0;
+      const idleCodeElapsed = state.lastIdleCodeChangeTimestamp
+        ? Math.floor((now - state.lastIdleCodeChangeTimestamp) / 1000)
+        : undefined;
+      const isIdle = state.agentState === AGENT_STATE_IDLE;
+      const hasDistinctIdleCodeTimer =
+        idleCodeElapsed !== undefined && isIdle && state.lastIdleCodeChangeTimestamp !== state.stateChangeTimestamp;
+
       return {
         channelType,
         label: CHANNEL_LABELS[channelType],
@@ -57,7 +64,8 @@ export const buildChannelStates = (
         displayState: getChannelDisplayState(state, idleCodes),
         auxCodeId: state.auxCodeId,
         pendingIdle: Boolean(state.pendingIdle),
-        elapsedTime: elapsed > 0 ? elapsed : 0,
+        elapsedTime: hasDistinctIdleCodeTimer ? Math.max(0, idleCodeElapsed) : Math.max(0, stateElapsed),
+        ...(isIdle ? {totalIdleDuration: Math.max(0, stateElapsed)} : {}),
         isAvailable: isChannelAvailable(state),
       };
     });

@@ -81,7 +81,7 @@ class Store implements IStore {
   legacyAuxCodeId = '';
   /** True when the SDK pinned the session to granular (V2) agent state. Drives the V2 widget. */
   isGranularAgentStateActive = false;
-  /** Per-channel states from the SDK (`cc.getChannelStates()`); empty for V1 sessions. */
+  /** Per-channel snapshots from SDK agent events; empty for V1 sessions. */
   channelStatesMap: Partial<Record<ChannelType, AgentChannelTypeStates>> = {};
   private wellnessIdleCodeRequestGeneration = 0;
 
@@ -102,7 +102,13 @@ class Store implements IStore {
 
   registerCC(webex?: WithWebex['webex']): Promise<void> {
     if (webex) {
-      if (this.cc !== webex.cc) this.aiSummaries = {};
+      if (this.cc !== webex.cc) {
+        runInAction(() => {
+          this.aiSummaries = {};
+          this.isGranularAgentStateActive = false;
+          this.channelStatesMap = {};
+        });
+      }
       this.cc = webex.cc;
     }
 
@@ -167,7 +173,6 @@ class Store implements IStore {
         this.agentProfile.isTimeoutDesktopInactivityEnabled = response.isTimeoutDesktopInactivityEnabled;
         this.agentProfile.timeoutDesktopInactivityMins = response.timeoutDesktopInactivityMins;
         this.dataCenter = (response as {environment?: string}).environment || '';
-        this.refreshAgentStateControl();
         if (!this.isWellnessBreakEnabled) {
           const hasStateOwnedWellnessLifecycle = [
             'changing-to-break',
@@ -262,23 +267,12 @@ class Store implements IStore {
     }
   }
 
-  /**
-   * Refreshes the granular (V2) agent-state posture and per-channel maps from the SDK.
-   * Safe no-op for V1 sessions (the SDK getters return empty maps / inactive status).
-   */
-  refreshAgentStateControl(): void {
-    if (!this.cc?.getAgentStateControl) return;
-    try {
-      const active = Boolean(this.cc.getAgentStateControl().active);
-      const channelStatesMap = this.cc.getChannelStates?.() ?? {};
-      this.isGranularAgentStateActive = active;
-      this.channelStatesMap = channelStatesMap;
-    } catch (error) {
-      this.logger?.error(`CC-Widgets: refreshAgentStateControl failed - ${error}`, {
-        module: 'cc-store#store.ts',
-        method: 'refreshAgentStateControl',
-      });
-    }
+  /** Applies the channel snapshot supplied by an SDK agent event. */
+  refreshAgentStateControl(channelStates?: Partial<Record<ChannelType, AgentChannelTypeStates>>): void {
+    runInAction(() => {
+      this.isGranularAgentStateActive = channelStates !== undefined;
+      this.channelStatesMap = channelStates ? {...channelStates} : {};
+    });
   }
 
   init(options: InitParams, setupEventListeners): Promise<void> {

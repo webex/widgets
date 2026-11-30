@@ -53,4 +53,5 @@ export const granularAgentStateLabels = {
   goBack: 'Go back',
   stateSelector: 'State Selector',
   applyFailed: 'Failed to apply changes. Please try again.',
+  totalIdleDuration: 'Total Idle Duration',
 };

@@ -75,9 +75,9 @@ Compatibility notes:
 - The widget renders nothing for V1 sessions; hosts must not rely on it to render `UserState` as a fallback.
 
 ## Requires (dependencies)
-- `@webex/cc-store` (`workspace:*`) — reads `cc`, `agentId`, `idleCodes`, `channelStatesMap`, `logger`, `isGranularAgentStateActive`; calls `store.refreshAgentStateControl()` and `store.onErrorCallback`. SDK call: `cc.setAgentState(...)` with `channelType`. Store behaviour: [`store-spec.md`](../../store/ai-docs/store-spec.md) `STORE-R-040`..`STORE-R-042`.
+- `@webex/cc-store` (`workspace:*`) — reads `cc`, `agentId`, `idleCodes`, `channelStatesMap`, `logger`, `isGranularAgentStateActive`; uses `store.onErrorCallback`; the store receives channel-state snapshots from SDK agent events. SDK call: `cc.setAgentState(...)` with `channelType`. Store behaviour: [`store-spec.md`](../../store/ai-docs/store-spec.md) `STORE-R-040`..`STORE-R-042`.
 - `@webex/cc-components` (`workspace:*`) — `GranularAgentStateComponent`, types, utils (`buildChannelStates`, `getChannelsToChange`, `getLastSetIdleCode`, `getSelectableChannelTypes`) and `AVAILABLE_AUX_CODE_ID` (`'0'`). Presentation: [`cc-components-spec.md`](../../cc-components/ai-docs/cc-components-spec.md) `CC-COMPONENTS-R-040`..`R-041`.
-- `@webex/contact-center` SDK with the V2 surface (`getAgentStateControl`, `getChannelStates`, `setAgentState` `channelType`, `agent:channelStateChange` / `agent:channelStateChangeFailed` / `agent:channelReloginSuccess`), consumed only via the store. The currently published SDK lacks this surface; a V2-capable release is a prerequisite.
+- `@webex/contact-center` SDK with the V2 surface (`setAgentState` `channelType` and `channelStates` on `agent:stationLoginSuccess` / `agent:reloginSuccess` / `agent:stateChange`), consumed only via the store. The SDK session mode and per-channel snapshot are read from the existing agent events.
 - `mobx-react-lite` `^4.1.0`, `react-error-boundary` `^6.0.0`, browser Web Worker API. Peer: `react` / `react-dom` `>=18.3.1`.
 
 ## Requirements
@@ -88,14 +88,14 @@ Compatibility notes:
 | `GRANULAR-AGENT-STATE-R-003` | Render errors are contained by an `ErrorBoundary` (empty fallback) that calls `store.onErrorCallback('GranularAgentState', error)`. | A widget crash must not take down the host. | `src/granular-agent-state/index.tsx` | `tests/granular-agent-state/index.tsx` "should report render errors through onErrorCallback" | none | Implemented |
 | `GRANULAR-AGENT-STATE-R-004` | A Blob Web Worker posts `{type: 'tick', now}` every 1s after `start`; the hook stores `now` and recomputes `channels = buildChannelStates(channelStatesMap, idleCodes, now)`; on unmount it posts `stop`, calls `terminate()` and nulls the ref. Worker init failure is caught and logged (`Error initializing worker`). | Accurate per-channel timers while the tab is backgrounded; no leaked workers. | `src/helper.ts` (`TICK_WORKER_SCRIPT`, init `useEffect`) | `tests/helper.ts` "should start a worker tick and terminate it on unmount", "should update elapsed time on each worker tick" | No test for the worker-init catch branch. | Implemented |
 | `GRANULAR-AGENT-STATE-R-005` | The hook returns `{idleCodes, channels, primaryChannel: channels[0], setAllAvailable, setAllIdle, applyChannelAvailability, isSettingAgentState}`. Primary channel is the first of `telephony`, `chat`, `email`, `social` that has a state and capacity. | Pill shows the highest-priority channel, matching desktop order. | `src/helper.ts`; `cc-components` `granular-agent-state.utils.ts` (`CHANNEL_ORDER`) | `tests/helper.ts` "should build channel view models with the first channel as primary" | none | Implemented |
-| `GRANULAR-AGENT-STATE-R-006` | `requestStateChange(state, auxCodeId, channelTypes, idleCode?)`: when `channelTypes` is empty it logs info and resolves without an SDK call; otherwise sets `isSettingAgentState` true and calls `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: idleCode?.name ?? state, channelType: channelTypes})`; on success calls `store.refreshAgentStateControl()` then `onStateChange?.({state, auxCodeId, channelTypes, idleCode})`; on failure logs `CC-Widgets: GranularAgentState: Error setting agent state - <err>` (module `useGranularAgentState`) without rethrow; `isSettingAgentState` resets in `finally`. | SDK routes `channelType` to V2 PUT `/v2/agents/session/state`; skipping no-ops avoids needless requests; refresh picks up the new state even before the event arrives. | `src/helper.ts` (`requestStateChange`) | `tests/helper.ts` for successful requests, no-op skip, and rejected SDK calls | Set-all menu request failures have no in-widget error surface; Manage Apply catches failures and displays an error banner while retaining the panel and draft. | Implemented |
+| `GRANULAR-AGENT-STATE-R-006` | `requestStateChange(state, auxCodeId, channelTypes, idleCode?)`: when `channelTypes` is empty it logs info and resolves without an SDK call; otherwise sets `isSettingAgentState` true and calls `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: idleCode?.name ?? state, channelType: channelTypes})`; on success calls `onStateChange?.({state, auxCodeId, channelTypes, idleCode})`; on failure logs `CC-Widgets: GranularAgentState: Error setting agent state - <err>` (module `useGranularAgentState`) without rethrow; `isSettingAgentState` resets in `finally`. | SDK routes `channelType` to V2 PUT `/v2/agents/session/state`; skipping no-ops avoids needless requests; the SDK promise acknowledges the request after its first matching channel event, while every channel snapshot is synchronized through agent events. | `src/helper.ts` (`requestStateChange`) | `tests/helper.ts` for successful requests, no-op skip, and rejected SDK calls | Set-all menu request failures have no in-widget error surface; Manage Apply catches failures and displays an error banner while retaining the panel and draft. | Implemented |
 | `GRANULAR-AGENT-STATE-R-007` | `setAllAvailable()` requests `'Available'` / auxCodeId `'0'` for `getChannelsToChange(map, selectable, 'Available', '0')`; `setAllIdle(idleCode)` requests `'Idle'` / `idleCode.id` (reason = idle code name) for `getChannelsToChange(map, selectable, 'Idle', idleCode.id)`. `selectable = getSelectableChannelTypes(channelStatesMap)`. | Only channels not already in the target state are sent; pending-idle channels are re-sent to Available. | `src/helper.ts` | `tests/helper.ts` "should set only non-available channels Available...", "should set all channels Idle with the chosen idle code as reason" | none | Implemented |
 | `GRANULAR-AGENT-STATE-R-008` | `applyChannelAvailability(availability)` splits the changed-channels map into switched-on and switched-off lists; sends one Available request for the on-list, THEN one Idle request for the off-list using `getLastSetIdleCode(channelStatesMap, idleCodes)` (most recent channel idle code → default idle code → first selectable). If no idle code exists it logs `no idle code available to switch channels off` and skips the Idle request. While those requests update the SDK map, the manage view merges the new baseline while retaining unconfirmed draft choices. | The manage view has no reason picker; desktop reuses the last applied idle code. Sequential requests keep SDK state consistent without losing unsent choices if the later request fails. | `src/helper.ts` (`applyChannelAvailability`); `cc-components/src/components/GranularAgentState/manage-channel-availability.tsx` | `tests/helper.ts` "should apply per-channel availability as one request per target state using the last idle code", "should fall back to the default idle code when switching channels off with none idle"; `cc-components/tests/components/GranularAgentState/granular-agent-state.tsx` partial-apply state update | No test for the "no idle code at all" branch. | Implemented |
 
 ## Design Overview
 Three nested components keep the gate cheap: `GranularAgentState` (ErrorBoundary) → `GranularAgentStateGate` (observer reading only `isGranularAgentStateActive`) → `GranularAgentStateInternal` (observer reading the channel maps and calling the hook). Because hooks only run inside `Internal`, a V1 session never creates the worker.
 
-All behaviour is in `useGranularAgentState` (`src/helper.ts`): one mount effect owns the tick worker; every render rebuilds `channels` from the store maps and the latest tick (`buildChannelStates` is pure, in `cc-components`); action functions compute target channels with `getChannelsToChange` and funnel through a single `requestStateChange`. Unlike V1 `useUserState`, there is no optimistic store write and no revert: the SDK is called directly (`cc.setAgentState` with `channelType`, same access pattern as V1) and the store is re-read (`refreshAgentStateControl`) on success; `agent:channelStateChange` also triggers a store refresh. There is no store action for V2 changes.
+All behaviour is in `useGranularAgentState` (`src/helper.ts`): one mount effect owns the tick worker; every render rebuilds `channels` from the store maps and the latest tick (`buildChannelStates` is pure, in `cc-components`); action functions compute target channels with `getChannelsToChange` and funnel through a single `requestStateChange`. Unlike V1 `useUserState`, there is no optimistic store write and no revert: the SDK is called directly (`cc.setAgentState` with `channelType`, same access pattern as V1) and successful requests invoke `onStateChange`. Existing login, relogin, and unified `agent:stateChange` events replace the store map from their full `channelStates` snapshots. The promise does not imply that every requested channel has changed. There is no store action for V2 changes.
 
 ## Data Flow
 In-process React/MobX with a Web Worker sidecar; the only network boundary is the SDK call.
@@ -118,8 +118,7 @@ graph TB
     Widget --> Hook
     Hook <-->|start/stop · tick now| Worker
     Hook -->|setAgentState channelType| SDK
-    Hook -->|refreshAgentStateControl| Store
-    SDK -->|agent:channelStateChange| Store
+    SDK -->|agent:stateChange channelStates| Store
     Hook -->|channels, primaryChannel, actions| Widget
     Widget --> Comp
     Comp -->|setAllAvailable / setAllIdle / applyChannelAvailability| Hook
@@ -147,7 +146,6 @@ sequenceDiagram
     Hook->>SDK: setAgentState({state:'Available', auxCodeId:'0', channelType:['chat'], ...})
     alt success
         SDK-->>Hook: resolved
-        Hook->>Store: refreshAgentStateControl()
         Hook->>Hook: onStateChange({state:'Available', channelTypes:['chat']})
     else rejected
         SDK-->>Hook: error
@@ -159,7 +157,7 @@ sequenceDiagram
     else none
         Hook->>Hook: logger.error("no idle code available ..."); skip
     end
-    SDK-->>Store: agent:channelStateChange → refreshAgentStateControl()
+    SDK-->>Store: agent:stateChange(channelStates) → replace snapshot
     Store-->>Comp: new channelStatesMap → re-render
 ```
 
@@ -175,7 +173,7 @@ classDiagram
     GranularAgentStateGate --> GranularAgentStateInternal : V2 only
     GranularAgentStateInternal --> useGranularAgentState
     GranularAgentStateInternal --> GranularAgentStateComponent
-    useGranularAgentState ..> Store : reads + refreshAgentStateControl
+    useGranularAgentState ..> Store : reads channelStatesMap
 ```
 
 ## Use Cases
@@ -189,12 +187,12 @@ classDiagram
 Presentation is owned by `cc-components`; summary: pill (`granular-state-pill`) with primary channel avatar, `"<displayState> - <formatTime(elapsed)>"`, secondary channel avatars and chevron; hover preview (`granular-state-preview`); click opens `granular-state-panel` with the menu (`granular-state-menu`: search, multi-channel block, idle list `granular-state-idle-code-<id>`) or the manage view (`manage-channel-availability`, toggles `manage-channel-availability-toggle-<all|channel>`, Apply/Cancel/Back). All actions are disabled while `isSettingAgentState`. Renders nothing when there is no primary channel or for V1 sessions. Labels are English-only constants (`granularAgentStateLabels`).
 
 ## State Model
-Hook-local React state (`src/helper.ts`): `isSettingAgentState: boolean` (true for the duration of a request), `now: number` (last worker tick), `workerRef: Worker | null`. Derived per render: `channels: ChannelStateInfo[]`, `primaryChannel`. Domain state (`channelStatesMap`, `agentStateControlStatus`) is owned by the store and only re-read, never written, by this module.
+Hook-local React state (`src/helper.ts`): `isSettingAgentState: boolean` (true for the duration of a request), `now: number` (last worker tick), `workerRef: Worker | null`. Derived per render: `channels: ChannelStateInfo[]`, `primaryChannel`. Domain state (`channelStatesMap`, `isGranularAgentStateActive`) is owned by the store and only re-read, never written, by this module.
 
 ## Error Handling & Failure Modes
 | Condition | Signal (error/code/result) | Caller recovery |
 |---|---|---|
-| `cc.setAgentState` rejects | `logger.error("CC-Widgets: GranularAgentState: Error setting agent state - <err>")`; `onStateChange` not called; busy flag reset; a following Idle request is not sent and the panel stays open | Store state unchanged; agent retries. The store logs `agent:channelStateChangeFailed` and refreshes. |
+| `cc.setAgentState` rejects | `logger.error("CC-Widgets: GranularAgentState: Error setting agent state - <err>")`; `onStateChange` not called; busy flag reset; a following Idle request is not sent and the panel stays open | Confirmed state remains event-driven; agent retries. A request failure does not trigger a getter refresh. |
 | Host `onStateChange` callback throws after SDK success | Callback error is logged separately; the state request remains successful and is not reported as an SDK failure | The server-confirmed state remains in the store; host fixes its callback. |
 | No channels need changing | info log `channels already <state>, skipping request`; no SDK call | None |
 | Manage view switches a channel off but no selectable idle code exists | `logger.error('... no idle code available to switch channels off')`; Idle request skipped | Configure idle codes |

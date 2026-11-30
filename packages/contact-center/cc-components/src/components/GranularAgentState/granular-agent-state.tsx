@@ -129,10 +129,19 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
           <span className="granular-state-pill-time" data-testid="granular-state-pill-time">
             {formatTime(primaryChannel.elapsedTime)}
           </span>
+          {primaryChannel.totalIdleDuration !== undefined &&
+            primaryChannel.totalIdleDuration !== primaryChannel.elapsedTime && (
+              <span className="granular-state-pill-time" data-testid="granular-state-pill-total-time">
+                {' / '}
+                {formatTime(primaryChannel.totalIdleDuration)}
+              </span>
+            )}
         </Text>
         {secondaryChannels.length > 0 && (
           <span className="granular-state-pill-channels" data-testid="granular-state-pill-channels">
-            <span className="granular-state-pill-separator" />
+            <span className="granular-state-pill-separator" aria-hidden="true">
+              |
+            </span>
             {secondaryChannels.map((channel) => (
               <ChannelAvatar key={channel.channelType} channel={channel} size={24} />
             ))}

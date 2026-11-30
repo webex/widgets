@@ -5225,41 +5225,8 @@ describe('storeEventsWrapper', () => {
       jest.clearAllMocks();
     });
 
-    describe('handleChannelStateChange', () => {
-      it('should call store.refreshAgentStateControl()', () => {
-        storeWrapper.handleChannelStateChange();
-
-        expect(storeWrapper['store'].refreshAgentStateControl).toHaveBeenCalled();
-      });
-    });
-
-    describe('handleChannelStateChangeFailed', () => {
-      it('should log an error with the payload', () => {
-        const mockPayload = {error: 'channel state change failed', code: 500};
-
-        storeWrapper.handleChannelStateChangeFailed(mockPayload);
-
-        expect(storeWrapper['store'].logger.error).toHaveBeenCalledWith(
-          'CC-Widgets: agent channel state change failed',
-          {
-            module: 'storeEventsWrapper.ts',
-            method: 'handleChannelStateChangeFailed',
-            data: mockPayload,
-          }
-        );
-      });
-
-      it('should call store.refreshAgentStateControl()', () => {
-        const mockPayload = {error: 'channel state change failed'};
-
-        storeWrapper.handleChannelStateChangeFailed(mockPayload);
-
-        expect(storeWrapper['store'].refreshAgentStateControl).toHaveBeenCalled();
-      });
-    });
-
     describe('event listener registration in setupIncomingTaskHandler', () => {
-      it('should register AGENT_CHANNEL_STATE_CHANGE handler', async () => {
+      it('should NOT register V2-specific event handlers (unified into agent:stateChange)', async () => {
         const cc = storeWrapper['store'].cc;
         const onSpy = jest.spyOn(storeWrapper['cc'], 'on');
         storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
@@ -5275,42 +5242,11 @@ describe('storeEventsWrapper', () => {
           reloginCb?.({});
         });
 
-        expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE, storeWrapper.handleChannelStateChange);
-      });
-
-      it('should register AGENT_CHANNEL_STATE_CHANGE_FAILED handler', async () => {
-        const cc = storeWrapper['store'].cc;
-        const onSpy = jest.spyOn(storeWrapper['cc'], 'on');
-        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
-          setupIncomingTaskHandler(cc);
-          return Promise.resolve();
-        });
-
-        await storeWrapper.init(options);
-
-        // Trigger a bootstrap event so addEventListeners is called
-        const reloginCb = onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_RELOGIN_SUCCESS)?.[1];
-        act(() => {
-          reloginCb?.({});
-        });
-
-        expect(onSpy).toHaveBeenCalledWith(
-          CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE_FAILED,
-          storeWrapper.handleChannelStateChangeFailed
-        );
-      });
-
-      it('should register AGENT_CHANNEL_RELOGIN_SUCCESS handler', async () => {
-        const cc = storeWrapper['store'].cc;
-        const onSpy = jest.spyOn(storeWrapper['cc'], 'on');
-        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
-          setupIncomingTaskHandler(cc);
-          return Promise.resolve();
-        });
-
-        await storeWrapper.init(options);
-
-        expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_CHANNEL_RELOGIN_SUCCESS, expect.any(Function));
+        // V2-specific events removed — all handled via enriched agent:stateChange
+        const registeredEvents = onSpy.mock.calls.map((call) => call[0]);
+        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE);
+        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_STATE_CHANGE_FAILED);
+        expect(registeredEvents).not.toContain(CC_EVENTS.AGENT_CHANNEL_RECOVERY_DEFERRED);
       });
     });
 

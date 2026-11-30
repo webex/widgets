@@ -114,6 +114,8 @@ interface IContactCenter {
   getAgentStateControl?(): AgentStateControlStatus;
   /** V2: per-channel states; empty for V1 sessions. */
   getChannelStates?(): Partial<Record<ChannelType, AgentChannelTypeStates>>;
+  /** V2: per-channel capacity (number of configured queues per channel); empty for V1 sessions. */
+  getChannelCapacity?(): Record<ChannelType, number>;
   /** Returns the system-owned `WellbeingBreak` idle code for the active registration. */
   getWellbeingBreakIdleCode(): Promise<IdleCode>;
   getOutdialAniEntries(params: OutdialAniParams): Promise<OutdialAniEntriesResponse>;
@@ -467,9 +469,6 @@ enum CC_EVENTS {
   AGENT_STATION_LOGIN_SUCCESS = 'agent:stationLoginSuccess',
   AGENT_MULTI_LOGIN = 'agent:multiLogin',
   AGENT_STATE_CHANGE = 'agent:stateChange',
-  AGENT_CHANNEL_STATE_CHANGE = 'agent:channelStateChange',
-  AGENT_CHANNEL_STATE_CHANGE_FAILED = 'agent:channelStateChangeFailed',
-  AGENT_CHANNEL_RELOGIN_SUCCESS = 'agent:channelReloginSuccess',
   AGENT_RELOGIN_SUCCESS = 'agent:reloginSuccess',
   AGENT_OFFER_CONSULT = 'AgentOfferConsult',
   REAL_TIME_TRANSCRIPTION = 'REAL_TIME_TRANSCRIPTION',

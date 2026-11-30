@@ -112,7 +112,7 @@ describe('useGranularAgentState Hook', () => {
         idleCode: undefined,
       })
     );
-    expect(store.refreshAgentStateControl).toHaveBeenCalled();
+    expect(store.refreshAgentStateControl).not.toHaveBeenCalled();
     expect(result.current.isSettingAgentState).toBe(false);
   });
 

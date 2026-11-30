@@ -124,6 +124,35 @@ describe('GranularAgentStateComponent', () => {
     expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
   });
 
+  it('should show dual timers in the preview when totalIdleDuration is present', () => {
+    const dualTimerChannels = [
+      channel({elapsedTime: 46, totalIdleDuration: 137}),
+      channel({
+        channelType: 'chat',
+        label: 'Chat',
+        agentState: 'Idle',
+        displayState: 'Tea Break',
+        elapsedTime: 46,
+        totalIdleDuration: 137,
+      }),
+    ];
+    renderComponent({channels: dualTimerChannels, primaryChannel: dualTimerChannels[0]});
+    fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+
+    expect(screen.getByTestId('granular-state-preview-sublabel-telephony')).toHaveTextContent('Total Idle Duration');
+    expect(screen.getByTestId('granular-state-preview-total-idle-telephony')).toHaveTextContent('00:02:17');
+    expect(screen.getByTestId('granular-state-preview-sublabel-chat')).toHaveTextContent('Total Idle Duration');
+    expect(screen.getByTestId('granular-state-preview-total-idle-chat')).toHaveTextContent('00:02:17');
+  });
+
+  it('should not show dual timer sublabel when totalIdleDuration is absent', () => {
+    renderComponent();
+    fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+
+    expect(screen.queryByTestId('granular-state-preview-sublabel-telephony')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('granular-state-preview-total-idle-telephony')).not.toBeInTheDocument();
+  });
+
   it('should list multi-channel actions and selectable idle codes in the menu', () => {
     renderComponent();
     openMenu();

@@ -30,17 +30,22 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
-  border: 1px solid var(--mds-color-theme-outline-input-normal);
+  height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--mds-color-theme-outline-button-normal);
   border-radius: 0.5rem;
-  background-color: var(--mds-color-theme-background-secondary-normal);
+  background-color: transparent;
   color: var(--mds-color-theme-text-primary-normal);
+  font: inherit;
   cursor: pointer;
   white-space: nowrap;
 
   &:hover {
-    background-color: var(--mds-color-theme-background-secondary-hover);
+    background-color: var(--mds-color-theme-button-secondary-hover);
+  }
+
+  &:active {
+    background-color: var(--mds-color-theme-button-secondary-pressed);
   }
 
   &:focus-visible,
@@ -49,15 +54,19 @@
     outline-offset: 1px;
   }
 
-  // Only the label shrinks; fitPillLabel() switches to the avatars-only pill once it would be cut off.
   .granular-state-pill-label {
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
   }
 
-  &.compact .granular-state-pill-label {
-    display: none;
+  &.compact {
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+
+    .granular-state-pill-label {
+      display: none;
+    }
   }
 
   .granular-state-pill-time {
@@ -72,48 +81,69 @@
   }
 
   .granular-state-pill-separator {
-    width: 1px;
-    height: 1.5rem;
-    margin: 0 0.25rem;
+    opacity: 0.4;
     flex-shrink: 0;
-    background-color: var(--mds-color-theme-outline-secondary-normal);
+    margin: 0 0.125rem;
   }
 
   .granular-state-pill-chevron {
     --mdc-icon-size: 1rem;
     flex-shrink: 0;
-    margin-left: 0.25rem;
   }
 }
 
 %granular-state-surface {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  top: calc(100% + 0.25rem);
   left: 0;
   z-index: 1000;
   box-sizing: border-box;
   border: 1px solid var(--mds-color-theme-outline-secondary-normal);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background-color: var(--mds-color-theme-background-solid-primary-normal);
-  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.16);
+  box-shadow:
+    0 0.25rem 0.5rem 0 rgba(0, 0, 0, 0.16),
+    0 0 0.0625rem 0 rgba(0, 0, 0, 0.16);
 }
 
 .granular-state-preview {
   @extend %granular-state-surface;
   min-width: 22rem;
   max-width: calc(100vw - 2rem);
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
   pointer-events: none;
 
   .granular-state-preview-item {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0;
+    gap: 0.5rem;
+    padding: 0.375rem 0;
+  }
+
+  .granular-state-preview-details {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
   }
 
   .granular-state-preview-label {
     flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .granular-state-preview-sublabel {
+    color: var(--mds-color-theme-text-secondary-normal);
+  }
+
+  .granular-state-preview-timers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    min-width: 4.75rem;
   }
 
   .granular-state-preview-time {
@@ -146,12 +176,13 @@
     align-items: center;
     gap: 0.75rem;
     width: 100%;
-    min-height: 2.5rem;
-    padding: 0.5rem;
+    min-height: 2rem;
+    padding: 0.375rem 0.75rem;
     border: none;
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     background: transparent;
     color: var(--mds-color-theme-text-primary-normal);
+    font: inherit;
     text-align: left;
     cursor: pointer;
 
@@ -171,26 +202,30 @@
   }
 
   .granular-state-available-icon {
+    --mdc-icon-size: 1rem;
     --mdc-icon-fill-color: var(--mds-color-theme-indicator-stable);
   }
 
   .granular-state-idle-icon {
+    --mdc-icon-size: 1rem;
     --mdc-icon-fill-color: var(--mds-color-theme-text-secondary-normal);
   }
 
-  .granular-state-divider {
-    width: 100%;
-    margin: 0.5rem 0;
-    border: none;
-    border-top: 1px solid var(--mds-color-theme-outline-secondary-normal);
+  .granular-state-chevron {
+    --mdc-icon-size: 1rem;
+  }
+
+  .granular-state-menu-divider {
+    --mdc-divider-background-color: var(--mds-color-theme-outline-secondary-normal);
+    margin: 0.375rem 0.25rem;
   }
 
   .granular-state-idle-title {
-    margin: 0.5rem 0.5rem 0.25rem;
+    margin: 0.375rem 0.5rem 0;
   }
 
   .granular-state-idle-subtitle {
-    margin: 0 0.5rem 0.25rem;
+    margin: 0 0.5rem 0.125rem;
   }
 
   .granular-state-idle-list {
@@ -232,7 +267,7 @@
   }
 
   .manage-channel-availability-icon {
-    --mdc-icon-size: 1.25rem;
+    --mdc-icon-size: 1.5rem;
     flex-shrink: 0;
   }
 
@@ -244,6 +279,10 @@
 
   .manage-channel-availability-subtitle {
     color: var(--mds-color-theme-text-secondary-normal);
+  }
+
+  .manage-channel-availability-divider {
+    --mdc-divider-background-color: var(--mds-color-theme-outline-secondary-normal);
   }
 
   .manage-channel-availability-error {
