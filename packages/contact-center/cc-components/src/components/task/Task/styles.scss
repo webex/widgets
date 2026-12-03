@@ -13,9 +13,21 @@
   padding: 0.5rem 0.75rem;
   align-items: center;
   align-self: stretch;
+  min-width: 0;
   // have to override momentum default height for listitem to match the design
   min-height: 5rem;
   height: auto;
+
+  [data-position='fill'] {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  [data-position='end'] {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
 
   &.task-list-item--has-action-error {
     &.md-list-item-base-wrapper {
@@ -108,7 +120,56 @@
 .task-button-container {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.task-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 34rem) {
+  .task-list-item:not(.task-list-item--has-action-error) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    height: auto !important;
+
+    [data-position='start'] {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    [data-position='fill'] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    [data-position='end'] {
+      grid-column: 2;
+      grid-row: 2;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin-left: 0;
+      flex-shrink: 1;
+    }
+
+    .task-button-container {
+      justify-content: flex-start;
+
+      .md-button-pill-wrapper {
+        height: 2rem;
+        padding: 0 0.75rem;
+        font-size: 1rem;
+        line-height: 2rem;
+      }
+    }
+  }
 }
 
 .task-list-hover:hover{ 
