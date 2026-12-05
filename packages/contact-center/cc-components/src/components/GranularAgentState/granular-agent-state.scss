@@ -1,0 +1,307 @@
+.granular-agent-state-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 24rem;
+  // The pill adapts to the width the host gives it, not to the viewport.
+  container-type: inline-size;
+  container-name: granular-agent-state;
+}
+
+.granular-state-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--mds-color-theme-outline-button-normal);
+  border-radius: 0.5rem;
+  background: var(--mds-color-theme-background-primary-ghost);
+  color: var(--mds-color-theme-text-primary-normal);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mds-color-theme-background-primary-hover);
+  }
+}
+
+.granular-state-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.granular-state-pill-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+// The state name truncates first; the timer and channel avatars never shrink.
+.granular-state-pill-name {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.granular-state-pill-time {
+  flex-shrink: 0;
+  padding-left: 0.25rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.granular-state-pill-channels {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.granular-state-pill-divider {
+  height: 1.25rem;
+  margin: 0 0.5rem 0 0.75rem;
+}
+
+.granular-channel-avatar {
+  --mdc-avatar-default-background-color: var(--mds-color-theme-background-secondary-normal);
+}
+
+.granular-channel-avatar-wrapup {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+// Same size and position as the Momentum presence badge on a size-32 avatar.
+.granular-channel-avatar-wrapup-badge {
+  position: absolute;
+  right: -0.15625rem;
+  bottom: -0.15625rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background-color: var(--mds-color-theme-background-solid-primary-normal);
+  color: var(--mds-color-theme-outline-theme-normal);
+}
+
+.granular-channel-avatar-telephony {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-green-normal);
+}
+
+.granular-channel-avatar-chat {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-blue-normal);
+}
+
+.granular-channel-avatar-email {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-purple-normal);
+}
+
+.granular-channel-avatar-social {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-orange-normal);
+}
+
+.granular-state-preview,
+.granular-state-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  z-index: 10;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--mds-color-theme-outline-secondary-normal);
+  border-radius: 0.75rem;
+  background: var(--mds-color-theme-background-solid-primary-normal);
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.16);
+}
+
+.granular-state-preview {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.granular-state-preview::before {
+  content: '';
+  position: absolute;
+  top: -0.375rem;
+  left: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: translateX(-50%) rotate(45deg);
+  border-top: 0.0625rem solid var(--mds-color-theme-outline-secondary-normal);
+  border-left: 0.0625rem solid var(--mds-color-theme-outline-secondary-normal);
+  background: var(--mds-color-theme-background-solid-primary-normal);
+}
+
+.granular-state-panel {
+  left: 0;
+  width: max(100%, 22rem);
+  max-width: calc(100vw - 2rem);
+}
+
+.granular-state-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.granular-state-preview-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.granular-state-preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.granular-state-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.granular-state-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.granular-state-search {
+  margin-bottom: 0.5rem;
+}
+
+.granular-state-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--mds-color-theme-text-primary-normal);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--mds-color-theme-background-primary-hover);
+  }
+
+  &:disabled {
+    color: var(--mds-color-theme-text-primary-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.granular-state-manage-channels {
+  justify-content: space-between;
+}
+
+.granular-state-available-icon {
+  color: var(--mds-color-theme-indicator-stable);
+}
+
+.granular-state-idle-icon {
+  color: var(--mds-color-theme-text-secondary-normal);
+}
+
+.granular-state-menu-heading,
+.granular-state-menu-subheading,
+.granular-state-no-match {
+  padding: 0.5rem 0.75rem 0;
+}
+
+.manage-channel-availability {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.manage-channel-availability-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.manage-channel-availability-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.manage-channel-availability-row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-channel-availability-row-subtitle {
+  color: var(--mds-color-theme-text-secondary-normal);
+}
+
+.manage-channel-availability-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.granular-state-error {
+  margin-top: 0.25rem;
+  color: var(--mds-color-theme-text-error-normal);
+}
+
+@container granular-agent-state (max-width: 21rem) {
+  .granular-state-pill,
+  .granular-state-pill-primary {
+    gap: 0.25rem;
+  }
+
+  .granular-state-pill {
+    padding: 0.25rem;
+  }
+
+  .granular-state-pill-divider {
+    margin: 0 0.25rem;
+  }
+
+  .granular-state-preview {
+    left: 0;
+    transform: none;
+  }
+}
+
+// Not enough room for the state text: show only the channel avatars, divider and chevron.
+@container granular-agent-state (max-width: 18rem) {
+  .granular-state-pill.multi-channel .granular-state-pill-label {
+    display: none;
+  }
+
+  .granular-state-pill.multi-channel {
+    align-self: flex-start;
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  .granular-state-pill.multi-channel .granular-state-pill-primary {
+    flex: 0 0 auto;
+  }
+}

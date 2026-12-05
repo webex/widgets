@@ -1,0 +1,230 @@
+import React from 'react';
+import {render, screen, fireEvent} from '@testing-library/react';
+import '@testing-library/jest-dom';
+import {IdleCode} from '@webex/cc-store';
+import {mockChannelStates} from '@webex/test-fixtures';
+import GranularAgentStateComponent from '../../../src/components/GranularAgentState/granular-agent-state';
+import {buildChannelViews} from '../../../src/components/GranularAgentState/granular-agent-state.utils';
+import {GranularAgentStateComponentProps} from '../../../src/components/GranularAgentState/granular-agent-state.types';
+
+const idleCodes: IdleCode[] = [
+  {id: 'code1', name: 'Tea Break', isSystem: false, isDefault: false},
+  {id: 'code2', name: 'Meeting', isSystem: false, isDefault: true},
+];
+
+const logger = {log: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn(), trace: jest.fn()};
+
+// mockChannelStates: Idle since 1000 ms, idle code changed at 2000 ms.
+const now = 1000 + 137_000; // 02:17 total idle, 02:16 on the current idle code
+
+const renderComponent = (overrides: Partial<GranularAgentStateComponentProps> = {}) => {
+  const props: GranularAgentStateComponentProps = {
+    channels: buildChannelViews(mockChannelStates, idleCodes),
+    idleCodes,
+    now,
+    hasStateChangeError: false,
+    setAllAvailable: jest.fn(),
+    setAllIdle: jest.fn(),
+    applyChannelAvailability: jest.fn(),
+    logger,
+    ...overrides,
+  };
+  render(<GranularAgentStateComponent {...props} />);
+  return props;
+};
+
+const openMenu = () => fireEvent.click(screen.getByTestId('granular-state-pill'));
+
+// mdc web components expose value/disabled as properties, not native input attributes.
+const typeSearch = (value: string) => {
+  const search = screen.getByTestId('granular-state-search') as HTMLElement & {value: string};
+  search.value = value;
+  fireEvent.input(search);
+};
+const isDisabled = (testId: string) => (screen.getByTestId(testId) as HTMLElement & {disabled: boolean}).disabled;
+
+describe('GranularAgentStateComponent', () => {
+  describe('pill', () => {
+    it('should show the primary channel state with idle code time and total idle time', () => {
+      renderComponent();
+      expect(screen.getByTestId('granular-state-pill')).toHaveTextContent('Tea Break -');
+      expect(screen.getByTestId('granular-state-pill-time')).toHaveTextContent('02:16/02:17');
+    });
+
+    it('should show the other channels as avatars after the primary channel', () => {
+      renderComponent();
+      expect(screen.getByTestId('granular-state-pill-channels')).toBeInTheDocument();
+      ['chat', 'email', 'social'].forEach((channel) =>
+        expect(screen.getByTestId(`granular-channel-avatar-${channel}`)).toBeInTheDocument()
+      );
+    });
+
+    it('should mark a multi-channel pill and separate the other channels with a divider', () => {
+      renderComponent();
+      expect(screen.getByTestId('granular-state-pill')).toHaveClass('multi-channel');
+      expect(screen.getByTestId('granular-state-pill-divider')).toBeInTheDocument();
+    });
+
+    it('should not mark a single-channel pill or render the divider', () => {
+      renderComponent({channels: buildChannelViews({telephony: mockChannelStates.telephony}, idleCodes)});
+      expect(screen.getByTestId('granular-state-pill')).not.toHaveClass('multi-channel');
+      expect(screen.queryByTestId('granular-state-pill-divider')).not.toBeInTheDocument();
+    });
+
+    it('should render the state name and the timer separately and keep the full state in the title', () => {
+      renderComponent();
+      expect(screen.getByTestId('granular-state-pill-name')).toHaveTextContent('Tea Break -');
+      expect(screen.getByTestId('granular-state-pill-name')).not.toHaveTextContent('02:17');
+      expect(screen.getByTestId('granular-state-pill')).toHaveAttribute('title', 'Tea Break - 02:16/02:17');
+    });
+
+    it('should render nothing when there are no channels', () => {
+      renderComponent({channels: []});
+      expect(screen.queryByTestId('granular-agent-state-container')).not.toBeInTheDocument();
+    });
+
+    it('should show the inline error when the last request failed', () => {
+      renderComponent({hasStateChangeError: true});
+      expect(screen.getByRole('alert')).toHaveTextContent('Unable to change agent state');
+    });
+  });
+
+  describe('hover preview', () => {
+    it('should list every channel with its timers on hover and hide while the menu is open', () => {
+      renderComponent();
+      fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+      const voice = screen.getByTestId('granular-state-preview-item-telephony');
+      expect(voice).toHaveTextContent('Voice : Tea Break');
+      expect(voice).toHaveTextContent('00:02:16');
+      expect(voice).toHaveTextContent('Total Idle Duration');
+      expect(voice).toHaveTextContent('00:02:17');
+
+      openMenu();
+      expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
+    });
+
+    it('should not show Total Idle Duration when the idle code did not change after going Idle', () => {
+      renderComponent({
+        channels: buildChannelViews(
+          {telephony: {...mockChannelStates.telephony, lastIdleCodeChangeTimestamp: 1000}},
+          idleCodes
+        ),
+      });
+      fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+      const voice = screen.getByTestId('granular-state-preview-item-telephony');
+      expect(voice).toHaveTextContent('00:02:17');
+      expect(voice).not.toHaveTextContent('Total Idle Duration');
+    });
+
+    it('should show the archive badge instead of a presence for a wrap-up channel', () => {
+      renderComponent({
+        channels: buildChannelViews({chat: {agentState: 'WrapUp', pendingIdle: false, auxCodeId: ''}}, idleCodes),
+      });
+      expect(screen.getByTestId('granular-channel-avatar-wrapup-chat')).toBeInTheDocument();
+      expect(screen.getByTestId('granular-channel-avatar-chat')).not.toHaveAttribute('presence');
+    });
+  });
+
+  describe('menu', () => {
+    it('should set all channels Available and close the menu', () => {
+      const props = renderComponent();
+      openMenu();
+      fireEvent.click(screen.getByTestId('granular-state-set-available'));
+      expect(props.setAllAvailable).toHaveBeenCalled();
+      expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+    });
+
+    it('should set all channels Idle with the selected reason', () => {
+      const props = renderComponent();
+      openMenu();
+      fireEvent.click(screen.getByTestId('granular-state-idle-code-code2'));
+      expect(props.setAllIdle).toHaveBeenCalledWith(idleCodes[1]);
+    });
+
+    it('should filter idle codes by search and show "No matches found"', () => {
+      renderComponent();
+      openMenu();
+      typeSearch('meet');
+      expect(screen.getByTestId('granular-state-idle-code-code2')).toBeInTheDocument();
+      expect(screen.queryByTestId('granular-state-idle-code-code1')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('granular-state-set-available')).not.toBeInTheDocument();
+
+      typeSearch('zzz');
+      expect(screen.getByText('No matches found')).toBeInTheDocument();
+    });
+
+    it('should hide "all channels" options and Manage Channel Availability for a single channel', () => {
+      renderComponent({channels: buildChannelViews({telephony: mockChannelStates.telephony}, idleCodes)});
+      openMenu();
+      expect(screen.getByTestId('granular-state-set-available')).toHaveTextContent('Available');
+      expect(screen.queryByText('Set as Available (all channels)')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('granular-state-manage-channels')).not.toBeInTheDocument();
+    });
+
+    it('should close on Escape and on an outside click', () => {
+      renderComponent();
+      openMenu();
+      fireEvent.keyDown(document, {key: 'Escape'});
+      expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+
+      openMenu();
+      fireEvent.mouseDown(document.body);
+      expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('manage channel availability', () => {
+    const openManage = () => {
+      openMenu();
+      fireEvent.click(screen.getByTestId('granular-state-manage-channels'));
+    };
+    const toggle = (id: string, checked: boolean) =>
+      fireEvent.change(screen.getByTestId(`manage-channel-availability-toggle-${id}`), {target: {checked}});
+
+    it('should show one row per channel with its state and keep Apply disabled until a change', () => {
+      renderComponent();
+      openManage();
+      expect(screen.getByTestId('manage-channel-availability-row-telephony')).toHaveTextContent('State : Tea Break');
+      expect(screen.getByTestId('manage-channel-availability-row-all')).toHaveTextContent('Available on all channels');
+      expect(isDisabled('manage-channel-availability-apply')).toBe(true);
+    });
+
+    it('should apply only the changed channels', () => {
+      const props = renderComponent();
+      openManage();
+      toggle('chat', true);
+      expect(isDisabled('manage-channel-availability-apply')).toBe(false);
+      fireEvent.click(screen.getByTestId('manage-channel-availability-apply'));
+      expect(props.applyChannelAvailability).toHaveBeenCalledWith({chat: true});
+    });
+
+    it('should set every channel with the All toggle', () => {
+      const props = renderComponent();
+      openManage();
+      toggle('all', true);
+      fireEvent.click(screen.getByTestId('manage-channel-availability-apply'));
+      expect(props.applyChannelAvailability).toHaveBeenCalledWith({
+        telephony: true,
+        chat: true,
+        email: true,
+        social: true,
+      });
+    });
+
+    it('should discard toggles and return to the menu on Cancel', () => {
+      const props = renderComponent();
+      openManage();
+      toggle('chat', true);
+      fireEvent.click(screen.getByTestId('manage-channel-availability-cancel'));
+      expect(screen.getByTestId('granular-state-menu')).toBeInTheDocument();
+      expect(props.applyChannelAvailability).not.toHaveBeenCalled();
+    });
+
+    it('should return to the menu on Back', () => {
+      renderComponent();
+      openManage();
+      fireEvent.click(screen.getByTestId('manage-channel-availability-back'));
+      expect(screen.getByTestId('granular-state-menu')).toBeInTheDocument();
+    });
+  });
+});

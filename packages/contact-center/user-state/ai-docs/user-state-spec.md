@@ -66,6 +66,8 @@ tests/
 |---|---|---|---|---|---|---|
 | `cc-widgets.UserState` | SDK (React export) | `UserState` React component; props `onStateChange?: (state: IdleCode \| ICustomState) => void`, `onVoiceReconnect?: () => void \| Promise<void>` | Render agent state, recover from sustained browser voice loss, and delegate retry to the host | additive optional callback | `packages/contact-center/user-state/src/index.ts`, props in `src/user-state.types.ts` | `../../../../ai-docs/CONTRACTS.md` |
 | `cc-widgets.UserState` (custom element) | event | custom element `widget-cc-user-state`; `onStateChange` and `onVoiceReconnect` exposed as function props by r2wc | Mount the widget as a Web Component in a non-React host | additive function prop; tag name remains stable | `packages/contact-center/cc-widgets/src/wc.ts` (`WebUserState`) | `../../../../ai-docs/CONTRACTS.md` |
+| `cc-widgets.GranularAgentState` | SDK (React export) | `GranularAgentState` React component; prop `onStateChange?: (idleCode: IdleCode) => void` | Per-channel (granular) agent state for agents whose profile has Manage Channel Availability | additive; V1 `UserState` unchanged | `packages/contact-center/user-state/src/granular-agent-state/index.tsx` | `../../../../ai-docs/CONTRACTS.md` |
+| `cc-widgets.GranularAgentState` (custom element) | event | custom element `widget-cc-granular-agent-state`; `onStateChange` function prop | Mount the granular widget as a Web Component | additive | `packages/contact-center/cc-widgets/src/wc.ts` (`WebGranularAgentState`) | `../../../../ai-docs/CONTRACTS.md` |
 
 Compatibility notes:
 - `onStateChange` is invoked with an `IdleCode` (the matching idle code for `currentState`) or an `ICustomState` (when the store holds a `customState` with a `developerName`). Changing which object is passed is a breaking change for consumers.
@@ -347,6 +349,39 @@ state, keeps the recovery dialog open with neutral (non-Idle) copy so the host-p
 `onVoiceReconnect` action remains reachable, and reports a user-safe inline failure via `stateChangeError`.
 Evidence: `src/helper.ts`, `src/user-state/index.tsx`,
 `cc-components/src/components/UserState/user-state.tsx`, and `cc-widgets/src/wc.ts`.
+
+## Granular agent state addendum (WXCC-15791)
+
+`GranularAgentState` is a separate public widget for agents whose profile has Manage Channel
+Availability (`store.manageChannelAvailability`). `UserState` and `useUserState` are unchanged and
+remain the widget for every other agent. Hosts choose one:
+
+```tsx
+store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <UserState onStateChange={cb} />
+```
+
+- **Gate:** renders nothing until `store.isGranularAgentStateActive` (profile flag and a per-channel
+  map received), so the hook and its timer never run for V1 sessions.
+- **Data:** `store.channelStates`, set from the `agent:stationLoginSuccess` / `agent:reloginSuccess`
+  payloads and replaced from each per-channel `agent:stateChangeSuccess` (`data.channelStates`).
+  V1 sessions still update through `agent:stateChange`; that event has no `channelStates`.
+- **Requests:** `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: '', channelType})`
+  with only the channels not already in the requested state. "Set as Available" and an idle reason
+  target all channels; Manage Channel Availability sends the Available channels first, then the
+  Idle channels with the last-used idle code (else the default idle code).
+- **UI:** pill (primary channel = first of Voice, Chat, Email, Social; `idle-code time/total idle time`
+  when the idle code changed), hover preview, menu (search, set all Available, Manage Channel
+  Availability, idle reasons), and the Manage Channel Availability panel. Presentational components
+  live in `cc-components/src/components/GranularAgentState/`.
+- **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
+  changed locally. `onStateChange` is called with the chosen idle code (or the Available code) after
+  success.
+- **Consumer responsibility:** the menu closes when a change is requested; agents and hosts should
+  wait for the resulting `agent:stateChangeSuccess` before requesting another change. V1-only behaviours (browser-voice-loss forced idle, wellness) are not
+  part of this widget.
+
+Evidence: `src/helper.ts` (`useGranularAgentState`), `src/granular-agent-state/index.tsx`,
+`cc-components/src/components/GranularAgentState/`, `cc-widgets/src/wc.ts`.
 
 ## Traceability
 - Repo architecture: `../../../../ai-docs/ARCHITECTURE.md` · Registry: `../../../../ai-docs/SPEC_INDEX.md` · Contracts: `../../../../ai-docs/CONTRACTS.md`

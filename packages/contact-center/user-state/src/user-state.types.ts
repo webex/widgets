@@ -1,4 +1,5 @@
-import {IUserState} from '@webex/cc-components';
+import {IUserState, IGranularAgentState} from '@webex/cc-components';
+import type {IContactCenter, IdleCode} from '@webex/cc-store';
 
 export type IUserStateProps = Pick<IUserState, 'onStateChange' | 'onVoiceReconnect'>;
 
@@ -24,3 +25,16 @@ export type UseUserStateProps = Pick<
   /** True while the agent remains logged in to Contact Center. */
   isAgentLoggedIn?: boolean;
 };
+
+export type IGranularAgentStateProps = {
+  /** Called with the selected idle code (or the Available code) after a state change request succeeds. */
+  onStateChange?: (idleCode: IdleCode) => void;
+};
+
+export type UseGranularAgentStateProps = Pick<IGranularAgentState, 'channelStates' | 'logger'> &
+  IGranularAgentStateProps & {
+    cc: IContactCenter;
+    agentId: string;
+    /** All idle codes from the store; used for names and for the selectable list. */
+    idleCodes: IdleCode[];
+  };

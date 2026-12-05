@@ -35,6 +35,9 @@ import {
   VoiceLineStatus,
   VoiceMobiusSocketStatus,
   VoiceConnectionState,
+  ChannelType,
+  ChannelStates,
+  AgentChannelTypeStates,
 } from '@webex/contact-center';
 import type {
   AISummary,
@@ -342,6 +345,10 @@ interface IStore {
   wellnessEventSequence: number;
   legacyAgentState: string;
   legacyAuxCodeId: string;
+  /** Profile `manageChannelAvailability`: the session uses granular (per-channel) agent state. */
+  manageChannelAvailability: boolean;
+  /** Granular sessions: latest per-channel state from login, relogin and `agent:stateChange`. */
+  channelStates: ChannelStates;
 
   init(params: InitParams, callback: (ccSDK: IContactCenter) => void): Promise<void>;
   registerCC(webex?: WithWebex['webex']): Promise<void>;
@@ -350,6 +357,8 @@ interface IStore {
 
 interface IStoreWrapper extends IStore {
   store: IStore;
+  /** True when the session uses granular agent state and per-channel state has been received. */
+  isGranularAgentStateActive: boolean;
   onErrorCallback?: (widgetName: string, error: Error) => void;
   setCurrentTask(task: ITask): void;
   refreshTaskList(): void;
@@ -367,6 +376,7 @@ interface IStoreWrapper extends IStore {
   setCurrentState(state: string): void;
   setLastStateChangeTimestamp(timestamp: number): void;
   setLastIdleCodeChangeTimestamp(timestamp: number): void;
+  setChannelStates(channelStates: ChannelStates): void;
   setShowMultipleLoginAlert(value: boolean): void;
   setCurrentTheme(theme: string): void;
   setIsAgentLoggedIn(value: boolean): void;
@@ -437,6 +447,7 @@ enum CC_EVENTS {
   AGENT_STATION_LOGIN_SUCCESS = 'agent:stationLoginSuccess',
   AGENT_MULTI_LOGIN = 'agent:multiLogin',
   AGENT_STATE_CHANGE = 'agent:stateChange',
+  AGENT_STATE_CHANGE_SUCCESS = 'agent:stateChangeSuccess',
   AGENT_RELOGIN_SUCCESS = 'agent:reloginSuccess',
   AGENT_OFFER_CONSULT = 'AgentOfferConsult',
   REAL_TIME_TRANSCRIPTION = 'REAL_TIME_TRANSCRIPTION',
@@ -521,6 +532,9 @@ const ERROR_TRIGGERING_IDLE_CODES = {
 };
 
 export type {
+  ChannelType,
+  ChannelStates,
+  AgentChannelTypeStates,
   IContactCenter,
   ITask,
   Profile,
