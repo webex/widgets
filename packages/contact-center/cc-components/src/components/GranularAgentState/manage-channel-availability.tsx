@@ -15,7 +15,6 @@ export const ChannelAvailabilityRow: React.FunctionComponent<ChannelAvailability
   title,
   subtitle,
   checked,
-  disabled,
   onToggle,
 }) => (
   <div className="manage-channel-availability-row" data-testid={`manage-channel-availability-row-${id}`}>
@@ -30,7 +29,6 @@ export const ChannelAvailabilityRow: React.FunctionComponent<ChannelAvailability
     </div>
     <Toggle
       checked={checked}
-      disabled={disabled}
       dataAriaLabel={title}
       onChange={(event) => onToggle(event.target.checked)}
       data-testid={`manage-channel-availability-toggle-${id}`}
@@ -43,7 +41,6 @@ const getAvailability = (channels: ManageChannelAvailabilityProps['channels']): 
 
 const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabilityProps> = ({
   channels,
-  isSettingAgentState,
   onApply,
   onBack,
 }) => {
@@ -87,7 +84,6 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
         title={granularAgentStateLabels.all}
         subtitle={granularAgentStateLabels.availableOnAllChannels}
         checked={allAvailable}
-        disabled={isSettingAgentState}
         onToggle={setAll}
       />
       <Divider />
@@ -99,7 +95,6 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
           title={channel.label}
           subtitle={`${granularAgentStateLabels.stateLabel} : ${channel.displayState}`}
           checked={Boolean(draft[channel.channelType])}
-          disabled={isSettingAgentState}
           onToggle={(checked) => setChannel(channel.channelType, checked)}
         />
       ))}
@@ -109,7 +104,7 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
         </Button>
         <Button
           variant="primary"
-          disabled={!hasChanges || isSettingAgentState}
+          disabled={!hasChanges}
           onClick={() => onApply(changes)}
           data-testid="manage-channel-availability-apply"
         >

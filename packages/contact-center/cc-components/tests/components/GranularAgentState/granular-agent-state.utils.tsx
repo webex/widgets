@@ -45,6 +45,14 @@ describe('GranularAgentState utils', () => {
       expect(voice.hasIdleCodeTimer).toBe(false);
     });
 
+    it('should not show the idle code timer when both timestamps are less than a second apart', () => {
+      const [voice] = buildChannelViews(
+        {telephony: {...mockChannelStates.telephony, stateChangeTimestamp: 1000, lastIdleCodeChangeTimestamp: 1012}},
+        idleCodes
+      );
+      expect(voice.hasIdleCodeTimer).toBe(false);
+    });
+
     it('should show Available with active presence', () => {
       const [chat] = buildChannelViews(
         {chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'}},
@@ -60,6 +68,22 @@ describe('GranularAgentState utils', () => {
       );
       expect(chat).toMatchObject({displayState: 'Pending Meeting', isAvailable: false, presence: 'busy'});
     });
+
+    it.each([
+      ['WrapUp', undefined, 'wrapup'],
+      ['Engaged', undefined, 'busy'],
+      ['EngagedOther', undefined, 'busy'],
+      ['Reserved', undefined, 'busy'],
+      ['Idle', 'rona', 'dnd'],
+      ['Idle', 'code1', 'away'],
+      ['Unknown', undefined, 'away'],
+    ])(
+      'should map agent state %s with idle code %s to %s presence like the desktop',
+      (agentState, auxCodeId, presence) => {
+        const [voice] = buildChannelViews({telephony: {agentState, pendingIdle: false, auxCodeId}}, idleCodes);
+        expect(voice.presence).toBe(presence);
+      }
+    );
 
     it('should fall back to "Idle" when the idle code is unknown', () => {
       const [voice] = buildChannelViews(

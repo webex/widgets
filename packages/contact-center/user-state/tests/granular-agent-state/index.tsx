@@ -22,7 +22,7 @@ describe('GranularAgentState widget', () => {
   beforeEach(() => {
     mutableStore.isGranularAgentStateActive = true;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (global as any).Worker = jest.fn(() => ({postMessage: jest.fn(), terminate: jest.fn(), onmessage: null}));
+    (global as any).Worker = jest.fn(() => ({terminate: jest.fn(), onmessage: null}));
     global.URL.createObjectURL = jest.fn(() => 'blob:granular');
     jest.spyOn(console, 'error').mockImplementation(() => {});
     if (typeof window.HTMLElement.prototype.attachInternals !== 'function') {

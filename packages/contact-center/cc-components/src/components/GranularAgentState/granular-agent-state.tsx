@@ -14,7 +14,6 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
   channels,
   idleCodes,
   now,
-  isSettingAgentState,
   hasStateChangeError,
   setAllAvailable,
   setAllIdle,
@@ -74,7 +73,6 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
             <AgentStateMenu
               idleCodes={idleCodes}
               isMultiChannel={channels.length > 1}
-              isSettingAgentState={isSettingAgentState}
               onSetAvailable={() => runAndClose(setAllAvailable)}
               onSetIdle={(idleCode: IdleCode) => runAndClose(() => setAllIdle(idleCode))}
               onManageChannels={() => setView('manage')}
@@ -82,7 +80,6 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
           ) : (
             <ManageChannelAvailability
               channels={channels}
-              isSettingAgentState={isSettingAgentState}
               onApply={(changes: ChannelAvailabilityChanges) => runAndClose(() => applyChannelAvailability(changes))}
               onBack={() => setView('menu')}
             />

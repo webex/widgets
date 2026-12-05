@@ -2048,6 +2048,7 @@ describe('storeEventsWrapper', () => {
       expect(onSpy).toHaveBeenCalledWith(TASK_EVENTS.TASK_INCOMING, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(TASK_EVENTS.TASK_MERGED, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE, expect.any(Function));
+      expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_MULTI_LOGIN, expect.any(Function));
 
       const incomingTaskCb = onSpy.mock.calls.find((call) => call[0] === TASK_EVENTS.TASK_INCOMING)[1];
@@ -2320,6 +2321,32 @@ describe('storeEventsWrapper', () => {
           });
         });
         expect(storeWrapper.channelStates).toEqual(updated);
+      });
+
+      it('should replace channelStates from a V2 agent:stateChangeSuccess event', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        const updated = {...channelStates, telephony: {...channelStates.telephony, agentState: 'Available'}};
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: 'code9',
+            subStatus: 'Idle',
+            channelType: 'telephony',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+        expect(storeWrapper.currentState).toBe('code9');
+      });
+
+      it('should keep channelStates when a V1 agent:stateChangeSuccess event has none', async () => {
+        storeWrapper.setChannelStates(channelStates);
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        act(() => {
+          stateChangeCb({type: 'AgentStateChangeSuccess', auxCodeId: 'code9', subStatus: 'Idle'});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+        expect(storeWrapper.currentState).toBe('code9');
       });
 
       it('should keep channelStates when a V1 agent:stateChange event has none', async () => {
@@ -2677,6 +2704,7 @@ describe('storeEventsWrapper', () => {
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(TASK_EVENTS.TASK_INCOMING, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(TASK_EVENTS.TASK_MERGED, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE, expect.any(Function));
+      expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_MULTI_LOGIN, expect.any(Function));
       expect(setAgentProfileSpy).toHaveBeenCalledWith({});
       expect(storeWrapper['store'].agentProfile).toEqual({});

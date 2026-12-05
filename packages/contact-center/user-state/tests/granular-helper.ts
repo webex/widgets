@@ -12,7 +12,7 @@ describe('useGranularAgentState', () => {
   const logger = {log: jest.fn(), info: jest.fn(), error: jest.fn(), warn: jest.fn(), trace: jest.fn()};
   const onStateChange = jest.fn();
   let setAgentState: jest.Mock;
-  let workerMock: {postMessage: jest.Mock; terminate: jest.Mock; onmessage: ((event: {data: number}) => void) | null};
+  let workerMock: {terminate: jest.Mock; onmessage: ((event: {data: number}) => void) | null};
 
   const renderGranularHook = (channelStates: ChannelStates = mockChannelStates) =>
     renderHook(() =>
@@ -28,7 +28,7 @@ describe('useGranularAgentState', () => {
 
   beforeEach(() => {
     setAgentState = jest.fn().mockResolvedValue({data: {}});
-    workerMock = {postMessage: jest.fn(), terminate: jest.fn(), onmessage: null};
+    workerMock = {terminate: jest.fn(), onmessage: null};
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (global as any).Worker = jest.fn(() => workerMock);
     global.URL.createObjectURL = jest.fn(() => 'blob:granular');
@@ -106,14 +106,13 @@ describe('useGranularAgentState', () => {
     ]);
   });
 
-  it('should report a failed request, log it and reset the loading flag', async () => {
+  it('should report a failed request and log it', async () => {
     setAgentState.mockRejectedValue(new Error('request failed'));
     const {result} = renderGranularHook();
     await act(async () => {
       await result.current.setAllAvailable();
     });
     await waitFor(() => expect(result.current.hasStateChangeError).toBe(true));
-    expect(result.current.isSettingAgentState).toBe(false);
     expect(onStateChange).not.toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       'CC-Widgets: GranularAgentState: Error setting agent state - request failed',
@@ -132,17 +131,5 @@ describe('useGranularAgentState', () => {
       await result.current.setAllAvailable();
     });
     expect(result.current.hasStateChangeError).toBe(false);
-  });
-
-  it('should be in progress while the request is pending', async () => {
-    let resolveRequest: () => void = () => {};
-    setAgentState.mockReturnValue(new Promise<void>((resolve) => (resolveRequest = resolve)));
-    const {result} = renderGranularHook();
-    act(() => {
-      result.current.setAllAvailable();
-    });
-    expect(result.current.isSettingAgentState).toBe(true);
-    await act(async () => resolveRequest());
-    expect(result.current.isSettingAgentState).toBe(false);
   });
 });

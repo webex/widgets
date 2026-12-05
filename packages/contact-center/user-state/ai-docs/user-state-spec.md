@@ -363,7 +363,8 @@ store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <U
 - **Gate:** renders nothing until `store.isGranularAgentStateActive` (profile flag and a per-channel
   map received), so the hook and its timer never run for V1 sessions.
 - **Data:** `store.channelStates`, set from the `agent:stationLoginSuccess` / `agent:reloginSuccess`
-  payloads and replaced from each per-channel `agent:stateChange` (`data.channelStates`).
+  payloads and replaced from each per-channel `agent:stateChangeSuccess` (`data.channelStates`).
+  V1 sessions still update through `agent:stateChange`; that event has no `channelStates`.
 - **Requests:** `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: '', channelType})`
   with only the channels not already in the requested state. "Set as Available" and an idle reason
   target all channels; Manage Channel Availability sends the Available channels first, then the
@@ -372,11 +373,11 @@ store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <U
   when the idle code changed), hover preview, menu (search, set all Available, Manage Channel
   Availability, idle reasons), and the Manage Channel Availability panel. Presentational components
   live in `cc-components/src/components/GranularAgentState/`.
-- **Loading / errors:** menu items, toggles and Apply are disabled while a request is in progress.
-  A rejected request logs the error and shows an inline alert; channel state is not changed locally.
-  `onStateChange` is called with the chosen idle code (or the Available code) after success.
-- **Consumer responsibility:** controls are disabled during a request; hosts should not issue
-  overlapping state changes. V1-only behaviours (browser-voice-loss forced idle, wellness) are not
+- **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
+  changed locally. `onStateChange` is called with the chosen idle code (or the Available code) after
+  success.
+- **Consumer responsibility:** the menu closes when a change is requested; agents and hosts should
+  wait for the resulting `agent:stateChangeSuccess` before requesting another change. V1-only behaviours (browser-voice-loss forced idle, wellness) are not
   part of this widget.
 
 Evidence: `src/helper.ts` (`useGranularAgentState`), `src/granular-agent-state/index.tsx`,

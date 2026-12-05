@@ -55,10 +55,19 @@ export const getDisplayState = (state: AgentChannelTypeStates, idleCodes: IdleCo
   return state.agentState;
 };
 
-export const getPresence = (state: AgentChannelTypeStates): ChannelPresence => {
-  if (state.agentState === AGENT_STATE_AVAILABLE) return 'active';
-  if (isIdle(state)) return 'away';
-  return 'busy';
+/** Same mapping as the desktop's `presenceTypeMap`; unknown states fall back to the Idle badge. */
+const PRESENCE_BY_AGENT_STATE: Record<string, ChannelPresence> = {
+  available: 'active',
+  idle: 'away',
+  engaged: 'busy',
+  engagedother: 'busy',
+  reserved: 'busy',
+  wrapup: 'wrapup',
+};
+
+export const getPresence = (state: AgentChannelTypeStates, idleCodes: IdleCode[]): ChannelPresence => {
+  if (isIdle(state) && getIdleCodeName(state.auxCodeId, idleCodes) === ERROR_TRIGGERING_IDLE_CODES.RONA) return 'dnd';
+  return PRESENCE_BY_AGENT_STATE[state.agentState.toLowerCase()] ?? 'away';
 };
 
 /** Builds the display model for every present channel, in CHANNEL_ORDER. */
@@ -71,13 +80,14 @@ export const buildChannelViews = (channelStates: ChannelStates, idleCodes: IdleC
       agentState: state.agentState,
       displayState: getDisplayState(state, idleCodes),
       isAvailable: !isIdle(state) && !state.pendingIdle,
-      presence: getPresence(state),
+      presence: getPresence(state, idleCodes),
       stateChangeTimestamp: state.stateChangeTimestamp,
       lastIdleCodeChangeTimestamp: state.lastIdleCodeChangeTimestamp,
+      // Like the desktop, but timestamps under a second apart would show two identical timers.
       hasIdleCodeTimer:
         isIdle(state) &&
         Boolean(state.lastIdleCodeChangeTimestamp) &&
-        state.lastIdleCodeChangeTimestamp !== state.stateChangeTimestamp,
+        Math.abs(state.lastIdleCodeChangeTimestamp - (state.stateChangeTimestamp ?? 0)) >= 1000,
     };
   });
 

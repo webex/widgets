@@ -22,7 +22,6 @@ const renderComponent = (overrides: Partial<GranularAgentStateComponentProps> = 
     channels: buildChannelViews(mockChannelStates, idleCodes),
     idleCodes,
     now,
-    isSettingAgentState: false,
     hasStateChangeError: false,
     setAllAvailable: jest.fn(),
     setAllIdle: jest.fn(),
@@ -103,6 +102,27 @@ describe('GranularAgentStateComponent', () => {
       openMenu();
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
     });
+
+    it('should not show Total Idle Duration when the idle code did not change after going Idle', () => {
+      renderComponent({
+        channels: buildChannelViews(
+          {telephony: {...mockChannelStates.telephony, lastIdleCodeChangeTimestamp: 1000}},
+          idleCodes
+        ),
+      });
+      fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+      const voice = screen.getByTestId('granular-state-preview-item-telephony');
+      expect(voice).toHaveTextContent('00:02:17');
+      expect(voice).not.toHaveTextContent('Total Idle Duration');
+    });
+
+    it('should show the archive badge instead of a presence for a wrap-up channel', () => {
+      renderComponent({
+        channels: buildChannelViews({chat: {agentState: 'WrapUp', pendingIdle: false, auxCodeId: ''}}, idleCodes),
+      });
+      expect(screen.getByTestId('granular-channel-avatar-wrapup-chat')).toBeInTheDocument();
+      expect(screen.getByTestId('granular-channel-avatar-chat')).not.toHaveAttribute('presence');
+    });
   });
 
   describe('menu', () => {
@@ -139,13 +159,6 @@ describe('GranularAgentStateComponent', () => {
       expect(screen.getByTestId('granular-state-set-available')).toHaveTextContent('Available');
       expect(screen.queryByText('Set as Available (all channels)')).not.toBeInTheDocument();
       expect(screen.queryByTestId('granular-state-manage-channels')).not.toBeInTheDocument();
-    });
-
-    it('should disable menu items while a request is in progress', () => {
-      renderComponent({isSettingAgentState: true});
-      openMenu();
-      expect(screen.getByTestId('granular-state-set-available')).toBeDisabled();
-      expect(screen.getByTestId('granular-state-idle-code-code1')).toBeDisabled();
     });
 
     it('should close on Escape and on an outside click', () => {

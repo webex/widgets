@@ -1,7 +1,7 @@
 import React from 'react';
 import {Text} from '@momentum-design/components/dist/react';
 import {ChannelStatePreviewItemProps, ChannelStatePreviewProps} from './granular-agent-state.types';
-import {AGENT_STATE_IDLE, formatDuration, getElapsedSeconds} from './granular-agent-state.utils';
+import {formatDuration, getElapsedSeconds} from './granular-agent-state.utils';
 import {granularAgentStateLabels} from './constant';
 import ChannelAvatar from './channel-avatar';
 
@@ -10,7 +10,6 @@ export const ChannelStatePreviewItem: React.FunctionComponent<ChannelStatePrevie
   const mainDuration = channel.hasIdleCodeTimer
     ? formatDuration(getElapsedSeconds(now, channel.lastIdleCodeChangeTimestamp))
     : stateDuration;
-  const showTotalIdle = channel.agentState === AGENT_STATE_IDLE;
 
   return (
     <li className="granular-state-preview-item" data-testid={`granular-state-preview-item-${channel.channelType}`}>
@@ -24,7 +23,7 @@ export const ChannelStatePreviewItem: React.FunctionComponent<ChannelStatePrevie
             {mainDuration}
           </Text>
         </div>
-        {showTotalIdle && (
+        {channel.hasIdleCodeTimer && (
           <div className="granular-state-preview-row">
             <Text tagname="span" type="body-midsize-regular">
               {granularAgentStateLabels.totalIdleDuration}

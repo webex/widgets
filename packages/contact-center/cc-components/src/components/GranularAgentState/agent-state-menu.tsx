@@ -6,7 +6,6 @@ import {granularAgentStateLabels} from './constant';
 const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
   idleCodes,
   isMultiChannel,
-  isSettingAgentState,
   onSetAvailable,
   onSetIdle,
   onManageChannels,
@@ -31,7 +30,6 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
           type="button"
           role="menuitem"
           className="granular-state-menu-item granular-state-set-available"
-          disabled={isSettingAgentState}
           onClick={onSetAvailable}
           data-testid="granular-state-set-available"
         >
@@ -47,7 +45,6 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
             type="button"
             role="menuitem"
             className="granular-state-menu-item granular-state-manage-channels"
-            disabled={isSettingAgentState}
             onClick={onManageChannels}
             data-testid="granular-state-manage-channels"
           >
@@ -72,7 +69,6 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
             type="button"
             role="menuitem"
             className="granular-state-menu-item"
-            disabled={isSettingAgentState}
             onClick={() => onSetIdle(code)}
             data-testid={`granular-state-idle-code-${code.id}`}
           >

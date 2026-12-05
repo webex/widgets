@@ -1981,6 +1981,8 @@ class StoreWrapper implements IStoreWrapper {
     this.refreshTaskList();
   };
 
+  // V1 emits this payload on agent:stateChange and again on agent:stateChangeSuccess.
+  // V2 emits it only on agent:stateChangeSuccess, once per channel, with channelStates.
   handleStateChange = (data) => {
     this.store.logger.info('CC-Widgets: handleStateChange(): agent state changed', {
       module: 'storeEventsWrapper.ts',
@@ -2333,6 +2335,7 @@ class StoreWrapper implements IStoreWrapper {
       ccSDK.on(TASK_EVENTS.TASK_HYDRATE, this.handleTaskHydrate);
       ccSDK.on(TASK_MULTI_LOGIN_HYDRATE, this.handleMultiLoginHydrate);
       ccSDK.on(CC_EVENTS.AGENT_STATE_CHANGE, this.handleStateChange);
+      ccSDK.on(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, this.handleStateChange);
       ccSDK.on(TASK_EVENTS.TASK_INCOMING, this.handleIncomingTask);
       ccSDK.on(TASK_EVENTS.TASK_CAMPAIGN_PREVIEW_RESERVATION, this.handleIncomingCampaignPreview);
       ccSDK.on(TASK_EVENTS.TASK_MERGED, this.handleTaskMerged);
@@ -2348,6 +2351,7 @@ class StoreWrapper implements IStoreWrapper {
       ccSDK.off(TASK_EVENTS.TASK_HYDRATE, this.handleTaskHydrate);
       ccSDK.off(TASK_MULTI_LOGIN_HYDRATE, this.handleMultiLoginHydrate);
       ccSDK.off(CC_EVENTS.AGENT_STATE_CHANGE, this.handleStateChange);
+      ccSDK.off(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, this.handleStateChange);
       ccSDK.off(TASK_EVENTS.TASK_INCOMING, this.handleIncomingTask);
       ccSDK.off(TASK_EVENTS.TASK_CAMPAIGN_PREVIEW_RESERVATION, this.handleIncomingCampaignPreview);
       ccSDK.off(TASK_EVENTS.TASK_MERGED, this.handleTaskMerged);

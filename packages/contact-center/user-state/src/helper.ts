@@ -586,17 +586,13 @@ export const useUserState = ({
   };
 };
 
-const TICK_WORKER_SCRIPT = `
-  const intervalId = setInterval(() => self.postMessage(Date.now()), 1000);
-  self.onmessage = (event) => {
-    if (event.data === 'stop') clearInterval(intervalId);
-  };
-`;
+const TICK_WORKER_SCRIPT = 'setInterval(() => self.postMessage(Date.now()), 1000);';
 
 /**
  * Granular (per-channel) agent state: builds the channel views from the store's `channelStates`
  * and sends `setAgentState` requests with `channelType`. Channel state updates arrive through
- * the store (`agent:stateChange`), so nothing is updated here on success.
+ * the store (`agent:stateChangeSuccess`, and `agent:stateChange` when it carries `channelStates`),
+ * so nothing is updated here on success.
  */
 export const useGranularAgentState = ({
   cc,
@@ -607,7 +603,6 @@ export const useGranularAgentState = ({
   onStateChange,
 }: UseGranularAgentStateProps) => {
   const [now, setNow] = useState(Date.now());
-  const [isSettingAgentState, setIsSettingAgentState] = useState(false);
   const [hasStateChangeError, setHasStateChangeError] = useState(false);
 
   // A worker keeps the timers ticking while the tab is in the background.
@@ -623,10 +618,7 @@ export const useGranularAgentState = ({
         method: 'useEffect - timer',
       });
     }
-    return () => {
-      worker?.postMessage('stop');
-      worker?.terminate();
-    };
+    return () => worker?.terminate();
   }, []);
 
   const channels = useMemo(() => buildChannelViews(channelStates, idleCodes), [channelStates, idleCodes]);
@@ -651,7 +643,6 @@ export const useGranularAgentState = ({
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {
-    setIsSettingAgentState(true);
     setHasStateChangeError(false);
     try {
       await requests();
@@ -661,8 +652,6 @@ export const useGranularAgentState = ({
         module: 'useGranularAgentState',
         method: 'runStateChange',
       });
-    } finally {
-      setIsSettingAgentState(false);
     }
   };
 
@@ -695,7 +684,6 @@ export const useGranularAgentState = ({
     channels,
     idleCodes: selectableIdleCodes,
     now,
-    isSettingAgentState,
     hasStateChangeError,
     setAllAvailable,
     setAllIdle,

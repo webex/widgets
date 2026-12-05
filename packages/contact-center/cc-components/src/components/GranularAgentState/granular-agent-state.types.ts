@@ -1,7 +1,7 @@
 import {ChannelStates, ChannelType, IdleCode, ILogger} from '@webex/cc-store';
 
-/** Momentum presence shown on a channel avatar. */
-export type ChannelPresence = 'active' | 'away' | 'busy';
+/** Channel avatar badge: a Momentum presence type, or `wrapup` (archive badge, no Momentum presence type). */
+export type ChannelPresence = 'active' | 'away' | 'busy' | 'dnd' | 'wrapup';
 
 /** Display model of one channel's granular agent state. */
 export interface ChannelView {
@@ -36,8 +36,6 @@ export interface IGranularAgentState {
   idleCodes: IdleCode[];
   /** Current time in ms, updated every second, used for the timers. */
   now: number;
-  /** True while a state change request is in progress. */
-  isSettingAgentState: boolean;
   /** True when the last state change request failed. */
   hasStateChangeError: boolean;
   /** Sets every channel that is not Available to Available. */
@@ -54,7 +52,6 @@ export type GranularAgentStateComponentProps = Pick<
   | 'channels'
   | 'idleCodes'
   | 'now'
-  | 'isSettingAgentState'
   | 'hasStateChangeError'
   | 'setAllAvailable'
   | 'setAllIdle'
@@ -87,7 +84,6 @@ export interface AgentStateMenuProps {
   idleCodes: IdleCode[];
   /** More than one channel: show the "(all channels)" options and Manage Channel Availability. */
   isMultiChannel: boolean;
-  isSettingAgentState: boolean;
   onSetAvailable: () => void;
   onSetIdle: (idleCode: IdleCode) => void;
   onManageChannels: () => void;
@@ -95,7 +91,6 @@ export interface AgentStateMenuProps {
 
 export interface ManageChannelAvailabilityProps {
   channels: ChannelView[];
-  isSettingAgentState: boolean;
   onApply: (changes: ChannelAvailabilityChanges) => void;
   onBack: () => void;
 }
@@ -106,6 +101,5 @@ export interface ChannelAvailabilityRowProps {
   title: string;
   subtitle: string;
   checked: boolean;
-  disabled: boolean;
   onToggle: (checked: boolean) => void;
 }
