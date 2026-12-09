@@ -373,6 +373,12 @@ store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <U
   when the idle code changed), hover preview, menu (search, set all Available, Manage Channel
   Availability, idle reasons), and the Manage Channel Availability panel. Presentational components
   live in `cc-components/src/components/GranularAgentState/`.
+- **Capacity `(x/y)`:** each hover preview row of a busy digital channel shows slots in use out of
+  all slots, for example `Email : Engaged (2/5)`. The numbers come from the channel's
+  `availableChannelCount`, `totalChannelCount`, `manuallyAssignedChannelCount` and
+  `totalManuallyAssignedChannelCount`, with the desktop's formula (`getChannelCapacity`). Like the desktop, it is
+  hidden for Voice, Idle (RONA included), Available and pending Idle (`shouldShowCapacity`). It is
+  not shown in the pill or in Manage Channel Availability.
 - **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
   changed locally. `onStateChange` is called with the chosen idle code (or the Available code) after
   success.

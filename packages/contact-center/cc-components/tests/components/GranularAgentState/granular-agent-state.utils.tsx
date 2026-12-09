@@ -3,10 +3,12 @@ import {mockChannelStates} from '@webex/test-fixtures';
 import {
   buildChannelViews,
   formatDuration,
+  getChannelCapacity,
   getChannelsToChange,
   getElapsedSeconds,
   getLastSetIdleCode,
   getSelectableIdleCodes,
+  shouldShowCapacity,
 } from '../../../src/components/GranularAgentState/granular-agent-state.utils';
 
 const idleCodes: IdleCode[] = [
@@ -61,12 +63,17 @@ describe('GranularAgentState utils', () => {
       expect(chat).toMatchObject({displayState: 'Available', isAvailable: true, presence: 'active'});
     });
 
-    it('should show "Pending <code>" and treat a pending idle channel as not available', () => {
+    it('should keep the real state, add "Pending <code>" and treat a pending idle channel as not available', () => {
       const [chat] = buildChannelViews(
         {chat: {agentState: 'Engaged', pendingIdle: true, auxCodeId: 'code2'}},
         idleCodes
       );
-      expect(chat).toMatchObject({displayState: 'Pending Meeting', isAvailable: false, presence: 'busy'});
+      expect(chat).toMatchObject({
+        displayState: 'Engaged',
+        pendingIdleLabel: 'Pending Meeting',
+        isAvailable: false,
+        presence: 'busy',
+      });
     });
 
     it.each([
@@ -91,6 +98,54 @@ describe('GranularAgentState utils', () => {
         idleCodes
       );
       expect(voice.displayState).toBe('Idle');
+    });
+  });
+
+  describe('getChannelCapacity', () => {
+    it.each([
+      ['routed slots only', {availableChannelCount: 3, totalChannelCount: 5}, {used: 2, total: 5}],
+      [
+        'routed and manually assigned slots',
+        {
+          availableChannelCount: 3,
+          totalChannelCount: 5,
+          manuallyAssignedChannelCount: 1,
+          totalManuallyAssignedChannelCount: 2,
+        },
+        {used: 3, total: 7},
+      ],
+      ['no counts', {}, {used: 0, total: 0}],
+    ])('should count used and total slots with %s like the desktop', (_, counts, expected) => {
+      expect(getChannelCapacity({agentState: 'Engaged', pendingIdle: false, ...counts})).toEqual(expected);
+    });
+  });
+
+  describe('shouldShowCapacity', () => {
+    it.each([
+      ['email', 'Engaged', false, true],
+      ['chat', 'Reserved', false, true],
+      ['social', 'WrapUp', false, true],
+      ['email', 'EngagedOther', false, true],
+      ['telephony', 'Engaged', false, false],
+      ['email', 'Idle', false, false],
+      ['email', 'Available', false, false],
+      ['email', 'Engaged', true, false],
+    ] as const)(
+      'should decide for a %s channel in %s with pendingIdle %s that capacity is shown: %s',
+      (channelType, agentState, pendingIdle, shown) => {
+        expect(shouldShowCapacity(channelType, {agentState, pendingIdle})).toBe(shown);
+      }
+    );
+
+    it('should put "(used/total)" in the channel view only when the capacity is shown', () => {
+      const views = buildChannelViews(
+        {
+          telephony: {agentState: 'Engaged', pendingIdle: false, availableChannelCount: 0, totalChannelCount: 1},
+          email: {agentState: 'Engaged', pendingIdle: false, availableChannelCount: 3, totalChannelCount: 5},
+        },
+        idleCodes
+      );
+      expect(views.map((view) => view.capacity)).toEqual([undefined, '(2/5)']);
     });
   });
 

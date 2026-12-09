@@ -104,7 +104,7 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
           id={channel.channelType}
           iconName={CHANNEL_ROW_ICONS[channel.channelType]}
           title={channel.label}
-          subtitle={`${granularAgentStateLabels.statusLabel} : ${channel.displayState}`}
+          subtitle={`${granularAgentStateLabels.stateLabel} : ${channel.displayState}`}
           checked={Boolean(draft[channel.channelType])}
           onToggle={(checked) => setChannel(channel.channelType, checked)}
         />

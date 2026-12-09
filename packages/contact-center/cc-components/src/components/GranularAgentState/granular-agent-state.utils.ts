@@ -44,16 +44,19 @@ const isIdle = (state: AgentChannelTypeStates): boolean => state.agentState === 
 const getIdleCodeName = (auxCodeId: string | undefined, idleCodes: IdleCode[]): string | undefined =>
   auxCodeId ? idleCodes.find((code) => code.id === auxCodeId)?.name : undefined;
 
+/** Like the desktop: a pending idle channel keeps showing its real state, e.g. "Engaged". */
 export const getDisplayState = (state: AgentChannelTypeStates, idleCodes: IdleCode[]): string => {
-  const idleCodeName = getIdleCodeName(state.auxCodeId, idleCodes);
-  if (state.pendingIdle) {
-    return `${granularAgentStateLabels.pending} ${idleCodeName ?? granularAgentStateLabels.idle}`;
-  }
-  if (isIdle(state)) {
-    return idleCodeName ?? granularAgentStateLabels.idle;
+  if (isIdle(state) && !state.pendingIdle) {
+    return getIdleCodeName(state.auxCodeId, idleCodes) ?? granularAgentStateLabels.idle;
   }
   return state.agentState;
 };
+
+/** "Pending <code>" for a pending idle channel, shown under its state in the hover preview. */
+const getPendingIdleLabel = (state: AgentChannelTypeStates, idleCodes: IdleCode[]): string | undefined =>
+  state.pendingIdle
+    ? `${granularAgentStateLabels.pending} ${getIdleCodeName(state.auxCodeId, idleCodes) ?? granularAgentStateLabels.idle}`
+    : undefined;
 
 /** Same mapping as the desktop's `presenceTypeMap`; unknown states fall back to the Idle badge. */
 const PRESENCE_BY_AGENT_STATE: Record<string, ChannelPresence> = {
@@ -70,6 +73,27 @@ export const getPresence = (state: AgentChannelTypeStates, idleCodes: IdleCode[]
   return PRESENCE_BY_AGENT_STATE[state.agentState.toLowerCase()] ?? 'away';
 };
 
+/**
+ * Slots in use out of all slots on a channel, the same way as the desktop: routed slots plus
+ * manually assigned slots. Missing counts are 0.
+ */
+export const getChannelCapacity = (state: AgentChannelTypeStates): {used: number; total: number} => {
+  const manualTotal = state.totalManuallyAssignedChannelCount ?? 0;
+  const total = (state.totalChannelCount ?? 0) + manualTotal;
+  const available = (state.availableChannelCount ?? 0) + (manualTotal - (state.manuallyAssignedChannelCount ?? 0));
+  return {used: total - available, total};
+};
+
+/** Like the desktop: no capacity for Voice, Idle (RONA included), Available or pending Idle. */
+export const shouldShowCapacity = (channelType: ChannelType, state: AgentChannelTypeStates): boolean =>
+  channelType !== 'telephony' && !state.pendingIdle && !isIdle(state) && state.agentState !== AGENT_STATE_AVAILABLE;
+
+const getCapacityLabel = (channelType: ChannelType, state: AgentChannelTypeStates): string | undefined => {
+  if (!shouldShowCapacity(channelType, state)) return undefined;
+  const {used, total} = getChannelCapacity(state);
+  return `(${used}/${total})`;
+};
+
 /** Builds the display model for every present channel, in CHANNEL_ORDER. */
 export const buildChannelViews = (channelStates: ChannelStates, idleCodes: IdleCode[]): ChannelView[] =>
   CHANNEL_ORDER.filter((channelType) => channelStates[channelType]).map((channelType) => {
@@ -79,8 +103,10 @@ export const buildChannelViews = (channelStates: ChannelStates, idleCodes: IdleC
       label: CHANNEL_LABELS[channelType],
       agentState: state.agentState,
       displayState: getDisplayState(state, idleCodes),
+      pendingIdleLabel: getPendingIdleLabel(state, idleCodes),
       isAvailable: !isIdle(state) && !state.pendingIdle,
       presence: getPresence(state, idleCodes),
+      capacity: getCapacityLabel(channelType, state),
       stateChangeTimestamp: state.stateChangeTimestamp,
       lastIdleCodeChangeTimestamp: state.lastIdleCodeChangeTimestamp,
       // Like the desktop, but timestamps under a second apart would show two identical timers.

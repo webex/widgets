@@ -116,6 +116,44 @@ describe('GranularAgentStateComponent', () => {
       expect(voice).not.toHaveTextContent('Total Idle Duration');
     });
 
+    it('should show "(used/total)" for an engaged digital channel and nothing for an Available one', () => {
+      renderComponent({
+        channels: buildChannelViews(
+          {
+            chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+            email: {agentState: 'Engaged', pendingIdle: false, availableChannelCount: 3, totalChannelCount: 5},
+          },
+          idleCodes
+        ),
+      });
+      fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+      expect(screen.getByTestId('granular-state-preview-item-email')).toHaveTextContent('Email : Engaged(2/5)');
+      expect(screen.getByTestId('granular-state-capacity-email')).toHaveTextContent('(2/5)');
+      expect(screen.queryByTestId('granular-state-capacity-chat')).not.toBeInTheDocument();
+    });
+
+    it('should show the real state with "Pending <code>" on the next line for a pending idle channel', () => {
+      renderComponent({
+        channels: buildChannelViews(
+          {
+            email: {
+              agentState: 'Engaged',
+              pendingIdle: true,
+              auxCodeId: 'code1',
+              availableChannelCount: 3,
+              totalChannelCount: 5,
+            },
+          },
+          idleCodes
+        ),
+      });
+      fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
+      const email = screen.getByTestId('granular-state-preview-item-email');
+      expect(email).toHaveTextContent('Email : Engaged');
+      expect(screen.getByTestId('granular-state-pending-email')).toHaveTextContent('Pending Tea Break');
+      expect(screen.queryByTestId('granular-state-capacity-email')).not.toBeInTheDocument();
+    });
+
     it('should show the archive badge instead of a presence for a wrap-up channel', () => {
       renderComponent({
         channels: buildChannelViews({chat: {agentState: 'WrapUp', pendingIdle: false, auxCodeId: ''}}, idleCodes),
@@ -221,7 +259,7 @@ describe('GranularAgentStateComponent', () => {
     it('should show one row per channel with its state and keep Apply disabled until a change', () => {
       renderComponent();
       openManage();
-      expect(screen.getByTestId('manage-channel-availability-row-telephony')).toHaveTextContent('Status : Tea Break');
+      expect(screen.getByTestId('manage-channel-availability-row-telephony')).toHaveTextContent('State : Tea Break');
       expect(screen.getByTestId('manage-channel-availability-row-all')).toHaveTextContent('Available on all channels');
       expect(isDisabled('manage-channel-availability-apply')).toBe(true);
     });

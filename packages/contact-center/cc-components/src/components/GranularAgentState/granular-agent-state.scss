@@ -223,6 +223,12 @@ $granular-focus-ring:
   font-variant-numeric: tabular-nums;
 }
 
+/* "(used/total)" capacity of a busy digital channel; spacing as the desktop's .state-capacity. */
+.granular-state-capacity {
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
 .granular-state-menu {
   display: flex;
   flex-direction: column;

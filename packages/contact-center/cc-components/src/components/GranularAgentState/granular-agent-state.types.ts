@@ -10,11 +10,15 @@ export interface ChannelView {
   label: string;
   /** Raw SDK state, e.g. "Available", "Idle", "Engaged". */
   agentState: string;
-  /** Text shown for the state: idle-code name when Idle, "Pending <code>" when pending idle. */
+  /** Text shown for the state: idle-code name when Idle, otherwise the SDK state (also when pending idle). */
   displayState: string;
+  /** "Pending <code>" when the channel goes Idle after its current contact; undefined otherwise. */
+  pendingIdleLabel?: string;
   /** Toggle position in Manage Channel Availability: not Idle and not pending Idle. */
   isAvailable: boolean;
   presence: ChannelPresence;
+  /** "(used/total)" slots of a busy digital channel, as in the desktop; undefined when not shown. */
+  capacity?: string;
   stateChangeTimestamp?: number;
   lastIdleCodeChangeTimestamp?: number;
   /** Idle and the idle code changed after the channel went Idle: show idle-code time and total idle time. */

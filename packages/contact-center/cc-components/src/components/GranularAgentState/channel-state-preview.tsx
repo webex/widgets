@@ -18,11 +18,27 @@ export const ChannelStatePreviewItem: React.FunctionComponent<ChannelStatePrevie
         <div className="granular-state-preview-row">
           <Text tagname="span" type="body-midsize-regular">
             <b>{channel.label}</b> : {channel.displayState}
+            {channel.capacity && (
+              <span className="granular-state-capacity" data-testid={`granular-state-capacity-${channel.channelType}`}>
+                {channel.capacity}
+              </span>
+            )}
           </Text>
           <Text tagname="span" type="body-midsize-regular" className="granular-state-timer">
             {mainDuration}
           </Text>
         </div>
+        {channel.pendingIdleLabel && (
+          <div className="granular-state-preview-row">
+            <Text
+              tagname="span"
+              type="body-small-regular"
+              data-testid={`granular-state-pending-${channel.channelType}`}
+            >
+              {channel.pendingIdleLabel}
+            </Text>
+          </div>
+        )}
         {channel.hasIdleCodeTimer && (
           <div className="granular-state-preview-row">
             <Text tagname="span" type="body-small-regular">
