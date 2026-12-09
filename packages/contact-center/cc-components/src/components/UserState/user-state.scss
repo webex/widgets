@@ -131,8 +131,17 @@
     }
   }
 
-  .md-select-popover ul li[data-key^='hide-'] {
-    display: none;
+  > [data-tippy-root] {
+    // Leave room for Momentum's 8px viewport padding on each side.
+    max-width: calc(100vw - 16px);
+  }
+
+  .md-select-popover {
+    box-sizing: border-box;
+
+    ul li[data-key^='hide-'] {
+      display: none;
+    }
   }
 
   .item-container.selected {
