@@ -7,6 +7,7 @@
 .user-state-select-wrapper {
   position: relative;
   width: 100%;
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -16,6 +17,8 @@
 .state-change-error {
   margin-top: 0.25rem;
   color: var(--mds-color-theme-text-warning-normal);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .state-change-error {
@@ -173,10 +176,19 @@
   max-width: 19rem;
 }
 
+.user-state-select-wrapper > .tooltip::part(popover-content) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: min(19rem, calc(100cqi - 1rem));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .tooltip .md-modal-container-arrow-wrapper .md-modal-arrow-svg path {
   fill: var(--mds-color-theme-inverted-background-normal) !important;
 }
 
 .tooltip-text {
+  display: block;
   text-align: center;
 }

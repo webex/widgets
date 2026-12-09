@@ -78,8 +78,9 @@ iframe {
 
 .incoming-tasks-container {
   position: fixed;
-  bottom: 10px;
-  right: 10px;
+  inset-block-end: 0.625rem;
+  inset-inline-end: 0.625rem;
+  inline-size: min(26.25rem, calc(100% - 1.25rem));
   display: flex;
   flex-direction: column-reverse;
   gap: 10px;
@@ -87,7 +88,8 @@ iframe {
 }
 
 .incoming-task {
-  width: 400px;
+  box-sizing: border-box;
+  width: 100%;
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
