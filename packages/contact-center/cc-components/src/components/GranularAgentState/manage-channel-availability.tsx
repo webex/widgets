@@ -1,5 +1,5 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {Button, Divider, Icon, Text, Toggle} from '@momentum-design/components/dist/react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {Button, Icon, Text, Toggle} from '@momentum-design/components/dist/react';
 import {ChannelType} from '@webex/cc-store';
 import {
   ChannelAvailabilityChanges,
@@ -17,17 +17,19 @@ export const ChannelAvailabilityRow: React.FunctionComponent<ChannelAvailability
   checked,
   onToggle,
 }) => (
-  <div className="manage-channel-availability-row" data-testid={`manage-channel-availability-row-${id}`}>
-    <Icon name={iconName} title="" />
+  // tabIndex -1: like the desktop list item, a click focuses the row (not reachable by Tab; its toggle is).
+  <div className="manage-channel-availability-row" tabIndex={-1} data-testid={`manage-channel-availability-row-${id}`}>
+    <Icon name={iconName} size={1} className="manage-channel-availability-row-icon" title="" />
     <div className="manage-channel-availability-row-text">
-      <Text tagname="span" type="body-large-medium">
+      <Text tagname="span" type="body-midsize-medium">
         {title}
       </Text>
-      <Text tagname="span" type="body-midsize-regular" className="manage-channel-availability-row-subtitle">
+      <Text tagname="span" type="body-small-regular" className="manage-channel-availability-row-subtitle">
         {subtitle}
       </Text>
     </div>
     <Toggle
+      className="manage-channel-availability-toggle"
       checked={checked}
       dataAriaLabel={title}
       onChange={(event) => onToggle(event.target.checked)}
@@ -59,6 +61,13 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
   );
   const hasChanges = Object.keys(changes).length > 0;
 
+  // Like the desktop, focus the back button when the panel opens (once it has rendered and is focusable).
+  const backButtonRef = useRef<React.ElementRef<typeof Button>>(null);
+  useEffect(() => {
+    const backButton = backButtonRef.current;
+    backButton?.updateComplete.then(() => backButton.focus());
+  }, []);
+
   const setChannel = (channelType: ChannelType, checked: boolean) =>
     setDraft((previous) => ({...previous, [channelType]: checked}));
   const setAll = (checked: boolean) =>
@@ -68,13 +77,16 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
     <div className="manage-channel-availability" data-testid="manage-channel-availability">
       <div className="manage-channel-availability-header">
         <Button
-          variant="tertiary"
+          ref={backButtonRef}
+          variant="secondary"
+          size={32}
           prefixIcon="back-bold"
+          className="manage-channel-availability-back-button"
           aria-label={granularAgentStateLabels.goBack}
           onClick={onBack}
           data-testid="manage-channel-availability-back"
         />
-        <Text tagname="span" type="body-large-bold">
+        <Text tagname="span" type="body-midsize-bold">
           {granularAgentStateLabels.manageChannelAvailabilityTitle}
         </Text>
       </div>
@@ -86,24 +98,24 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
         checked={allAvailable}
         onToggle={setAll}
       />
-      <Divider />
       {channels.map((channel) => (
         <ChannelAvailabilityRow
           key={channel.channelType}
           id={channel.channelType}
           iconName={CHANNEL_ROW_ICONS[channel.channelType]}
           title={channel.label}
-          subtitle={`${granularAgentStateLabels.stateLabel} : ${channel.displayState}`}
+          subtitle={`${granularAgentStateLabels.statusLabel} : ${channel.displayState}`}
           checked={Boolean(draft[channel.channelType])}
           onToggle={(checked) => setChannel(channel.channelType, checked)}
         />
       ))}
       <div className="manage-channel-availability-footer">
-        <Button variant="secondary" onClick={onBack} data-testid="manage-channel-availability-cancel">
+        <Button variant="secondary" size={28} onClick={onBack} data-testid="manage-channel-availability-cancel">
           {granularAgentStateLabels.cancel}
         </Button>
         <Button
           variant="primary"
+          size={28}
           disabled={!hasChanges}
           onClick={() => onApply(changes)}
           data-testid="manage-channel-availability-apply"

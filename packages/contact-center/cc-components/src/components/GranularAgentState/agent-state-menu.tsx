@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {Divider, Icon, Searchfield, Text} from '@momentum-design/components/dist/react';
 import {AgentStateMenuProps} from './granular-agent-state.types';
 import {granularAgentStateLabels} from './constant';
@@ -13,11 +13,22 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const query = searchQuery.trim().toLowerCase();
   const isSearching = query.length > 0;
-  const filteredIdleCodes = idleCodes.filter((code) => code.name.toLowerCase().includes(query));
+  // Desktop lists idle reasons alphabetically; the SDK returns them in server order.
+  const filteredIdleCodes = idleCodes
+    .filter((code) => code.name.toLowerCase().includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Like the desktop, focus the search field when the menu opens (once it has rendered and is focusable).
+  const searchRef = useRef<React.ElementRef<typeof Searchfield>>(null);
+  useEffect(() => {
+    const search = searchRef.current;
+    search?.updateComplete.then(() => search.focus());
+  }, []);
 
   return (
     <div className="granular-state-menu" role="menu" data-testid="granular-state-menu">
       <Searchfield
+        ref={searchRef}
         className="granular-state-search"
         placeholder={granularAgentStateLabels.search}
         dataAriaLabel={granularAgentStateLabels.search}
@@ -33,8 +44,8 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
           onClick={onSetAvailable}
           data-testid="granular-state-set-available"
         >
-          <Icon name="active-presence-small-filled" className="granular-state-available-icon" title="" />
-          <Text tagname="span" type="body-large-regular">
+          <Icon name="active-presence-small-filled" className="granular-state-available-icon" size={1} title="" />
+          <Text tagname="span" type="body-midsize-regular">
             {isMultiChannel ? granularAgentStateLabels.setAvailableAllChannels : granularAgentStateLabels.available}
           </Text>
         </button>
@@ -48,16 +59,16 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
             onClick={onManageChannels}
             data-testid="granular-state-manage-channels"
           >
-            <Text tagname="span" type="body-large-regular">
+            <Text tagname="span" type="body-midsize-regular">
               {granularAgentStateLabels.manageChannelAvailability}
             </Text>
-            <Icon name="arrow-right-bold" title="" />
+            <Icon name="arrow-right-bold" size={1} title="" />
           </button>
           <Divider />
-          <Text tagname="span" type="body-large-bold" className="granular-state-menu-heading">
+          <Text tagname="span" type="body-midsize-bold" className="granular-state-menu-heading">
             {granularAgentStateLabels.setIdleAllChannels}
           </Text>
-          <Text tagname="span" type="body-large-regular" className="granular-state-menu-subheading">
+          <Text tagname="span" type="body-midsize-regular" className="granular-state-menu-subheading">
             {granularAgentStateLabels.selectReason}
           </Text>
         </>
@@ -72,14 +83,14 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
             onClick={() => onSetIdle(code)}
             data-testid={`granular-state-idle-code-${code.id}`}
           >
-            <Icon name="recents-presence-filled" className="granular-state-idle-icon" title="" />
-            <Text tagname="span" type="body-large-regular">
+            <Icon name="recents-presence-filled" className="granular-state-idle-icon" size={1} title="" />
+            <Text tagname="span" type="body-midsize-regular">
               {code.name}
             </Text>
           </button>
         ))}
         {isSearching && filteredIdleCodes.length === 0 && (
-          <Text tagname="span" type="body-large-regular" className="granular-state-no-match">
+          <Text tagname="span" type="body-midsize-regular" className="granular-state-no-match">
             {granularAgentStateLabels.noMatchFound}
           </Text>
         )}

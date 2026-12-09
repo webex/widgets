@@ -3,8 +3,7 @@ import {Avatar, Icon} from '@momentum-design/components/dist/react';
 import {ChannelAvatarProps} from './granular-agent-state.types';
 import {CHANNEL_AVATAR_ICONS} from './granular-agent-state.utils';
 
-// Size 32 keeps the channel icon clear of the presence badge.
-const ChannelAvatar: React.FunctionComponent<ChannelAvatarProps> = ({channel}) => {
+const ChannelAvatar: React.FunctionComponent<ChannelAvatarProps> = ({channel, size = 32}) => {
   const {presence} = channel;
   const isWrapUp = presence === 'wrapup';
   const avatar = (
@@ -12,7 +11,7 @@ const ChannelAvatar: React.FunctionComponent<ChannelAvatarProps> = ({channel}) =
       className={`granular-channel-avatar granular-channel-avatar-${channel.channelType}`}
       iconName={CHANNEL_AVATAR_ICONS[channel.channelType]}
       presence={presence === 'wrapup' ? undefined : presence}
-      size={32}
+      size={size}
       title={`${channel.label}: ${channel.displayState}`}
       data-testid={`granular-channel-avatar-${channel.channelType}`}
     />
@@ -22,7 +21,7 @@ const ChannelAvatar: React.FunctionComponent<ChannelAvatarProps> = ({channel}) =
   // Momentum presence has no wrap-up type; draw the desktop's archive badge in the presence position.
   return (
     <span
-      className="granular-channel-avatar-wrapup"
+      className={`granular-channel-avatar-wrapup granular-channel-avatar-wrapup-${size}`}
       data-testid={`granular-channel-avatar-wrapup-${channel.channelType}`}
     >
       {avatar}

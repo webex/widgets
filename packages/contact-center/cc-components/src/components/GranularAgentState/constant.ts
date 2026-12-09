@@ -13,7 +13,7 @@ export const granularAgentStateLabels = {
   goBack: 'Go back',
   all: 'All',
   availableOnAllChannels: 'Available on all channels',
-  stateLabel: 'State',
+  statusLabel: 'Status',
   totalIdleDuration: 'Total Idle Duration',
   cancel: 'Cancel',
   apply: 'Apply',

@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, fireEvent} from '@testing-library/react';
+import {render, screen, fireEvent, waitFor} from '@testing-library/react';
 import '@testing-library/jest-dom';
 import {IdleCode} from '@webex/cc-store';
 import {mockChannelStates} from '@webex/test-fixtures';
@@ -126,6 +126,19 @@ describe('GranularAgentStateComponent', () => {
   });
 
   describe('menu', () => {
+    it('should focus the search field when the menu opens', async () => {
+      renderComponent();
+      openMenu();
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('granular-state-search'));
+    });
+
+    it('should list idle reasons alphabetically like the desktop, whatever order the SDK returns', () => {
+      renderComponent();
+      openMenu();
+      const names = screen.getAllByTestId(/^granular-state-idle-code-/).map((item) => item.textContent);
+      expect(names).toEqual(['Meeting', 'Tea Break']);
+    });
+
     it('should set all channels Available and close the menu', () => {
       const props = renderComponent();
       openMenu();
@@ -171,6 +184,13 @@ describe('GranularAgentStateComponent', () => {
       fireEvent.mouseDown(document.body);
       expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
     });
+
+    it('should close when the window loses focus, like switching to another tab or window', () => {
+      renderComponent();
+      openMenu();
+      fireEvent.blur(window);
+      expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+    });
   });
 
   describe('manage channel availability', () => {
@@ -181,10 +201,27 @@ describe('GranularAgentStateComponent', () => {
     const toggle = (id: string, checked: boolean) =>
       fireEvent.change(screen.getByTestId(`manage-channel-availability-toggle-${id}`), {target: {checked}});
 
+    it('should focus the back button and render no separator between All and the channels', async () => {
+      renderComponent();
+      openManage();
+      await waitFor(() =>
+        expect(document.activeElement?.getAttribute('data-testid')).toBe('manage-channel-availability-back')
+      );
+      expect(screen.getByTestId('manage-channel-availability').querySelector('mdc-divider')).toBeNull();
+    });
+
+    it('should let a clicked row take focus so the whole row shows the focus ring', () => {
+      renderComponent();
+      openManage();
+      const row = screen.getByTestId('manage-channel-availability-row-telephony');
+      row.focus();
+      expect(row).toHaveFocus();
+    });
+
     it('should show one row per channel with its state and keep Apply disabled until a change', () => {
       renderComponent();
       openManage();
-      expect(screen.getByTestId('manage-channel-availability-row-telephony')).toHaveTextContent('State : Tea Break');
+      expect(screen.getByTestId('manage-channel-availability-row-telephony')).toHaveTextContent('Status : Tea Break');
       expect(screen.getByTestId('manage-channel-availability-row-all')).toHaveTextContent('Available on all channels');
       expect(isDisabled('manage-channel-availability-apply')).toBe(true);
     });

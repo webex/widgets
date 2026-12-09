@@ -16,19 +16,19 @@ export const ChannelStatePreviewItem: React.FunctionComponent<ChannelStatePrevie
       <ChannelAvatar channel={channel} />
       <div className="granular-state-preview-text">
         <div className="granular-state-preview-row">
-          <Text tagname="span" type="body-large-regular">
+          <Text tagname="span" type="body-midsize-regular">
             <b>{channel.label}</b> : {channel.displayState}
           </Text>
-          <Text tagname="span" type="body-large-regular" className="granular-state-timer">
+          <Text tagname="span" type="body-midsize-regular" className="granular-state-timer">
             {mainDuration}
           </Text>
         </div>
         {channel.hasIdleCodeTimer && (
           <div className="granular-state-preview-row">
-            <Text tagname="span" type="body-midsize-regular">
+            <Text tagname="span" type="body-small-regular">
               {granularAgentStateLabels.totalIdleDuration}
             </Text>
-            <Text tagname="span" type="body-midsize-regular" className="granular-state-timer">
+            <Text tagname="span" type="body-small-regular" className="granular-state-timer">
               {stateDuration}
             </Text>
           </div>

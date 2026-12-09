@@ -39,9 +39,12 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
     };
     document.addEventListener('mousedown', handleMouseDown);
     document.addEventListener('keydown', handleKeyDown);
+    // Like the desktop menu, close when the window loses focus (another tab or window).
+    window.addEventListener('blur', close);
     return () => {
       document.removeEventListener('mousedown', handleMouseDown);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('blur', close);
     };
   }, [isOpen]);
 

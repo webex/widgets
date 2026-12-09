@@ -61,6 +61,8 @@ export type GranularAgentStateComponentProps = Pick<
 
 export interface ChannelAvatarProps {
   channel: ChannelView;
+  /** Desktop: 24 in the pill, 32 in the hover preview. */
+  size?: 24 | 32;
 }
 
 export interface ChannelStatePillProps {

@@ -26,7 +26,7 @@ const ChannelStatePill: React.FunctionComponent<ChannelStatePillProps> = ({chann
       data-testid="granular-state-pill"
     >
       <span className="granular-state-pill-primary">
-        <ChannelAvatar channel={primary} />
+        <ChannelAvatar channel={primary} size={24} />
         <span className="granular-state-pill-label">
           <Text
             tagname="span"
@@ -54,7 +54,7 @@ const ChannelStatePill: React.FunctionComponent<ChannelStatePillProps> = ({chann
             data-testid="granular-state-pill-divider"
           />
           {others.map((channel) => (
-            <ChannelAvatar key={channel.channelType} channel={channel} />
+            <ChannelAvatar key={channel.channelType} channel={channel} size={24} />
           ))}
         </span>
       )}
