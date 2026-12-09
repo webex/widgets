@@ -7,7 +7,6 @@
 .user-state-select-wrapper {
   position: relative;
   width: 100%;
-  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -176,10 +175,16 @@
   max-width: 19rem;
 }
 
+.user-state-select-wrapper > .tooltip {
+  // The absolute tooltip uses the wrapper as its containing block. Sizing it here keeps the dropdown above adjacent panels in older browsers.
+  box-sizing: border-box;
+  max-width: min(19rem, calc(100% - 1rem));
+}
+
 .user-state-select-wrapper > .tooltip::part(popover-content) {
   box-sizing: border-box;
   min-width: 0;
-  max-width: min(19rem, calc(100cqi - 1rem));
+  max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
 }
