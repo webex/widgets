@@ -588,6 +588,10 @@ export const useUserState = ({
 
 const TICK_WORKER_SCRIPT = 'setInterval(() => self.postMessage(Date.now()), 1000);';
 
+/** SDK events. Match `CC_EVENTS` in the store; referenced by name so this package does not depend on a rebuilt store type barrel. */
+const AGENT_STATE_CHANGE_SUCCESS = 'agent:stateChangeSuccess';
+const AGENT_CHANNEL_STATE_CHANGE_FAILED = 'agent:stateChangeFailed';
+
 /**
  * Granular (per-channel) agent state: builds the channel views from the store's `channelStates`
  * and sends `setAgentState` requests with `channelType`. Channel state updates arrive through
@@ -601,15 +605,23 @@ export const useGranularAgentState = ({
   idleCodes,
   logger,
   onStateChange,
+  lastStateChangeTimestamp,
 }: UseGranularAgentStateProps) => {
   const [now, setNow] = useState(Date.now());
   const [hasStateChangeError, setHasStateChangeError] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+  const inFlightRef = useRef(false);
+  // Channels in the latest request that have not reported success yet. A later
+  // agent:stateChangeFailed for one of them is a partial failure: setAgentState
+  // already resolved on the first channel.
+  const pendingChannelsRef = useRef<Set<ChannelType>>(new Set());
 
   // A worker keeps the timers ticking while the tab is in the background.
   useEffect(() => {
     let worker: Worker | undefined;
+    let workerUrl: string | undefined;
     try {
-      const workerUrl = URL.createObjectURL(new Blob([TICK_WORKER_SCRIPT], {type: 'application/javascript'}));
+      workerUrl = URL.createObjectURL(new Blob([TICK_WORKER_SCRIPT], {type: 'application/javascript'}));
       worker = new Worker(workerUrl);
       worker.onmessage = (event: MessageEvent<number>) => setNow(event.data);
     } catch (error) {
@@ -617,11 +629,35 @@ export const useGranularAgentState = ({
         module: 'useGranularAgentState',
         method: 'useEffect - timer',
       });
+    } finally {
+      if (workerUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(workerUrl);
     }
     return () => worker?.terminate();
   }, []);
 
-  const channels = useMemo(() => buildChannelViews(channelStates, idleCodes), [channelStates, idleCodes]);
+  useEffect(() => {
+    const onChannelSuccess = (data: {channelType?: ChannelType}) => {
+      if (data?.channelType) pendingChannelsRef.current.delete(data.channelType);
+    };
+    const onChannelFailure = (data: {channelType?: ChannelType}) => {
+      const pending = pendingChannelsRef.current;
+      if (pending.size === 0) return;
+      if (data?.channelType && !pending.has(data.channelType)) return;
+      if (data?.channelType) pending.delete(data.channelType);
+      setHasStateChangeError(true);
+    };
+    cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
+    cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
+    return () => {
+      cc.off(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
+      cc.off(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
+    };
+  }, [cc]);
+
+  const channels = useMemo(
+    () => buildChannelViews(channelStates, idleCodes, lastStateChangeTimestamp),
+    [channelStates, idleCodes, lastStateChangeTimestamp]
+  );
   const selectableIdleCodes = useMemo(() => getSelectableIdleCodes(idleCodes), [idleCodes]);
   const channelTypes = channels.map((channel) => channel.channelType);
 
@@ -638,20 +674,29 @@ export const useGranularAgentState = ({
       });
       return;
     }
+    channelType.forEach((channel) => pendingChannelsRef.current.add(channel));
     await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
     onStateChange?.(idleCode);
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    pendingChannelsRef.current = new Set();
+    setIsPending(true);
     setHasStateChangeError(false);
     try {
       await requests();
     } catch (error) {
+      pendingChannelsRef.current = new Set();
       setHasStateChangeError(true);
       logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
         module: 'useGranularAgentState',
         method: 'runStateChange',
       });
+    } finally {
+      inFlightRef.current = false;
+      setIsPending(false);
     }
   };
 
@@ -685,6 +730,7 @@ export const useGranularAgentState = ({
     idleCodes: selectableIdleCodes,
     now,
     hasStateChangeError,
+    isPending,
     setAllAvailable,
     setAllIdle,
     applyChannelAvailability,

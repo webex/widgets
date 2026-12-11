@@ -43,14 +43,26 @@ const getAvailability = (channels: ManageChannelAvailabilityProps['channels']): 
 
 const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabilityProps> = ({
   channels,
+  isPending = false,
   onApply,
   onBack,
 }) => {
   const initial = useMemo(() => getAvailability(channels), [channels]);
   // Re-sync the toggles only when a channel's availability changes, not on every channel update.
+  // Channels the agent already changed keep their draft so a RONA does not wipe the form.
   const initialKey = JSON.stringify(initial);
+  const touchedRef = useRef<Set<ChannelType>>(new Set());
   const [draft, setDraft] = useState<ChannelAvailabilityChanges>(initial);
-  useEffect(() => setDraft(initial), [initialKey]);
+  useEffect(() => {
+    const nextInitial = JSON.parse(initialKey) as ChannelAvailabilityChanges;
+    setDraft((previous) => {
+      const next = {...nextInitial};
+      touchedRef.current.forEach((channelType) => {
+        if (channelType in previous) next[channelType] = previous[channelType];
+      });
+      return next;
+    });
+  }, [initialKey]);
 
   const channelTypes = channels.map((channel) => channel.channelType);
   const allAvailable = channelTypes.every((channelType) => draft[channelType]);
@@ -68,10 +80,14 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
     backButton?.updateComplete.then(() => backButton.focus());
   }, []);
 
-  const setChannel = (channelType: ChannelType, checked: boolean) =>
+  const setChannel = (channelType: ChannelType, checked: boolean) => {
+    touchedRef.current.add(channelType);
     setDraft((previous) => ({...previous, [channelType]: checked}));
-  const setAll = (checked: boolean) =>
+  };
+  const setAll = (checked: boolean) => {
+    channelTypes.forEach((channelType) => touchedRef.current.add(channelType));
     setDraft(Object.fromEntries(channelTypes.map((channelType) => [channelType, checked])));
+  };
 
   return (
     <div className="manage-channel-availability" data-testid="manage-channel-availability">
@@ -116,7 +132,7 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
         <Button
           variant="primary"
           size={28}
-          disabled={!hasChanges}
+          disabled={!hasChanges || isPending}
           onClick={() => onApply(changes)}
           data-testid="manage-channel-availability-apply"
         >

@@ -94,10 +94,19 @@ const getCapacityLabel = (channelType: ChannelType, state: AgentChannelTypeState
   return `(${used}/${total})`;
 };
 
-/** Builds the display model for every present channel, in CHANNEL_ORDER. */
-export const buildChannelViews = (channelStates: ChannelStates, idleCodes: IdleCode[]): ChannelView[] =>
+/**
+ * Builds the display model for every present channel, in CHANNEL_ORDER.
+ * A fresh login seeds channel states without timestamps; `fallbackStateChangeTimestamp`
+ * is the store's login `lastStateChangeTimestamp` so those timers don't stay at 00:00.
+ */
+export const buildChannelViews = (
+  channelStates: ChannelStates,
+  idleCodes: IdleCode[],
+  fallbackStateChangeTimestamp?: number
+): ChannelView[] =>
   CHANNEL_ORDER.filter((channelType) => channelStates[channelType]).map((channelType) => {
     const state = channelStates[channelType];
+    const stateChangeTimestamp = state.stateChangeTimestamp ?? fallbackStateChangeTimestamp;
     return {
       channelType,
       label: CHANNEL_LABELS[channelType],
@@ -107,13 +116,13 @@ export const buildChannelViews = (channelStates: ChannelStates, idleCodes: IdleC
       isAvailable: !isIdle(state) && !state.pendingIdle,
       presence: getPresence(state, idleCodes),
       capacity: getCapacityLabel(channelType, state),
-      stateChangeTimestamp: state.stateChangeTimestamp,
+      stateChangeTimestamp,
       lastIdleCodeChangeTimestamp: state.lastIdleCodeChangeTimestamp,
       // Like the desktop, but timestamps under a second apart would show two identical timers.
       hasIdleCodeTimer:
         isIdle(state) &&
         Boolean(state.lastIdleCodeChangeTimestamp) &&
-        Math.abs(state.lastIdleCodeChangeTimestamp - (state.stateChangeTimestamp ?? 0)) >= 1000,
+        Math.abs(state.lastIdleCodeChangeTimestamp - (stateChangeTimestamp ?? 0)) >= 1000,
     };
   });
 
@@ -127,6 +136,8 @@ export const getChannelsToChange = (
   channelTypes.filter((channelType) => {
     const current = channelStates[channelType];
     if (!current) return false;
+    // Available matches desktop: every channel that is not already Available, including Engaged,
+    // Reserved and WrapUp. Manage Channel Availability sends only the toggles the agent changed.
     if (state === AGENT_STATE_AVAILABLE) return current.agentState !== AGENT_STATE_AVAILABLE;
     return !isIdle(current) || current.pendingIdle || current.auxCodeId !== auxCodeId;
   });
@@ -140,17 +151,29 @@ export const getSelectableIdleCodes = (idleCodes: IdleCode[]): IdleCode[] =>
     (code) => code.id !== AVAILABLE_AUX_CODE_ID && code.name !== AGENT_STATE_AVAILABLE && !isSystemIdleCode(code)
   );
 
+const idleCodeChangedAt = (state: AgentChannelTypeStates): number =>
+  state.lastIdleCodeChangeTimestamp ?? state.stateChangeTimestamp ?? Number.NEGATIVE_INFINITY;
+
 /**
  * Idle code used when Manage Channel Availability switches a channel off:
- * the last idle channel's agent-selectable code, then the default idle code, then the first selectable code.
+ * the most recently set agent-selectable idle code, then the default idle code, then the first selectable code.
+ * Channels with no timestamp keep the previous display-order tie-break (later in CHANNEL_ORDER wins).
  */
 export const getLastSetIdleCode = (channelStates: ChannelStates, idleCodes: IdleCode[]): IdleCode | undefined => {
   const selectable = getSelectableIdleCodes(idleCodes);
-  const lastIdleCode = CHANNEL_ORDER.map((channelType) => channelStates[channelType])
-    .filter((state) => state && (isIdle(state) || state.pendingIdle))
-    .map((state) => selectable.find((code) => code.id === state.auxCodeId))
-    .filter(Boolean)
-    .pop();
+  let lastIdleCode: IdleCode | undefined;
+  let lastChangedAt = Number.NEGATIVE_INFINITY;
+  CHANNEL_ORDER.forEach((channelType) => {
+    const state = channelStates[channelType];
+    if (!state || (!isIdle(state) && !state.pendingIdle)) return;
+    const code = selectable.find((idleCode) => idleCode.id === state.auxCodeId);
+    if (!code) return;
+    const changedAt = idleCodeChangedAt(state);
+    if (!lastIdleCode || changedAt >= lastChangedAt) {
+      lastIdleCode = code;
+      lastChangedAt = changedAt;
+    }
+  });
   return lastIdleCode ?? selectable.find((code) => code.isDefault) ?? selectable[0];
 };
 

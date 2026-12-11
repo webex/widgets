@@ -6,14 +6,19 @@ import * as helper from '../../src/helper';
 import store from '@webex/cc-store';
 
 jest.mock('@webex/cc-store', () => ({
-  cc: {setAgentState: jest.fn()},
+  cc: {setAgentState: jest.fn(), on: jest.fn(), off: jest.fn()},
   agentId: 'agent1',
   idleCodes: [{id: 'code1', name: 'Tea Break', isSystem: false, isDefault: false}],
   channelStates: {telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', stateChangeTimestamp: 1}},
+  lastStateChangeTimestamp: 5000,
   isGranularAgentStateActive: true,
   logger: {log: jest.fn(), info: jest.fn(), error: jest.fn(), warn: jest.fn()},
   onErrorCallback: jest.fn(),
   ERROR_TRIGGERING_IDLE_CODES: {RONA: 'RONA'},
+  CC_EVENTS: {
+    AGENT_STATE_CHANGE_SUCCESS: 'agent:stateChangeSuccess',
+    AGENT_STATE_CHANGE_FAILED: 'agent:stateChangeFailed',
+  },
 }));
 
 const mutableStore = store as unknown as {isGranularAgentStateActive: boolean};
@@ -24,6 +29,7 @@ describe('GranularAgentState widget', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (global as any).Worker = jest.fn(() => ({terminate: jest.fn(), onmessage: null}));
     global.URL.createObjectURL = jest.fn(() => 'blob:granular');
+    global.URL.revokeObjectURL = jest.fn();
     jest.spyOn(console, 'error').mockImplementation(() => {});
     if (typeof window.HTMLElement.prototype.attachInternals !== 'function') {
       window.HTMLElement.prototype.attachInternals = jest.fn();

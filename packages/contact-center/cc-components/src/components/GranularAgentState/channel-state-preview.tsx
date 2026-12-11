@@ -54,8 +54,8 @@ export const ChannelStatePreviewItem: React.FunctionComponent<ChannelStatePrevie
   );
 };
 
-const ChannelStatePreview: React.FunctionComponent<ChannelStatePreviewProps> = ({channels, now}) => (
-  <ul className="granular-state-preview" role="tooltip" data-testid="granular-state-preview">
+const ChannelStatePreview: React.FunctionComponent<ChannelStatePreviewProps> = ({channels, now, id}) => (
+  <ul id={id} className="granular-state-preview" role="tooltip" data-testid="granular-state-preview">
     {channels.map((channel) => (
       <ChannelStatePreviewItem key={channel.channelType} channel={channel} now={now} />
     ))}

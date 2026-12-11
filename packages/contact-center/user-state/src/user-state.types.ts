@@ -37,4 +37,6 @@ export type UseGranularAgentStateProps = Pick<IGranularAgentState, 'channelState
     agentId: string;
     /** All idle codes from the store; used for names and for the selectable list. */
     idleCodes: IdleCode[];
+    /** Login/store timestamp used when a channel has no stateChangeTimestamp of its own. */
+    lastStateChangeTimestamp?: number;
   };

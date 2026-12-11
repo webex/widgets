@@ -6,6 +6,7 @@ import {granularAgentStateLabels} from './constant';
 const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
   idleCodes,
   isMultiChannel,
+  isPending = false,
   onSetAvailable,
   onSetIdle,
   onManageChannels,
@@ -26,7 +27,7 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
   }, []);
 
   return (
-    <div className="granular-state-menu" role="menu" data-testid="granular-state-menu">
+    <div className="granular-state-menu" data-testid="granular-state-menu">
       <Searchfield
         ref={searchRef}
         className="granular-state-search"
@@ -39,8 +40,8 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
       {!isSearching && (
         <button
           type="button"
-          role="menuitem"
           className="granular-state-menu-item granular-state-set-available"
+          disabled={isPending}
           onClick={onSetAvailable}
           data-testid="granular-state-set-available"
         >
@@ -54,8 +55,8 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
         <>
           <button
             type="button"
-            role="menuitem"
             className="granular-state-menu-item granular-state-manage-channels"
+            disabled={isPending}
             onClick={onManageChannels}
             data-testid="granular-state-manage-channels"
           >
@@ -78,8 +79,8 @@ const AgentStateMenu: React.FunctionComponent<AgentStateMenuProps> = ({
           <button
             key={code.id}
             type="button"
-            role="menuitem"
             className="granular-state-menu-item"
+            disabled={isPending}
             onClick={() => onSetIdle(code)}
             data-testid={`granular-state-idle-code-${code.id}`}
           >

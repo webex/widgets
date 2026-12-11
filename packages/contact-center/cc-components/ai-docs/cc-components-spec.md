@@ -718,3 +718,25 @@ connection, then try reconnecting.`), and `Reconnect` action. Retry is delegated
 optional host callback; reconnect failures use safe generic copy. Evidence:
 `src/components/UserState/user-state.tsx`, `user-state.types.ts`, and
 `tests/components/UserState/user-state.tsx`.
+
+## Granular agent state addendum (WXCC-15791)
+
+`GranularAgentState` (`src/components/GranularAgentState/`) is the presentational per-channel state
+control. It does not read the store or call the SDK. `buildChannelViews` accepts the store login
+timestamp as a fallback when a channel has no `stateChangeTimestamp`. `getLastSetIdleCode` picks the
+selectable idle code with the latest `lastIdleCodeChangeTimestamp` or `stateChangeTimestamp`.
+`getChannelsToChange` for Available includes every channel whose state is not Available, including
+Engaged.
+
+The pill's accessible name is the primary channel and its state (`Voice: Tea Break. State Selector`).
+Its `title` is the state only, so the native tooltip does not change every second. The hover preview
+also opens on pill focus and is a tooltip referenced by `aria-describedby`. The menu is a group of
+buttons (no `menu`/`menuitem` roles): arrow-key menu behavior is not implemented, and the search
+field would not fit that pattern. Escape, a state selection, and Apply move focus back to the pill.
+An outside click or window blur closes the panel and leaves focus where the user put it. While
+`isPending` is true, the state actions and Apply are disabled. Manage Channel Availability resyncs
+toggles when availability changes, and keeps a toggle the agent has already changed.
+
+Evidence: `granular-agent-state.tsx`, `granular-agent-state.utils.ts`, `channel-state-pill.tsx`,
+`agent-state-menu.tsx`, `manage-channel-availability.tsx`, and
+`tests/components/GranularAgentState/`.

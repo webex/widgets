@@ -42,6 +42,8 @@ export interface IGranularAgentState {
   now: number;
   /** True when the last state change request failed. */
   hasStateChangeError: boolean;
+  /** True while a state change request is waiting for its first response. */
+  isPending: boolean;
   /** Sets every channel that is not Available to Available. */
   setAllAvailable: () => void;
   /** Sets every channel that is not already on the given idle code to Idle with that code. */
@@ -57,6 +59,7 @@ export type GranularAgentStateComponentProps = Pick<
   | 'idleCodes'
   | 'now'
   | 'hasStateChangeError'
+  | 'isPending'
   | 'setAllAvailable'
   | 'setAllIdle'
   | 'applyChannelAvailability'
@@ -74,11 +77,16 @@ export interface ChannelStatePillProps {
   now: number;
   isOpen: boolean;
   onClick: () => void;
+  onFocus?: () => void;
+  onBlur?: () => void;
+  /** Id of the preview tooltip while it is open. */
+  describedBy?: string;
 }
 
 export interface ChannelStatePreviewProps {
   channels: ChannelView[];
   now: number;
+  id?: string;
 }
 
 export interface ChannelStatePreviewItemProps {
@@ -90,6 +98,8 @@ export interface AgentStateMenuProps {
   idleCodes: IdleCode[];
   /** More than one channel: show the "(all channels)" options and Manage Channel Availability. */
   isMultiChannel: boolean;
+  /** Disables state changes while a request is in flight. */
+  isPending?: boolean;
   onSetAvailable: () => void;
   onSetIdle: (idleCode: IdleCode) => void;
   onManageChannels: () => void;
@@ -97,6 +107,8 @@ export interface AgentStateMenuProps {
 
 export interface ManageChannelAvailabilityProps {
   channels: ChannelView[];
+  /** Disables Apply while a request is in flight. */
+  isPending?: boolean;
   onApply: (changes: ChannelAvailabilityChanges) => void;
   onBack: () => void;
 }

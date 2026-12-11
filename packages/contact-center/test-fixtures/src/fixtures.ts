@@ -734,6 +734,14 @@ const mockCallAssociatedData: Record<
   },
 };
 
+/**
+ * Fresh station-login channel map. The SDK seeds only these fields: no stateChangeTimestamp.
+ */
+const mockLoginChannelStates: ChannelStates = {
+  telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', totalChannelCount: 1},
+  chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', totalChannelCount: 2},
+};
+
 /** Granular agent state: every channel Idle on code1, idle code changed after the state change. */
 const mockChannelStates: ChannelStates = {
   telephony: {
@@ -769,6 +777,7 @@ const mockChannelStates: ChannelStates = {
 export {
   mockProfile,
   mockChannelStates,
+  mockLoginChannelStates,
   mockCC,
   mockTask,
   makeMockTask,

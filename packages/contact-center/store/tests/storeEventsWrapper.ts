@@ -2336,17 +2336,64 @@ describe('storeEventsWrapper', () => {
           });
         });
         expect(storeWrapper.channelStates).toEqual(updated);
-        expect(storeWrapper.currentState).toBe('code9');
+        expect(storeWrapper.currentState).toBe('code1');
+        expect(storeWrapper['store'].legacyAgentState).toBe('Available');
+        expect(storeWrapper.lastStateChangeTimestamp).toBe(1000);
+      });
+
+      it('should keep currentState on the primary channel when a later channel changes', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        const updated = {
+          ...channelStates,
+          chat: {...channelStates.chat, agentState: 'Idle', auxCodeId: 'code9', stateChangeTimestamp: 3000},
+        };
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: 'code9',
+            subStatus: 'Idle',
+            channelType: 'chat',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+        expect(storeWrapper.currentState).toBe('code1');
+        expect(storeWrapper.lastStateChangeTimestamp).toBe(1000);
       });
 
       it('should keep channelStates when a V1 agent:stateChangeSuccess event has none', async () => {
         storeWrapper.setChannelStates(channelStates);
+        const setCurrentStateSpy = jest.spyOn(storeWrapper, 'setCurrentState');
         const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        setCurrentStateSpy.mockClear();
+        const before = storeWrapper.currentState;
         act(() => {
           stateChangeCb({type: 'AgentStateChangeSuccess', auxCodeId: 'code9', subStatus: 'Idle'});
         });
         expect(storeWrapper.channelStates).toEqual(channelStates);
-        expect(storeWrapper.currentState).toBe('code9');
+        expect(storeWrapper.currentState).toBe(before);
+        expect(setCurrentStateSpy).not.toHaveBeenCalled();
+      });
+
+      it('should apply a V1 state change once when stateChange and stateChangeSuccess both fire', async () => {
+        const cc = storeWrapper['store'].cc;
+        const onSpy = jest.spyOn(cc, 'on');
+        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
+          setupIncomingTaskHandler(cc);
+          return Promise.resolve();
+        });
+        const setCurrentStateSpy = jest.spyOn(storeWrapper, 'setCurrentState');
+        await storeWrapper.init(options);
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_DN_REGISTERED)[1]({});
+        });
+        const payload = {type: 'AgentStateChangeSuccess', auxCodeId: 'available'};
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_STATE_CHANGE)[1](payload);
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS)[1](payload);
+        });
+        expect(setCurrentStateSpy).toHaveBeenCalledTimes(1);
+        expect(setCurrentStateSpy).toHaveBeenCalledWith('available');
       });
 
       it('should keep channelStates when a V1 agent:stateChange event has none', async () => {

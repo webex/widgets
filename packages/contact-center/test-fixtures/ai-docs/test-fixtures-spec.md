@@ -88,6 +88,8 @@ Internal Surface — consumed only by other packages' Jest tests in this monorep
 | `test-fixtures.mockAddressBookEntriesResponse` | data export | `mockAddressBookEntriesResponse: AddressBookEntriesResponse` | Address-book entries response | Track `AddressBookEntriesResponse` | `src/fixtures.ts` | internal (`src/index.ts`) |
 | `test-fixtures.makeMockAddressBook` | SDK export | `makeMockAddressBook(getEntriesMock?): AddressBook` | Factory for an `AddressBook` mock; default `getEntries` resolves the entries response | Track `AddressBook` | `src/fixtures.ts` | internal (`src/index.ts`) |
 | `test-fixtures.mockCallAssociatedData` | data export | `mockCallAssociatedData` | Call-associated-data variants (global, viewable/hidden, secure) | Additive keys safe | `src/fixtures.ts` | internal (`src/index.ts`) |
+| `test-fixtures.mockChannelStates` | data export | `mockChannelStates: ChannelStates` | Every channel Idle on `code1`, with state and idle-code timestamps | Additive fields safe | `src/fixtures.ts` | internal (`src/index.ts`) |
+| `test-fixtures.mockLoginChannelStates` | data export | `mockLoginChannelStates: ChannelStates` | Fresh station-login seed: `agentState`, `auxCodeId`, `pendingIdle`, `totalChannelCount`, and no timestamps | Additive fields safe | `src/fixtures.ts` | internal (`src/index.ts`) |
 | `test-fixtures.mockIncomingTaskData` | data export | `mockIncomingTaskData` | Incoming-task UI data keyed `webRTC`/`extension`/`social`/`chat` | Additive scenario keys safe | `src/incomingTaskFixtures.ts` | internal (`src/index.ts`) |
 | `test-fixtures.mockTaskData` | data export | `mockTaskData` | Task-list UI data keyed `active`/`incoming`/`action`/`selection` | Additive scenario keys safe | `src/taskListFixtures.ts` | internal (`src/index.ts`) |
 | `test-fixtures.createMockTaskUIControls` | factory export | `createMockTaskUIControls(overrides?): TaskUIControls` | Produces SDK-shaped task controls with independent main/consult/active-leg and ordered consult/transfer destination overrides | Track `TaskUIControls`; additive override fields are safe | `src/taskUIControlsFixtures.ts` | internal (`src/index.ts`) |
@@ -248,6 +250,13 @@ re-exports `aiSummaryFixtures`. SDK transport, request ordering and package admi
 fixtures belong to the SDK repository.
 
 Consumers: the AI summary and lifecycle selector cases in `store/tests/storeEventsWrapper.ts`.
+
+## Granular agent state fixtures (WXCC-15791)
+
+`mockChannelStates` is a fully timestamped Idle map used by the granular widget tests.
+`mockLoginChannelStates` matches the SDK `seedChannelStates` login payload: no
+`stateChangeTimestamp`. Timer tests use it to require the login-timestamp fallback.
+Evidence: `src/fixtures.ts`. Consumers: `cc-components` and `user-state` granular tests.
 
 ## Browser voice readiness fixtures (CAI-8629)
 

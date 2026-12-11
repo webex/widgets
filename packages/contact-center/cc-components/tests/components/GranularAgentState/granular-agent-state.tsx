@@ -23,6 +23,7 @@ const renderComponent = (overrides: Partial<GranularAgentStateComponentProps> = 
     idleCodes,
     now,
     hasStateChangeError: false,
+    isPending: false,
     setAllAvailable: jest.fn(),
     setAllIdle: jest.fn(),
     applyChannelAvailability: jest.fn(),
@@ -71,11 +72,15 @@ describe('GranularAgentStateComponent', () => {
       expect(screen.queryByTestId('granular-state-pill-divider')).not.toBeInTheDocument();
     });
 
-    it('should render the state name and the timer separately and keep the full state in the title', () => {
+    it('should render the state name and the timer separately and keep a stable title', () => {
       renderComponent();
       expect(screen.getByTestId('granular-state-pill-name')).toHaveTextContent('Tea Break -');
       expect(screen.getByTestId('granular-state-pill-name')).not.toHaveTextContent('02:17');
-      expect(screen.getByTestId('granular-state-pill')).toHaveAttribute('title', 'Tea Break - 02:16/02:17');
+      expect(screen.getByTestId('granular-state-pill')).toHaveAttribute('title', 'Tea Break');
+      expect(screen.getByTestId('granular-state-pill')).toHaveAttribute(
+        'aria-label',
+        'Voice: Tea Break. State Selector'
+      );
     });
 
     it('should render nothing when there are no channels', () => {
@@ -90,6 +95,16 @@ describe('GranularAgentStateComponent', () => {
   });
 
   describe('hover preview', () => {
+    it('should list every channel with its timers on focus and link the preview to the pill', () => {
+      renderComponent();
+      fireEvent.focus(screen.getByTestId('granular-state-pill'));
+      const preview = screen.getByTestId('granular-state-preview');
+      expect(preview).toBeInTheDocument();
+      expect(screen.getByTestId('granular-state-pill')).toHaveAttribute('aria-describedby', preview.id);
+      fireEvent.blur(screen.getByTestId('granular-state-pill'));
+      expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
+    });
+
     it('should list every channel with its timers on hover and hide while the menu is open', () => {
       renderComponent();
       fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
@@ -212,15 +227,44 @@ describe('GranularAgentStateComponent', () => {
       expect(screen.queryByTestId('granular-state-manage-channels')).not.toBeInTheDocument();
     });
 
-    it('should close on Escape and on an outside click', () => {
+    it('should close on Escape and return focus to the pill', async () => {
       renderComponent();
       openMenu();
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('granular-state-search'));
       fireEvent.keyDown(document, {key: 'Escape'});
       expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+      expect(screen.getByTestId('granular-state-pill')).toHaveFocus();
+    });
 
+    it('should return focus to the pill after a selection', async () => {
+      renderComponent();
       openMenu();
-      fireEvent.mouseDown(document.body);
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('granular-state-search'));
+      fireEvent.click(screen.getByTestId('granular-state-set-available'));
+      expect(screen.getByTestId('granular-state-pill')).toHaveFocus();
+    });
+
+    it('should close on an outside click without moving focus to the pill', async () => {
+      renderComponent();
+      const outside = document.createElement('button');
+      document.body.appendChild(outside);
+      openMenu();
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-testid')).toBe('granular-state-search'));
+      outside.focus();
+      fireEvent.mouseDown(outside);
       expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+      expect(document.activeElement).toBe(outside);
+      outside.remove();
+    });
+
+    it('should keep menu actions as buttons and disable them while a request is pending', () => {
+      renderComponent({isPending: true});
+      openMenu();
+      const menu = screen.getByTestId('granular-state-menu');
+      expect(menu).not.toHaveAttribute('role', 'menu');
+      expect(screen.getByTestId('granular-state-set-available')).toBeDisabled();
+      expect(screen.getByTestId('granular-state-set-available')).not.toHaveAttribute('role', 'menuitem');
+      expect(screen.getByTestId('granular-state-idle-code-code1')).toBeDisabled();
     });
 
     it('should close when the window loses focus, like switching to another tab or window', () => {
@@ -300,6 +344,38 @@ describe('GranularAgentStateComponent', () => {
       openManage();
       fireEvent.click(screen.getByTestId('manage-channel-availability-back'));
       expect(screen.getByTestId('granular-state-menu')).toBeInTheDocument();
+    });
+
+    it('should keep a toggle the agent changed when another channel availability updates', () => {
+      const props: GranularAgentStateComponentProps = {
+        channels: buildChannelViews(mockChannelStates, idleCodes),
+        idleCodes,
+        now,
+        hasStateChangeError: false,
+        isPending: false,
+        setAllAvailable: jest.fn(),
+        setAllIdle: jest.fn(),
+        applyChannelAvailability: jest.fn(),
+        logger,
+      };
+      const view = render(<GranularAgentStateComponent {...props} />);
+      openManage();
+      toggle('chat', true);
+      view.rerender(
+        <GranularAgentStateComponent
+          {...props}
+          channels={buildChannelViews(
+            {
+              ...mockChannelStates,
+              telephony: {...mockChannelStates.telephony, agentState: 'Available', auxCodeId: '0'},
+            },
+            idleCodes
+          )}
+        />
+      );
+      expect(isDisabled('manage-channel-availability-apply')).toBe(false);
+      fireEvent.click(screen.getByTestId('manage-channel-availability-apply'));
+      expect(props.applyChannelAvailability).toHaveBeenCalledWith({chat: true});
     });
   });
 });

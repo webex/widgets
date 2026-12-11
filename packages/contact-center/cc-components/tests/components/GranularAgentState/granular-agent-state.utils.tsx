@@ -1,5 +1,6 @@
 import {ChannelStates, IdleCode} from '@webex/cc-store';
 import {mockChannelStates} from '@webex/test-fixtures';
+import {mockLoginChannelStates} from '../../../../test-fixtures/src/fixtures';
 import {
   buildChannelViews,
   formatDuration,
@@ -53,6 +54,13 @@ describe('GranularAgentState utils', () => {
         idleCodes
       );
       expect(voice.hasIdleCodeTimer).toBe(false);
+    });
+
+    it('should fall back to the login timestamp when a fresh login channel has none', () => {
+      const [voice] = buildChannelViews(mockLoginChannelStates, idleCodes, 5_000);
+      expect(voice.stateChangeTimestamp).toBe(5_000);
+      expect(getElapsedSeconds(8_000, voice.stateChangeTimestamp)).toBe(3);
+      expect(buildChannelViews(mockLoginChannelStates, idleCodes)[0].stateChangeTimestamp).toBeUndefined();
     });
 
     it('should show Available with active presence', () => {
@@ -163,6 +171,17 @@ describe('GranularAgentState utils', () => {
       ]);
     });
 
+    it('should include an Engaged channel in an Available request, matching desktop', () => {
+      expect(
+        getChannelsToChange(
+          {telephony: {agentState: 'Engaged', pendingIdle: false, auxCodeId: '0'}},
+          ['telephony'],
+          'Available',
+          '0'
+        )
+      ).toEqual(['telephony']);
+    });
+
     it('should return only channels not already Idle on the same code for an Idle request', () => {
       expect(getChannelsToChange(states, ['telephony', 'chat', 'email'], 'Idle', 'code1')).toEqual(['chat', 'email']);
     });
@@ -186,10 +205,18 @@ describe('GranularAgentState utils', () => {
   });
 
   describe('getLastSetIdleCode', () => {
-    it('should use the last idle channel code in channel order', () => {
+    it('should use the later channel in display order when idle codes have no timestamps', () => {
       const states: ChannelStates = {
         telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
         chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code2'},
+      };
+      expect(getLastSetIdleCode(states, idleCodes)?.id).toBe('code2');
+    });
+
+    it('should use the idle code with the latest change timestamp, not display order', () => {
+      const states: ChannelStates = {
+        telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code2', lastIdleCodeChangeTimestamp: 9000},
+        chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', stateChangeTimestamp: 2000},
       };
       expect(getLastSetIdleCode(states, idleCodes)?.id).toBe('code2');
     });

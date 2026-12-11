@@ -366,9 +366,13 @@ store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <U
   payloads and replaced from each per-channel `agent:stateChangeSuccess` (`data.channelStates`).
   V1 sessions still update through `agent:stateChange`; that event has no `channelStates`.
 - **Requests:** `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: '', channelType})`
-  with only the channels not already in the requested state. "Set as Available" and an idle reason
-  target all channels; Manage Channel Availability sends the Available channels first, then the
-  Idle channels with the last-used idle code (else the default idle code).
+  with only the channels not already in the requested state. "Set as Available" includes every
+  channel that is not already Available (including Engaged, Reserved and WrapUp), matching desktop.
+  An idle reason targets all channels. Manage Channel Availability sends the Available channels
+  first, then the Idle channels with the most recently changed selectable idle code (latest
+  `lastIdleCodeChangeTimestamp`, else `stateChangeTimestamp`; display order breaks ties), else the
+  default idle code. A second request is ignored while the first promise is in flight, and the menu
+  actions are disabled.
 - **UI:** pill (primary channel = first of Voice, Chat, Email, Social; `idle-code time/total idle time`
   when the idle code changed), hover preview, menu (search, set all Available, Manage Channel
   Availability, idle reasons), and the Manage Channel Availability panel. Presentational components
@@ -379,12 +383,14 @@ store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <U
   `totalManuallyAssignedChannelCount`, with the desktop's formula (`getChannelCapacity`). Like the desktop, it is
   hidden for Voice, Idle (RONA included), Available and pending Idle (`shouldShowCapacity`). It is
   not shown in the pill or in Manage Channel Availability.
+- **Timers:** a channel with no `stateChangeTimestamp` (the SDK's fresh-login seed) uses the store
+  `lastStateChangeTimestamp` so the pill and preview do not stay at 00:00.
 - **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
-  changed locally. `onStateChange` is called with the chosen idle code (or the Available code) after
-  success.
-- **Consumer responsibility:** the menu closes when a change is requested; agents and hosts should
-  wait for the resulting `agent:stateChangeSuccess` before requesting another change. V1-only behaviours (browser-voice-loss forced idle, wellness) are not
-  part of this widget.
+  changed locally. `setAgentState` resolves on the first channel, so a later `agent:stateChangeFailed`
+  for a channel in that request also shows the alert. `onStateChange` is called with the chosen idle
+  code (or the Available code) when the promise resolves.
+- **Consumer responsibility:** the widget ignores a second request while the first promise is in
+  flight. V1-only behaviours (browser-voice-loss forced idle, wellness) are not part of this widget.
 
 Evidence: `src/helper.ts` (`useGranularAgentState`), `src/granular-agent-state/index.tsx`,
 `cc-components/src/components/GranularAgentState/`, `cc-widgets/src/wc.ts`.
