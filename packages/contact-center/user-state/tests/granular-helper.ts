@@ -1,0 +1,225 @@
+import {renderHook, act, waitFor} from '@testing-library/react';
+import {mockChannelStates} from '@webex/test-fixtures';
+import {mockLoginChannelStates} from '../../test-fixtures/src/fixtures';
+import type {ChannelStates, ChannelType, IContactCenter, IdleCode} from '@webex/cc-store';
+import {useGranularAgentState} from '../src/helper';
+
+describe('useGranularAgentState', () => {
+  const idleCodes: IdleCode[] = [
+    {id: '0', name: 'Available', isSystem: true, isDefault: false},
+    {id: 'code1', name: 'Tea Break', isSystem: false, isDefault: false},
+    {id: 'code2', name: 'Meeting', isSystem: false, isDefault: true},
+  ];
+  const logger = {log: jest.fn(), info: jest.fn(), error: jest.fn(), warn: jest.fn(), trace: jest.fn()};
+  const onStateChange = jest.fn();
+  let setAgentState: jest.Mock;
+  let workerMock: {terminate: jest.Mock; onmessage: ((event: {data: number}) => void) | null};
+  let cc: IContactCenter;
+  const listeners = new Map<string, (data: {channelType?: ChannelType}) => void>();
+
+  const renderGranularHook = (channelStates: ChannelStates = mockChannelStates, lastStateChangeTimestamp?: number) =>
+    renderHook(() =>
+      useGranularAgentState({
+        cc,
+        agentId: 'agent1',
+        channelStates,
+        idleCodes,
+        logger,
+        onStateChange,
+        lastStateChangeTimestamp,
+      })
+    );
+
+  beforeEach(() => {
+    setAgentState = jest.fn().mockResolvedValue({data: {}});
+    listeners.clear();
+    cc = {
+      setAgentState,
+      on: jest.fn((event: string, callback: (data: {channelType?: ChannelType}) => void) => {
+        listeners.set(event, callback);
+      }),
+      off: jest.fn((event: string) => {
+        listeners.delete(event);
+      }),
+    } as unknown as IContactCenter;
+    workerMock = {terminate: jest.fn(), onmessage: null};
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (global as any).Worker = jest.fn(() => workerMock);
+    global.URL.createObjectURL = jest.fn(() => 'blob:granular');
+    global.URL.revokeObjectURL = jest.fn();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should build channel views and selectable idle codes from the store state', () => {
+    const {result} = renderGranularHook();
+    expect(result.current.channels.map((channel) => channel.channelType)).toEqual([
+      'telephony',
+      'chat',
+      'email',
+      'social',
+    ]);
+    expect(result.current.idleCodes.map((code) => code.id)).toEqual(['code1', 'code2']);
+  });
+
+  it('should update now from the timer worker, revoke the blob URL, and terminate it on unmount', () => {
+    const {result, unmount} = renderGranularHook();
+    act(() => workerMock.onmessage?.({data: 123456}));
+    expect(result.current.now).toBe(123456);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:granular');
+    unmount();
+    expect(workerMock.terminate).toHaveBeenCalled();
+  });
+
+  it('should use the login timestamp when channel states have none', () => {
+    const {result} = renderGranularHook(mockLoginChannelStates, 5_000);
+    expect(result.current.channels[0].stateChangeTimestamp).toBe(5_000);
+  });
+
+  it('should set every non-available channel Available and call onStateChange', async () => {
+    const {result} = renderGranularHook();
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(setAgentState).toHaveBeenCalledWith({
+      state: 'Available',
+      auxCodeId: '0',
+      agentId: 'agent1',
+      lastStateChangeReason: '',
+      channelType: ['telephony', 'chat', 'email', 'social'],
+    });
+    expect(onStateChange).toHaveBeenCalledWith(idleCodes[0]);
+  });
+
+  it('should send only channels not already on the selected idle code', async () => {
+    const {result} = renderGranularHook({...mockChannelStates, chat: {...mockChannelStates.chat, auxCodeId: 'code2'}});
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[2]);
+    });
+    expect(setAgentState).toHaveBeenCalledWith(
+      expect.objectContaining({state: 'Idle', auxCodeId: 'code2', channelType: ['telephony', 'email', 'social']})
+    );
+  });
+
+  it('should not call the SDK when every channel is already in the requested state', async () => {
+    const {result} = renderGranularHook();
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[1]);
+    });
+    expect(setAgentState).not.toHaveBeenCalled();
+    expect(onStateChange).not.toHaveBeenCalled();
+  });
+
+  it('should idle a channel with the most recently used idle code', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {
+        agentState: 'Idle',
+        pendingIdle: false,
+        auxCodeId: 'code2',
+        lastIdleCodeChangeTimestamp: 9000,
+      },
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', stateChangeTimestamp: 2000},
+      email: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.applyChannelAvailability({email: false});
+    });
+    expect(setAgentState).toHaveBeenCalledWith(
+      expect.objectContaining({state: 'Idle', auxCodeId: 'code2', channelType: ['email']})
+    );
+  });
+
+  it('should apply Available channels first, then Idle channels with the last used idle code', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.applyChannelAvailability({telephony: true, chat: false});
+    });
+    expect(setAgentState.mock.calls.map(([data]) => [data.state, data.auxCodeId, data.channelType])).toEqual([
+      ['Available', '0', ['telephony']],
+      ['Idle', 'code1', ['chat']],
+    ]);
+  });
+
+  it('should report a failed request and log it', async () => {
+    setAgentState.mockRejectedValue(new Error('request failed'));
+    const {result} = renderGranularHook();
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    await waitFor(() => expect(result.current.hasStateChangeError).toBe(true));
+    expect(onStateChange).not.toHaveBeenCalled();
+    expect(logger.error).toHaveBeenCalledWith(
+      'CC-Widgets: GranularAgentState: Error setting agent state - request failed',
+      expect.objectContaining({module: 'useGranularAgentState'})
+    );
+  });
+
+  it('should report a later channel failure after the request resolves on the first channel', async () => {
+    const {result} = renderGranularHook();
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(result.current.hasStateChangeError).toBe(false);
+    expect(onStateChange).toHaveBeenCalled();
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'chat'});
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+  });
+
+  it('should ignore a channel failure that was not part of the request', async () => {
+    const {result} = renderGranularHook({
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    });
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'email'});
+    });
+    expect(result.current.hasStateChangeError).toBe(false);
+  });
+
+  it('should ignore a second request while the first is still in flight', async () => {
+    let resolveRequest: (value: {data: object}) => void = () => undefined;
+    setAgentState.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRequest = resolve;
+      })
+    );
+    const {result} = renderGranularHook();
+    let first: Promise<void> = Promise.resolve();
+    act(() => {
+      first = result.current.setAllAvailable();
+    });
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(setAgentState).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      resolveRequest({data: {}});
+      await first;
+    });
+    expect(result.current.isPending).toBe(false);
+  });
+
+  it('should clear the error on the next request', async () => {
+    setAgentState.mockRejectedValueOnce(new Error('request failed'));
+    const {result} = renderGranularHook();
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(result.current.hasStateChangeError).toBe(false);
+  });
+});

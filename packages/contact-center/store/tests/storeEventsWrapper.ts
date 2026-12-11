@@ -2048,6 +2048,7 @@ describe('storeEventsWrapper', () => {
       expect(onSpy).toHaveBeenCalledWith(TASK_EVENTS.TASK_INCOMING, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(TASK_EVENTS.TASK_MERGED, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE, expect.any(Function));
+      expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, expect.any(Function));
       expect(onSpy).toHaveBeenCalledWith(CC_EVENTS.AGENT_MULTI_LOGIN, expect.any(Function));
 
       const incomingTaskCb = onSpy.mock.calls.find((call) => call[0] === TASK_EVENTS.TASK_INCOMING)[1];
@@ -2265,6 +2266,164 @@ describe('storeEventsWrapper', () => {
       });
 
       expect(storeWrapper.setCurrentState).toHaveBeenCalledWith('available');
+    });
+
+    describe('granular agent state', () => {
+      const channelStates = {
+        telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1', stateChangeTimestamp: 1000},
+        chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0', stateChangeTimestamp: 2000},
+      };
+
+      const initAndGetCallback = async (event: string) => {
+        const cc = storeWrapper['store'].cc;
+        const onSpy = jest.spyOn(cc, 'on');
+        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
+          setupIncomingTaskHandler(cc);
+          return Promise.resolve();
+        });
+        await storeWrapper.init(options);
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_DN_REGISTERED)[1]({});
+        });
+        return onSpy.mock.calls.find((call) => call[0] === event)[1];
+      };
+
+      afterEach(() => {
+        storeWrapper.setChannelStates({});
+        storeWrapper['store'].manageChannelAvailability = false;
+      });
+
+      it('should store channelStates from the station login payload', async () => {
+        const loginCb = await initAndGetCallback(CC_EVENTS.AGENT_STATION_LOGIN_SUCCESS);
+        act(() => {
+          loginCb({...mockAgentProfilePayload, channelStates});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should store channelStates from the relogin payload', async () => {
+        const reloginCb = await initAndGetCallback(CC_EVENTS.AGENT_RELOGIN_SUCCESS);
+        act(() => {
+          reloginCb({...mockAgentProfilePayload, channelStates});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should replace channelStates from a per-channel agent:stateChange event', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE);
+        const updated = {...channelStates, telephony: {...channelStates.telephony, agentState: 'Available'}};
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: '0',
+            channelType: 'telephony',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+      });
+
+      it('should replace channelStates from a V2 agent:stateChangeSuccess event', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        const updated = {...channelStates, telephony: {...channelStates.telephony, agentState: 'Available'}};
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: 'code9',
+            subStatus: 'Idle',
+            channelType: 'telephony',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+        expect(storeWrapper.currentState).toBe('code1');
+        expect(storeWrapper['store'].legacyAgentState).toBe('Available');
+        expect(storeWrapper.lastStateChangeTimestamp).toBe(1000);
+      });
+
+      it('should keep currentState on the primary channel when a later channel changes', async () => {
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        const updated = {
+          ...channelStates,
+          chat: {...channelStates.chat, agentState: 'Idle', auxCodeId: 'code9', stateChangeTimestamp: 3000},
+        };
+        act(() => {
+          stateChangeCb({
+            type: 'AgentStateChangeSuccess',
+            auxCodeId: 'code9',
+            subStatus: 'Idle',
+            channelType: 'chat',
+            channelStates: updated,
+          });
+        });
+        expect(storeWrapper.channelStates).toEqual(updated);
+        expect(storeWrapper.currentState).toBe('code1');
+        expect(storeWrapper.lastStateChangeTimestamp).toBe(1000);
+      });
+
+      it('should keep channelStates when a V1 agent:stateChangeSuccess event has none', async () => {
+        storeWrapper.setChannelStates(channelStates);
+        const setCurrentStateSpy = jest.spyOn(storeWrapper, 'setCurrentState');
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS);
+        setCurrentStateSpy.mockClear();
+        const before = storeWrapper.currentState;
+        act(() => {
+          stateChangeCb({type: 'AgentStateChangeSuccess', auxCodeId: 'code9', subStatus: 'Idle'});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+        expect(storeWrapper.currentState).toBe(before);
+        expect(setCurrentStateSpy).not.toHaveBeenCalled();
+      });
+
+      it('should apply a V1 state change once when stateChange and stateChangeSuccess both fire', async () => {
+        const cc = storeWrapper['store'].cc;
+        const onSpy = jest.spyOn(cc, 'on');
+        storeWrapper['store'].init = jest.fn().mockImplementation((_options, setupIncomingTaskHandler) => {
+          setupIncomingTaskHandler(cc);
+          return Promise.resolve();
+        });
+        const setCurrentStateSpy = jest.spyOn(storeWrapper, 'setCurrentState');
+        await storeWrapper.init(options);
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_DN_REGISTERED)[1]({});
+        });
+        const payload = {type: 'AgentStateChangeSuccess', auxCodeId: 'available'};
+        act(() => {
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_STATE_CHANGE)[1](payload);
+          onSpy.mock.calls.find((call) => call[0] === CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS)[1](payload);
+        });
+        expect(setCurrentStateSpy).toHaveBeenCalledTimes(1);
+        expect(setCurrentStateSpy).toHaveBeenCalledWith('available');
+      });
+
+      it('should keep channelStates when a V1 agent:stateChange event has none', async () => {
+        storeWrapper.setChannelStates(channelStates);
+        const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE);
+        act(() => {
+          stateChangeCb({type: 'AgentStateChangeSuccess', auxCodeId: '0'});
+        });
+        expect(storeWrapper.channelStates).toEqual(channelStates);
+      });
+
+      it('should clear channelStates when the store is cleaned up on logout', () => {
+        storeWrapper.setChannelStates(channelStates);
+        storeWrapper.cleanUpStore();
+        expect(storeWrapper.channelStates).toEqual({});
+      });
+
+      it.each([
+        [false, {}, false],
+        [false, channelStates, false],
+        [true, {}, false],
+        [true, channelStates, true],
+      ])(
+        'should report isGranularAgentStateActive when manageChannelAvailability is %s and channelStates is %j',
+        (manageChannelAvailability, states, expected) => {
+          storeWrapper['store'].manageChannelAvailability = manageChannelAvailability as boolean;
+          storeWrapper.setChannelStates(states);
+          expect(storeWrapper.isGranularAgentStateActive).toBe(expected);
+        }
+      );
     });
 
     it('should handle hydrating the store with correct data', async () => {
@@ -2592,6 +2751,7 @@ describe('storeEventsWrapper', () => {
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(TASK_EVENTS.TASK_INCOMING, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(TASK_EVENTS.TASK_MERGED, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE, expect.any(Function));
+      expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, expect.any(Function));
       expect(storeWrapper['cc'].off).toHaveBeenCalledWith(CC_EVENTS.AGENT_MULTI_LOGIN, expect.any(Function));
       expect(setAgentProfileSpy).toHaveBeenCalledWith({});
       expect(storeWrapper['store'].agentProfile).toEqual({});

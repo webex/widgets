@@ -33,6 +33,7 @@ import {
   WidgetsBehavioralMetric,
   WELLNESS_BREAK_NOTIFICATION_ACTIONS,
   AI_SUMMARY_EDITABLE_SECTION_KEYS,
+  ChannelStates,
 } from './store.types';
 import type {AISummaryEntry, AISummaryResponseSubmissionResult, AISummaryRole} from './store.types';
 import Store from './store';
@@ -75,6 +76,12 @@ const CONSULT_TRANSFER_CHANNELS = {
 const WELLNESS_NOTIFICATION_ACTIONS = new Set(Object.values(WELLNESS_BREAK_NOTIFICATION_ACTIONS));
 
 const DEFAULT_CODE = '0'; // Default aux-code id representing the Available state
+
+/** Same order the SDK uses to pick the primary channel. */
+const PRIMARY_CHANNEL_ORDER = ['telephony', 'chat', 'email', 'social'] as const;
+
+const getPrimaryChannelState = (channelStates: ChannelStates) =>
+  PRIMARY_CHANNEL_ORDER.map((channel) => channelStates[channel]).find((state) => Boolean(state));
 
 const getSupportedMediaType = (mediaType?: string): keyof typeof CONSULT_TRANSFER_CHANNELS | undefined => {
   const normalizedMediaType = typeof mediaType === 'string' ? mediaType.toLowerCase() : '';
@@ -217,6 +224,18 @@ class StoreWrapper implements IStoreWrapper {
 
   get lastIdleCodeChangeTimestamp() {
     return this.store.lastIdleCodeChangeTimestamp;
+  }
+
+  get manageChannelAvailability() {
+    return this.store.manageChannelAvailability;
+  }
+
+  get channelStates() {
+    return this.store.channelStates;
+  }
+
+  get isGranularAgentStateActive() {
+    return this.store.manageChannelAvailability && Object.keys(this.store.channelStates).length > 0;
   }
 
   get showMultipleLoginAlert() {
@@ -933,6 +952,12 @@ class StoreWrapper implements IStoreWrapper {
   setLastIdleCodeChangeTimestamp = (timestamp: number): void => {
     runInAction(() => {
       this.store.lastIdleCodeChangeTimestamp = timestamp;
+    });
+  };
+
+  setChannelStates = (channelStates: ChannelStates): void => {
+    runInAction(() => {
+      this.store.channelStates = channelStates;
     });
   };
 
@@ -1962,6 +1987,9 @@ class StoreWrapper implements IStoreWrapper {
     this.refreshTaskList();
   };
 
+  // V1 emits this payload on agent:stateChange and again on agent:stateChangeSuccess.
+  // V2 emits it only on agent:stateChangeSuccess, once per channel, with channelStates.
+  // The success listener below ignores payloads without channelStates, so a V1 change is applied once.
   handleStateChange = (data) => {
     this.store.logger.info('CC-Widgets: handleStateChange(): agent state changed', {
       module: 'storeEventsWrapper.ts',
@@ -1979,6 +2007,10 @@ class StoreWrapper implements IStoreWrapper {
         });
         return;
       }
+      if (data.channelStates) {
+        this.applyPrimaryChannelState(data.channelStates);
+        return;
+      }
       this.setCurrentState(data.auxCodeId?.trim() !== '' ? data.auxCodeId : DEFAULT_CODE);
 
       this.setLastStateChangeTimestamp(data.lastStateChangeTimestamp);
@@ -1988,6 +2020,30 @@ class StoreWrapper implements IStoreWrapper {
         this.store.legacyAuxCodeId = data.auxCodeId?.trim() || DEFAULT_CODE;
       });
     }
+  };
+
+  // V2: currentState and the legacy fields stay on the primary channel. A per-channel
+  // success carries that channel's aux code at the top level, which is not the session state.
+  handleGranularStateChangeSuccess = (data) => {
+    if (data && typeof data === 'object' && data.channelStates) this.handleStateChange(data);
+  };
+
+  private applyPrimaryChannelState = (channelStates: ChannelStates) => {
+    this.setChannelStates(channelStates);
+    const primary = getPrimaryChannelState(channelStates);
+    if (!primary) return;
+    const auxCodeId = primary.auxCodeId?.trim();
+    this.setCurrentState(auxCodeId ? auxCodeId : DEFAULT_CODE);
+    if (typeof primary.stateChangeTimestamp === 'number') {
+      this.setLastStateChangeTimestamp(primary.stateChangeTimestamp);
+    }
+    if (typeof primary.lastIdleCodeChangeTimestamp === 'number') {
+      this.setLastIdleCodeChangeTimestamp(primary.lastIdleCodeChangeTimestamp);
+    }
+    runInAction(() => {
+      this.store.legacyAgentState = primary.agentState || '';
+      this.store.legacyAuxCodeId = auxCodeId || DEFAULT_CODE;
+    });
   };
 
   handleMultiLoginCloseSession = (data) => {
@@ -2267,6 +2323,7 @@ class StoreWrapper implements IStoreWrapper {
       this.refreshTaskList();
       this.setLastStateChangeTimestamp(undefined);
       this.setLastIdleCodeChangeTimestamp(undefined);
+      this.setChannelStates({});
       this.setShowMultipleLoginAlert(false);
       this.setConsultStartTimeStamp(undefined);
       this.setTeamId('');
@@ -2312,6 +2369,7 @@ class StoreWrapper implements IStoreWrapper {
       ccSDK.on(TASK_EVENTS.TASK_HYDRATE, this.handleTaskHydrate);
       ccSDK.on(TASK_MULTI_LOGIN_HYDRATE, this.handleMultiLoginHydrate);
       ccSDK.on(CC_EVENTS.AGENT_STATE_CHANGE, this.handleStateChange);
+      ccSDK.on(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, this.handleGranularStateChangeSuccess);
       ccSDK.on(TASK_EVENTS.TASK_INCOMING, this.handleIncomingTask);
       ccSDK.on(TASK_EVENTS.TASK_CAMPAIGN_PREVIEW_RESERVATION, this.handleIncomingCampaignPreview);
       ccSDK.on(TASK_EVENTS.TASK_MERGED, this.handleTaskMerged);
@@ -2327,6 +2385,7 @@ class StoreWrapper implements IStoreWrapper {
       ccSDK.off(TASK_EVENTS.TASK_HYDRATE, this.handleTaskHydrate);
       ccSDK.off(TASK_MULTI_LOGIN_HYDRATE, this.handleMultiLoginHydrate);
       ccSDK.off(CC_EVENTS.AGENT_STATE_CHANGE, this.handleStateChange);
+      ccSDK.off(CC_EVENTS.AGENT_STATE_CHANGE_SUCCESS, this.handleGranularStateChangeSuccess);
       ccSDK.off(TASK_EVENTS.TASK_INCOMING, this.handleIncomingTask);
       ccSDK.off(TASK_EVENTS.TASK_CAMPAIGN_PREVIEW_RESERVATION, this.handleIncomingCampaignPreview);
       ccSDK.off(TASK_EVENTS.TASK_MERGED, this.handleTaskMerged);
@@ -2352,6 +2411,7 @@ class StoreWrapper implements IStoreWrapper {
         this.setLastIdleCodeChangeTimestamp(payload.lastIdleCodeChangeTimestamp);
         // @ts-expect-error To be fixed in SDK - https://jira-eng-sjc12.cisco.com/jira/browse/CAI-6762
         this.setTeamId(payload.teamId);
+        this.setChannelStates((payload as Profile & {channelStates?: ChannelStates}).channelStates ?? {});
       });
       this.captureWellnessSession(payload as AgentLoginProfile);
     };
@@ -2368,6 +2428,7 @@ class StoreWrapper implements IStoreWrapper {
           if (event === CC_EVENTS.AGENT_RELOGIN_SUCCESS) {
             this.setAgentProfile(payload);
             this.setTeamId(payload.teamId);
+            this.setChannelStates(payload.channelStates ?? {});
             this.captureWellnessSession(payload);
           }
         });

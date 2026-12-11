@@ -598,3 +598,22 @@ without importing the SDK directly. `IContactCenter` includes `getVoiceConnectio
 widgets subscribe to the event and read this snapshot through `store.cc`. The installed
 SDK dependency is `3.13.0-next.5`. Evidence: `src/store.types.ts`, `package.json`, and the
 installed SDK declarations.
+
+## Granular agent state addendum (WXCC-15791)
+
+- `manageChannelAvailability` is set from the `register()` profile (`=== true`). The SDK uses the
+  same flag to send `setAgentState` to the per-channel (V2) API.
+- `channelStates: ChannelStates` holds the per-channel state map. It is set from the
+  `agent:stationLoginSuccess` and `agent:reloginSuccess` payloads (`channelStates`, `{}` when absent),
+  replaced from `agent:stateChange` or `agent:stateChangeSuccess` when the event carries `channelStates`, and cleared in
+  `cleanUpStore()`.
+- A V2 success (`channelStates` present) sets `currentState`, `legacyAgentState`, `legacyAuxCodeId`
+  and the state timestamps from the primary channel (telephony, then chat, email, social). The
+  event's top-level aux code is the channel that just changed, so it is not copied onto those V1 fields.
+- `agent:stateChangeSuccess` without `channelStates` is ignored. V1 still emits the same payload on
+  `agent:stateChange` and `agent:stateChangeSuccess`; only `agent:stateChange` updates V1 state.
+- `isGranularAgentStateActive` (wrapper getter) is `manageChannelAvailability` and a non-empty
+  `channelStates`; `GranularAgentState` renders only when it is true.
+- `ChannelType`, `ChannelStates` and `AgentChannelTypeStates` are re-exported from the SDK.
+
+Evidence: `src/store.ts`, `src/storeEventsWrapper.ts`, `src/store.types.ts`.

@@ -1,0 +1,431 @@
+.granular-agent-state-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 24rem;
+  // The pill adapts to the width the host gives it, not to the viewport.
+  container-type: inline-size;
+  container-name: granular-agent-state;
+  // Older Momentum themes have no focus tokens, so Momentum's own focus rings (search, back button) draw nothing.
+  // Define them from their equivalents: the newer themes give the same values.
+  --mds-color-theme-focus-default-0: var(--mds-color-theme-background-solid-primary-normal);
+  --mds-color-theme-focus-default-1: var(--mds-color-theme-outline-theme-normal);
+  --mds-color-theme-focus-default-2: color-mix(in srgb, var(--mds-color-theme-outline-theme-normal) 35%, transparent);
+}
+
+// Desktop's focus ring: a white gap and a blue ring.
+$granular-focus-ring:
+  0 0 0 0.125rem var(--mds-color-theme-focus-default-0),
+  0 0 0 0.25rem var(--mds-color-theme-focus-default-1);
+
+.granular-state-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.125rem 0.5rem 0.125rem 0.25rem;
+  border: 1px solid var(--mds-color-theme-outline-button-normal);
+  border-radius: 0.5rem;
+  background: var(--mds-color-theme-button-secondary-normal);
+  color: var(--mds-color-theme-text-primary-normal);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mds-color-theme-button-secondary-hover);
+  }
+
+  &:active {
+    background: var(--mds-color-theme-button-secondary-pressed);
+  }
+
+  // Desktop shows the focus ring on the focused pill, including after a click.
+  // The second selector outranks the legacy momentum-ui `:focus:not(:focus-visible)` reset.
+  &:focus,
+  &:focus:not(:focus-visible) {
+    outline: none;
+    border-color: var(--mds-color-theme-outline-button-normal);
+    box-shadow: $granular-focus-ring;
+  }
+}
+
+.granular-state-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.granular-state-pill-label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+// The state name truncates first; the timer and channel avatars never shrink.
+.granular-state-pill-name {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.granular-state-pill-time {
+  flex-shrink: 0;
+  padding-left: 0.25rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.granular-state-pill-channels {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.granular-state-pill-divider {
+  height: 1rem;
+  margin: 0 0.5rem 0 0.75rem;
+}
+
+.granular-channel-avatar {
+  --mdc-avatar-default-background-color: var(--mds-color-theme-background-secondary-normal);
+}
+
+// Desktop's state badge icon is 10.5px on a size-24 avatar, sitting almost inside the avatar edge.
+// Momentum's badge (14px icon) already matches desktop's on a size-32 avatar.
+.granular-channel-avatar[size='24']::part(presence) {
+  transform: translate(-0.15625rem, -0.15625rem) scale(0.75);
+  transform-origin: bottom right;
+}
+
+.granular-channel-avatar-wrapup-24 .granular-channel-avatar-wrapup-badge {
+  right: -0.03125rem;
+  bottom: -0.03125rem;
+  transform: scale(0.75);
+  transform-origin: bottom right;
+}
+
+.granular-channel-avatar-wrapup {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+// Same size and position as the Momentum presence badge on a size-32 avatar.
+.granular-channel-avatar-wrapup-badge {
+  position: absolute;
+  right: -0.15625rem;
+  bottom: -0.15625rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background-color: var(--mds-color-theme-background-solid-primary-normal);
+  color: var(--mds-color-theme-outline-theme-normal);
+}
+
+.granular-channel-avatar-telephony {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-green-normal);
+}
+
+.granular-channel-avatar-chat {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-blue-normal);
+}
+
+.granular-channel-avatar-email {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-purple-normal);
+}
+
+.granular-channel-avatar-social {
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-orange-normal);
+}
+
+.granular-state-preview,
+.granular-state-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  z-index: 10;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--mds-color-theme-outline-secondary-normal);
+  border-radius: 0.5rem;
+  background: var(--mds-color-theme-background-solid-primary-normal);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+}
+
+.granular-state-preview {
+  left: 50%;
+  transform: translateX(-50%);
+  // Desktop's preview width when custom channels are shown.
+  width: 26.25rem;
+  max-width: calc(100vw - 2rem);
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Desktop's arrow shows about 24x12 above the preview. Drawn as a rotated square with the preview's border on
+// its outer sides, clipped to the outer half and based on the preview's top edge, so it joins the outline.
+.granular-state-preview::before {
+  content: '';
+  position: absolute;
+  top: -0.53125rem;
+  left: 50%;
+  box-sizing: border-box;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  transform: translateX(-50%) rotate(45deg);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-top: 1px solid var(--mds-color-theme-outline-secondary-normal);
+  border-left: 1px solid var(--mds-color-theme-outline-secondary-normal);
+  background: var(--mds-color-theme-background-solid-primary-normal);
+}
+
+.granular-state-panel {
+  left: 0;
+  width: max(100%, 22rem);
+  max-width: calc(100vw - 2rem);
+}
+
+.granular-state-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.granular-state-preview-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.granular-state-preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.granular-state-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+/* "(used/total)" capacity of a busy digital channel; spacing as the desktop's .state-capacity. */
+.granular-state-capacity {
+  padding: 0 2px;
+  white-space: nowrap;
+}
+
+.granular-state-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.granular-state-search {
+  margin-bottom: 0.5rem;
+}
+
+// Desktop: a blue focus ring on the search field, which is focused when the menu opens.
+// Momentum's own ring does not render in the sample app (its focus-ring class is not applied there).
+.granular-state-search:focus-within::part(input-container) {
+  box-shadow: $granular-focus-ring;
+}
+
+.granular-state-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--mds-color-theme-text-primary-normal);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--mds-color-theme-background-primary-hover);
+  }
+
+  &:disabled {
+    color: var(--mds-color-theme-text-primary-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.granular-state-manage-channels {
+  justify-content: space-between;
+}
+
+.granular-state-available-icon {
+  color: var(--mds-color-theme-indicator-stable);
+}
+
+.granular-state-idle-icon {
+  color: var(--mds-color-theme-text-secondary-normal);
+}
+
+.granular-state-menu-heading,
+.granular-state-menu-subheading,
+.granular-state-no-match {
+  padding: 0.5rem 0.75rem 0;
+}
+
+.manage-channel-availability {
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-channel-availability-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.manage-channel-availability-back-button {
+  // Desktop: a borderless, transparent button around a 20px back icon.
+  --mdc-button-background: transparent;
+  --mdc-button-border-color: transparent;
+  --mdc-button-prefix-icon-size: 1.25rem;
+  aspect-ratio: auto;
+  width: 2.75rem;
+
+  &:hover {
+    --mdc-button-background: var(--mds-color-theme-background-secondary-hover);
+  }
+
+  &:active {
+    --mdc-button-background: var(--mds-color-theme-background-secondary-active);
+  }
+
+  // Desktop: gray with the focus ring while focused, including when the panel opens and focuses it.
+  // The second selector outranks the legacy momentum-ui `:focus:not(:focus-visible)` reset.
+  &:focus,
+  &:focus:not(:focus-visible) {
+    --mdc-button-background: var(--mds-color-theme-background-secondary-normal);
+    outline: none;
+    box-shadow: $granular-focus-ring;
+  }
+}
+
+// The legacy momentum-ui `:focus` glow replaces Momentum's button focus ring; put the ring back.
+.manage-channel-availability mdc-button:focus-visible {
+  box-shadow: $granular-focus-ring;
+}
+
+.manage-channel-availability-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  // Even space between the icon, the toggle and the focus ring on both sides.
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+
+  // Desktop shows the focus ring on the whole row when the row or its toggle is clicked.
+  // The second selector outranks the legacy momentum-ui `:focus:not(:focus-visible)` reset.
+  &:focus-within,
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: $granular-focus-ring;
+  }
+}
+
+.manage-channel-availability-row-icon {
+  flex-shrink: 0;
+  width: 1.5rem;
+  justify-content: center;
+}
+
+// Desktop: 40x24 toggle, plain knob (no check icon), light gray off track.
+// The focused row shows the focus ring instead of the toggle.
+.manage-channel-availability-toggle::part(static-toggle) {
+  --mdc-statictoggle-width: 2.5rem;
+  --mdc-statictoggle-icon-color: transparent;
+  box-shadow: none;
+}
+
+.manage-channel-availability-toggle:not([checked])::part(static-toggle) {
+  --mdc-statictoggle-background-color: var(--mds-color-theme-background-secondary-normal);
+}
+
+.manage-channel-availability-toggle:not([checked]):hover::part(static-toggle) {
+  --mdc-statictoggle-background-color: var(--mds-color-theme-background-secondary-hover);
+}
+
+.manage-channel-availability-row-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.manage-channel-availability-row-subtitle {
+  color: var(--mds-color-theme-text-secondary-normal);
+}
+
+.manage-channel-availability-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.granular-state-error {
+  margin-top: 0.25rem;
+  color: var(--mds-color-theme-text-error-normal);
+}
+
+@container granular-agent-state (max-width: 21rem) {
+  .granular-state-pill,
+  .granular-state-pill-primary {
+    gap: 0.25rem;
+  }
+
+  .granular-state-pill {
+    padding: 0.25rem;
+  }
+
+  .granular-state-pill-divider {
+    margin: 0 0.25rem;
+  }
+
+  .granular-state-preview {
+    left: 0;
+    transform: none;
+  }
+}
+
+// Not enough room for the state text: show only the channel avatars, divider and chevron.
+@container granular-agent-state (max-width: 18rem) {
+  .granular-state-pill.multi-channel .granular-state-pill-label {
+    display: none;
+  }
+
+  .granular-state-pill.multi-channel {
+    align-self: flex-start;
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  .granular-state-pill.multi-channel .granular-state-pill-primary {
+    flex: 0 0 auto;
+  }
+}

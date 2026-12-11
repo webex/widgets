@@ -2,6 +2,7 @@ import React, {useState, useEffect} from 'react';
 import {
   StationLogin,
   UserState,
+  GranularAgentState,
   IncomingTask,
   TaskList,
   CallControl,
@@ -1131,7 +1132,11 @@ function App() {
                         <section className="section-box">
                           <fieldset className="fieldset">
                             <legend className="legend-box">User State</legend>
-                            <UserState onStateChange={onStateChange} />
+                            {store.manageChannelAvailability ? (
+                              <GranularAgentState onStateChange={onStateChange} />
+                            ) : (
+                              <UserState onStateChange={onStateChange} />
+                            )}
                             <div className="voice-readiness-preview" data-testid="samples:voice-readiness-preview">
                               <Checkbox
                                 label="Show simulated voice readiness preview"

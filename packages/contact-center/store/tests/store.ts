@@ -116,6 +116,18 @@ describe('Store', () => {
       expect(storeInstance.dataCenter).toEqual(mockResponse.environment);
     });
 
+    it.each([
+      [true, true],
+      [false, false],
+      [undefined, false],
+    ])('should set manageChannelAvailability to %s -> %s from the register profile', async (value, expected) => {
+      mockWebex.cc.register.mockResolvedValue({...mockProfile, manageChannelAvailability: value});
+
+      await storeInstance.registerCC(mockWebex);
+
+      expect(storeInstance.manageChannelAvailability).toBe(expected);
+    });
+
     it('preserves the relogin organization when registration omits it', async () => {
       const previousProfile = storeInstance.agentProfile;
       storeInstance.agentProfile = {orgId: 'relogin-org', agentSessionId: 'relogin-session'};

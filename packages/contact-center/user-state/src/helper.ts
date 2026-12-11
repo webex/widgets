@@ -1,9 +1,19 @@
-import {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef, useMemo} from 'react';
 import store from '@webex/cc-store';
 import {VOICE_CONNECTION_EVENTS} from '@webex/cc-store';
-import type {VoiceConnectionState, IContactCenter} from '@webex/cc-store';
+import type {VoiceConnectionState, IContactCenter, IdleCode, ChannelType} from '@webex/cc-store';
 import {VOICE_CONNECTION_STATUS, VoiceLineStatus, VoiceMobiusSocketStatus} from '@webex/cc-store';
-import {UseUserStateProps} from './user-state.types';
+import {AGENT_STATE_AVAILABLE} from '@webex/cc-store';
+import {
+  AGENT_STATE_IDLE,
+  AVAILABLE_AUX_CODE_ID,
+  buildChannelViews,
+  getChannelsToChange,
+  getLastSetIdleCode,
+  getSelectableIdleCodes,
+} from '@webex/cc-components';
+import type {ChannelAvailabilityChanges} from '@webex/cc-components';
+import {UseUserStateProps, UseGranularAgentStateProps} from './user-state.types';
 
 const VOICE_CONNECTION_LOSS_TIMEOUT_MS = 2000;
 
@@ -573,5 +583,156 @@ export const useUserState = ({
     onVoiceReconnect: onVoiceReconnect ? handleVoiceReconnect : undefined,
     onVoiceConnectionLossDialogClose: dismissVoiceConnectionLossDialog,
     voiceReconnectError,
+  };
+};
+
+const TICK_WORKER_SCRIPT = 'setInterval(() => self.postMessage(Date.now()), 1000);';
+
+/** SDK events. Match `CC_EVENTS` in the store; referenced by name so this package does not depend on a rebuilt store type barrel. */
+const AGENT_STATE_CHANGE_SUCCESS = 'agent:stateChangeSuccess';
+const AGENT_CHANNEL_STATE_CHANGE_FAILED = 'agent:stateChangeFailed';
+
+/**
+ * Granular (per-channel) agent state: builds the channel views from the store's `channelStates`
+ * and sends `setAgentState` requests with `channelType`. Channel state updates arrive through
+ * the store (`agent:stateChangeSuccess`, and `agent:stateChange` when it carries `channelStates`),
+ * so nothing is updated here on success.
+ */
+export const useGranularAgentState = ({
+  cc,
+  agentId,
+  channelStates,
+  idleCodes,
+  logger,
+  onStateChange,
+  lastStateChangeTimestamp,
+}: UseGranularAgentStateProps) => {
+  const [now, setNow] = useState(Date.now());
+  const [hasStateChangeError, setHasStateChangeError] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+  const inFlightRef = useRef(false);
+  // Channels in the latest request that have not reported success yet. A later
+  // agent:stateChangeFailed for one of them is a partial failure: setAgentState
+  // already resolved on the first channel.
+  const pendingChannelsRef = useRef<Set<ChannelType>>(new Set());
+
+  // A worker keeps the timers ticking while the tab is in the background.
+  useEffect(() => {
+    let worker: Worker | undefined;
+    let workerUrl: string | undefined;
+    try {
+      workerUrl = URL.createObjectURL(new Blob([TICK_WORKER_SCRIPT], {type: 'application/javascript'}));
+      worker = new Worker(workerUrl);
+      worker.onmessage = (event: MessageEvent<number>) => setNow(event.data);
+    } catch (error) {
+      logger?.error(`CC-Widgets: GranularAgentState: Error initializing timer worker - ${error.message}`, {
+        module: 'useGranularAgentState',
+        method: 'useEffect - timer',
+      });
+    } finally {
+      if (workerUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(workerUrl);
+    }
+    return () => worker?.terminate();
+  }, []);
+
+  useEffect(() => {
+    const onChannelSuccess = (data: {channelType?: ChannelType}) => {
+      if (data?.channelType) pendingChannelsRef.current.delete(data.channelType);
+    };
+    const onChannelFailure = (data: {channelType?: ChannelType}) => {
+      const pending = pendingChannelsRef.current;
+      if (pending.size === 0) return;
+      if (data?.channelType && !pending.has(data.channelType)) return;
+      if (data?.channelType) pending.delete(data.channelType);
+      setHasStateChangeError(true);
+    };
+    cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
+    cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
+    return () => {
+      cc.off(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
+      cc.off(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
+    };
+  }, [cc]);
+
+  const channels = useMemo(
+    () => buildChannelViews(channelStates, idleCodes, lastStateChangeTimestamp),
+    [channelStates, idleCodes, lastStateChangeTimestamp]
+  );
+  const selectableIdleCodes = useMemo(() => getSelectableIdleCodes(idleCodes), [idleCodes]);
+  const channelTypes = channels.map((channel) => channel.channelType);
+
+  const requestStateChange = async (
+    state: typeof AGENT_STATE_AVAILABLE | typeof AGENT_STATE_IDLE,
+    idleCode: IdleCode,
+    targetChannels: ChannelType[]
+  ) => {
+    const channelType = getChannelsToChange(channelStates, targetChannels, state, idleCode.id);
+    if (channelType.length === 0) {
+      logger.info('CC-Widgets: GranularAgentState: channels already in the requested state', {
+        module: 'useGranularAgentState',
+        method: 'requestStateChange',
+      });
+      return;
+    }
+    channelType.forEach((channel) => pendingChannelsRef.current.add(channel));
+    await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
+    onStateChange?.(idleCode);
+  };
+
+  const runStateChange = async (requests: () => Promise<void>) => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    pendingChannelsRef.current = new Set();
+    setIsPending(true);
+    setHasStateChangeError(false);
+    try {
+      await requests();
+    } catch (error) {
+      pendingChannelsRef.current = new Set();
+      setHasStateChangeError(true);
+      logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
+        module: 'useGranularAgentState',
+        method: 'runStateChange',
+      });
+    } finally {
+      inFlightRef.current = false;
+      setIsPending(false);
+    }
+  };
+
+  const availableIdleCode: IdleCode = idleCodes.find((code) => code.id === AVAILABLE_AUX_CODE_ID) ?? {
+    id: AVAILABLE_AUX_CODE_ID,
+    name: AGENT_STATE_AVAILABLE,
+    isSystem: true,
+    isDefault: false,
+  };
+
+  const setAllAvailable = () =>
+    runStateChange(() => requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, channelTypes));
+
+  const setAllIdle = (idleCode: IdleCode) =>
+    runStateChange(() => requestStateChange(AGENT_STATE_IDLE, idleCode, channelTypes));
+
+  // Available channels first, then Idle channels with the last used idle code.
+  const applyChannelAvailability = (changes: ChannelAvailabilityChanges) =>
+    runStateChange(async () => {
+      const toAvailable = channelTypes.filter((channelType) => changes[channelType] === true);
+      const toIdle = channelTypes.filter((channelType) => changes[channelType] === false);
+      await requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, toAvailable);
+      if (toIdle.length === 0) return;
+      const idleCode = getLastSetIdleCode(channelStates, idleCodes);
+      if (!idleCode) throw new Error('No idle code available');
+      await requestStateChange(AGENT_STATE_IDLE, idleCode, toIdle);
+    });
+
+  return {
+    channels,
+    idleCodes: selectableIdleCodes,
+    now,
+    hasStateChangeError,
+    isPending,
+    setAllAvailable,
+    setAllIdle,
+    applyChannelAvailability,
   };
 };
