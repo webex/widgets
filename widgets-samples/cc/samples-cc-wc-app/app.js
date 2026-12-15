@@ -234,8 +234,8 @@ function initWidgets() {
 
 function loginSuccess() {
   if (userStateCheckbox.checked) {
-    // Agents with Manage Channel Availability get the granular (per-channel) agent state widget.
-    const ccAgentState = store.manageChannelAvailability ? ccGranularAgentState : ccUserState;
+    // The live session follows channel state. The profile flag applies to the next login.
+    const ccAgentState = store.isGranularAgentStateActive ? ccGranularAgentState : ccUserState;
     ccAgentState.classList.remove('disabled');
 
     const userStateContainer = document.createElement('div');

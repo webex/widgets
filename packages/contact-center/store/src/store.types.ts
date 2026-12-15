@@ -345,7 +345,7 @@ interface IStore {
   wellnessEventSequence: number;
   legacyAgentState: string;
   legacyAuxCodeId: string;
-  /** Profile `manageChannelAvailability`: the session uses granular (per-channel) agent state. */
+  /** Profile flag from `register()`. The next station login is granular when this is true. */
   manageChannelAvailability: boolean;
   /** Granular sessions: latest per-channel state from login, relogin and `agent:stateChange`. */
   channelStates: ChannelStates;
@@ -357,7 +357,7 @@ interface IStore {
 
 interface IStoreWrapper extends IStore {
   store: IStore;
-  /** True when the session uses granular agent state and per-channel state has been received. */
+  /** True when this station session has per-channel state. Independent of the profile flag. */
   isGranularAgentStateActive: boolean;
   onErrorCallback?: (widgetName: string, error: Error) => void;
   setCurrentTask(task: ITask): void;

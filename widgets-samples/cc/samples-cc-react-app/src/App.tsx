@@ -1132,7 +1132,7 @@ function App() {
                         <section className="section-box">
                           <fieldset className="fieldset">
                             <legend className="legend-box">User State</legend>
-                            {store.manageChannelAvailability ? (
+                            {store.isGranularAgentStateActive ? (
                               <GranularAgentState onStateChange={onStateChange} />
                             ) : (
                               <UserState onStateChange={onStateChange} />

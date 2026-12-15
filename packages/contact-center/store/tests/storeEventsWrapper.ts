@@ -2309,6 +2309,27 @@ describe('storeEventsWrapper', () => {
         expect(storeWrapper.channelStates).toEqual(channelStates);
       });
 
+      it('should treat a relogin with channelStates as the active granular session when the profile flag is off', async () => {
+        storeWrapper['store'].manageChannelAvailability = false;
+        const reloginCb = await initAndGetCallback(CC_EVENTS.AGENT_RELOGIN_SUCCESS);
+        act(() => {
+          reloginCb({...mockAgentProfilePayload, channelStates});
+        });
+        expect(storeWrapper.isGranularAgentStateActive).toBe(true);
+      });
+
+      it('should treat a relogin without channelStates as a V1 session when the profile flag is on', async () => {
+        storeWrapper['store'].manageChannelAvailability = true;
+        storeWrapper.setChannelStates(channelStates);
+        const reloginCb = await initAndGetCallback(CC_EVENTS.AGENT_RELOGIN_SUCCESS);
+        act(() => {
+          reloginCb({...mockAgentProfilePayload});
+        });
+        expect(storeWrapper.channelStates).toEqual({});
+        expect(storeWrapper.isGranularAgentStateActive).toBe(false);
+        expect(storeWrapper.manageChannelAvailability).toBe(true);
+      });
+
       it('should replace channelStates from a per-channel agent:stateChange event', async () => {
         const stateChangeCb = await initAndGetCallback(CC_EVENTS.AGENT_STATE_CHANGE);
         const updated = {...channelStates, telephony: {...channelStates.telephony, agentState: 'Available'}};
@@ -2413,11 +2434,11 @@ describe('storeEventsWrapper', () => {
 
       it.each([
         [false, {}, false],
-        [false, channelStates, false],
+        [false, channelStates, true],
         [true, {}, false],
         [true, channelStates, true],
       ])(
-        'should report isGranularAgentStateActive when manageChannelAvailability is %s and channelStates is %j',
+        'should report isGranularAgentStateActive from channelStates when manageChannelAvailability is %s and channelStates is %j',
         (manageChannelAvailability, states, expected) => {
           storeWrapper['store'].manageChannelAvailability = manageChannelAvailability as boolean;
           storeWrapper.setChannelStates(states);

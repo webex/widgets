@@ -601,19 +601,21 @@ installed SDK declarations.
 
 ## Granular agent state addendum (WXCC-15791)
 
-- `manageChannelAvailability` is set from the `register()` profile (`=== true`). The SDK uses the
-  same flag to send `setAgentState` to the per-channel (V2) API.
+- `manageChannelAvailability` is set from the `register()` profile (`=== true`). It is the profile
+  flag for the next station login. The SDK pins the live session separately: a new login uses this
+  flag, and a relogin keeps the version of the session that is already logged in.
 - `channelStates: ChannelStates` holds the per-channel state map. It is set from the
   `agent:stationLoginSuccess` and `agent:reloginSuccess` payloads (`channelStates`, `{}` when absent),
   replaced from `agent:stateChange` or `agent:stateChangeSuccess` when the event carries `channelStates`, and cleared in
-  `cleanUpStore()`.
+  `cleanUpStore()`. A login or relogin without `channelStates` is a V1 session.
 - A V2 success (`channelStates` present) sets `currentState`, `legacyAgentState`, `legacyAuxCodeId`
   and the state timestamps from the primary channel (telephony, then chat, email, social). The
   event's top-level aux code is the channel that just changed, so it is not copied onto those V1 fields.
 - `agent:stateChangeSuccess` without `channelStates` is ignored. V1 still emits the same payload on
   `agent:stateChange` and `agent:stateChangeSuccess`; only `agent:stateChange` updates V1 state.
-- `isGranularAgentStateActive` (wrapper getter) is `manageChannelAvailability` and a non-empty
-  `channelStates`; `GranularAgentState` renders only when it is true.
+- `isGranularAgentStateActive` (wrapper getter) is a non-empty `channelStates`. It does not require
+  `manageChannelAvailability`: a restored V2 session can arrive while the profile flag is off, and a
+  restored V1 session can arrive while the flag is on. `GranularAgentState` renders only when it is true.
 - `ChannelType`, `ChannelStates` and `AgentChannelTypeStates` are re-exported from the SDK.
 
 Evidence: `src/store.ts`, `src/storeEventsWrapper.ts`, `src/store.types.ts`.

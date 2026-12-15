@@ -352,16 +352,18 @@ Evidence: `src/helper.ts`, `src/user-state/index.tsx`,
 
 ## Granular agent state addendum (WXCC-15791)
 
-`GranularAgentState` is a separate public widget for agents whose profile has Manage Channel
-Availability (`store.manageChannelAvailability`). `UserState` and `useUserState` are unchanged and
-remain the widget for every other agent. Hosts choose one:
+`GranularAgentState` is the public widget for a station session that already has per-channel state
+(`store.isGranularAgentStateActive`). `store.manageChannelAvailability` is the profile flag for the
+next station login; a restored session keeps the version it was logged in with, so the two can
+differ until the agent logs in again. `UserState` and `useUserState` are unchanged and remain the
+widget for a V1 session. Hosts choose one:
 
 ```tsx
-store.manageChannelAvailability ? <GranularAgentState onStateChange={cb} /> : <UserState onStateChange={cb} />
+store.isGranularAgentStateActive ? <GranularAgentState onStateChange={cb} /> : <UserState onStateChange={cb} />
 ```
 
-- **Gate:** renders nothing until `store.isGranularAgentStateActive` (profile flag and a per-channel
-  map received), so the hook and its timer never run for V1 sessions.
+- **Gate:** renders nothing until `store.isGranularAgentStateActive` (a per-channel map has been
+  received), so the hook and its timer never run for V1 sessions.
 - **Data:** `store.channelStates`, set from the `agent:stationLoginSuccess` / `agent:reloginSuccess`
   payloads and replaced from each per-channel `agent:stateChangeSuccess` (`data.channelStates`).
   V1 sessions still update through `agent:stateChange`; that event has no `channelStates`.

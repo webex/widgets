@@ -235,7 +235,9 @@ class StoreWrapper implements IStoreWrapper {
   }
 
   get isGranularAgentStateActive() {
-    return this.store.manageChannelAvailability && Object.keys(this.store.channelStates).length > 0;
+    // The profile flag is the next login. This session is granular when a login or relogin
+    // delivered per-channel state, including when that flag has since changed.
+    return Object.keys(this.store.channelStates).length > 0;
   }
 
   get showMultipleLoginAlert() {
