@@ -735,7 +735,10 @@ buttons (no `menu`/`menuitem` roles): arrow-key menu behavior is not implemented
 field would not fit that pattern. Escape, a state selection, and Apply move focus back to the pill.
 An outside click or window blur closes the panel and leaves focus where the user put it. While
 `isPending` is true, the state actions and Apply are disabled. Manage Channel Availability resyncs
-toggles when availability changes, and keeps a toggle the agent has already changed.
+toggles when availability changes, and keeps a toggle the agent has already changed. On Apply it
+submits every channel the agent explicitly toggled — carrying its draft value even when it matches
+the stored state — because that stored value can be stale while a prior request is still settling;
+the hook performs the real diffing against outstanding targets and drops true no-ops.
 
 Evidence: `granular-agent-state.tsx`, `granular-agent-state.utils.ts`, `channel-state-pill.tsx`,
 `agent-state-menu.tsx`, `manage-channel-availability.tsx`, and

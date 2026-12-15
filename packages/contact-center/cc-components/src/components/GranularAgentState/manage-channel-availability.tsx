@@ -66,9 +66,13 @@ const ManageChannelAvailability: React.FunctionComponent<ManageChannelAvailabili
 
   const channelTypes = channels.map((channel) => channel.channelType);
   const allAvailable = channelTypes.every((channelType) => draft[channelType]);
+  // Submit every channel the agent explicitly toggled (via All or a row), carrying its draft value
+  // even when it matches the stored `initial`. That stored value can be stale while a prior request
+  // is still settling (e.g. a channel in transit toward a now-superseded Available), so the hook —
+  // which knows the outstanding targets — does the real diffing and drops true no-ops.
   const changes: ChannelAvailabilityChanges = Object.fromEntries(
     channelTypes
-      .filter((channelType) => draft[channelType] !== initial[channelType])
+      .filter((channelType) => touchedRef.current.has(channelType))
       .map((channelType) => [channelType, draft[channelType]])
   );
   const hasChanges = Object.keys(changes).length > 0;

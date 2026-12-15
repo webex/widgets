@@ -624,6 +624,8 @@ export const useGranularAgentState = ({
   const activeRequestsRef = useRef<Map<number, Map<ChannelType, PendingTarget>>>(new Map());
   const requestCounterRef = useRef(0);
   const activeRequestIdRef = useRef<number | null>(null);
+  // The foreground request id for the current action, created lazily on its first real SDK request.
+  const pendingRunIdRef = useRef<number | null>(null);
 
   // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
   // the login time. Capture that login baseline once per session and use it as the fallback for
@@ -736,8 +738,16 @@ export const useGranularAgentState = ({
       });
       return;
     }
-    const active =
-      activeRequestIdRef.current !== null ? activeRequestsRef.current.get(activeRequestIdRef.current) : undefined;
+    // First real request of this action takes foreground ownership now. A fully deduplicated
+    // (no-op) action never reaches here, so it never steals ownership from the previous action's
+    // still-pending channels. Both Manage groups (Available then Idle) share this one id.
+    if (pendingRunIdRef.current === null) {
+      requestCounterRef.current += 1;
+      pendingRunIdRef.current = requestCounterRef.current;
+      activeRequestIdRef.current = pendingRunIdRef.current;
+      activeRequestsRef.current.set(pendingRunIdRef.current, new Map());
+    }
+    const active = activeRequestsRef.current.get(pendingRunIdRef.current);
     channelType.forEach((channel) => active?.set(channel, {state, auxCodeId: idleCode.id}));
     await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
     onStateChange?.(idleCode, channelType);
@@ -750,15 +760,14 @@ export const useGranularAgentState = ({
     activeRequestsRef.current.forEach((pending, id) => {
       if (pending.size === 0) activeRequestsRef.current.delete(id);
     });
-    requestCounterRef.current += 1;
-    activeRequestIdRef.current = requestCounterRef.current;
-    activeRequestsRef.current.set(activeRequestIdRef.current, new Map());
+    // Ownership for this action is claimed lazily by the first real request (see requestStateChange).
+    pendingRunIdRef.current = null;
     setIsPending(true);
     setHasStateChangeError(false);
     try {
       await requests();
     } catch (error) {
-      if (activeRequestIdRef.current !== null) activeRequestsRef.current.delete(activeRequestIdRef.current);
+      if (pendingRunIdRef.current !== null) activeRequestsRef.current.delete(pendingRunIdRef.current);
       setHasStateChangeError(true);
       logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
         module: 'useGranularAgentState',

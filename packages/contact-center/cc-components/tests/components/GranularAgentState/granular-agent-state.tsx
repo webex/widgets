@@ -370,6 +370,24 @@ describe('GranularAgentStateComponent', () => {
       expect(props.applyChannelAvailability).toHaveBeenCalledWith({chat: true});
     });
 
+    it('should submit explicitly toggled channels even when the draft matches the stored state', () => {
+      // Stored state can be stale while a prior request is still settling (a channel in transit).
+      // Toggling All on then off returns the draft to the stored value, but the explicit "off"
+      // intent must still be submitted so the hook can override the outstanding target.
+      const props = renderComponent();
+      openManage();
+      toggle('all', true);
+      toggle('all', false);
+      expect(isDisabled('manage-channel-availability-apply')).toBe(false);
+      fireEvent.click(screen.getByTestId('manage-channel-availability-apply'));
+      expect(props.applyChannelAvailability).toHaveBeenCalledWith({
+        telephony: false,
+        chat: false,
+        email: false,
+        social: false,
+      });
+    });
+
     it('should set every channel with the All toggle', () => {
       const props = renderComponent();
       openManage();

@@ -287,6 +287,30 @@ describe('useGranularAgentState', () => {
     expect(lastCall?.channelType).toContain('chat');
   });
 
+  it('should surface a failure after a no-op re-selection of a still-pending channel', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    // Sends only Chat (Voice already Available); Chat stays pending.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    setAgentState.mockClear();
+    // Re-selecting Available is a no-op: Chat is already heading Available. It must not steal
+    // foreground ownership from the request that still owns Chat.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(setAgentState).not.toHaveBeenCalled();
+    // Chat then fails; the agent's latest (Available) selection is still reported.
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'chat'});
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+  });
+
   it('should ignore a channel failure that was not part of the request', async () => {
     const {result} = renderGranularHook({
       telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
