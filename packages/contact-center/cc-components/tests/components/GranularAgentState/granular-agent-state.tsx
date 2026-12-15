@@ -105,6 +105,19 @@ describe('GranularAgentStateComponent', () => {
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
     });
 
+    it('should dismiss the preview on Escape and show it again on a new focus', () => {
+      renderComponent();
+      const pill = screen.getByTestId('granular-state-pill');
+      fireEvent.focus(pill);
+      expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
+      fireEvent.keyDown(screen.getByTestId('granular-agent-state-container'), {key: 'Escape'});
+      expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
+      // A new focus interaction brings the preview back.
+      fireEvent.blur(pill);
+      fireEvent.focus(pill);
+      expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
+    });
+
     it('should list every channel with its timers on hover and hide while the menu is open', () => {
       renderComponent();
       fireEvent.mouseEnter(screen.getByTestId('granular-agent-state-container'));
