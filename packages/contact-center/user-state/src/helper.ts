@@ -611,10 +611,13 @@ export const useGranularAgentState = ({
   const [hasStateChangeError, setHasStateChangeError] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const inFlightRef = useRef(false);
-  // Channels in the latest request that have not reported success yet. A later
-  // agent:stateChangeFailed for one of them is a partial failure: setAgentState
-  // already resolved on the first channel.
-  const pendingChannelsRef = useRef<Set<ChannelType>>(new Set());
+  // Each overlapping state-change request owns its own pending set, keyed by a monotonic request
+  // id, so a late notification from an earlier request cannot retire a channel owned by a newer
+  // one. A later agent:stateChangeFailed for a pending channel is a partial failure: setAgentState
+  // already resolved on the first channel. activeRequestIdRef is the most recent (foreground) run.
+  const activeRequestsRef = useRef<Map<number, Set<ChannelType>>>(new Map());
+  const requestCounterRef = useRef(0);
+  const activeRequestIdRef = useRef<number | null>(null);
 
   // A worker keeps the timers ticking while the tab is in the background.
   useEffect(() => {
@@ -636,15 +639,28 @@ export const useGranularAgentState = ({
   }, []);
 
   useEffect(() => {
-    const onChannelSuccess = (data: {channelType?: ChannelType}) => {
-      if (data?.channelType) pendingChannelsRef.current.delete(data.channelType);
+    // Retire a completion from the oldest request still awaiting it (Map preserves insertion
+    // order). This preserves newer pending ownership: a late success from an earlier request
+    // retires only that request's channel, never the foreground request's, so a later failure on
+    // the foreground request is still surfaced. A drained non-foreground request is dropped.
+    const retire = (channelType?: ChannelType) => {
+      if (!channelType) return;
+      for (const [id, pending] of activeRequestsRef.current) {
+        if (!pending.has(channelType)) continue;
+        pending.delete(channelType);
+        if (pending.size === 0 && id !== activeRequestIdRef.current) activeRequestsRef.current.delete(id);
+        return;
+      }
     };
+    const onChannelSuccess = (data: {channelType?: ChannelType}) => retire(data?.channelType);
     const onChannelFailure = (data: {channelType?: ChannelType}) => {
-      const pending = pendingChannelsRef.current;
-      if (pending.size === 0) return;
-      if (data?.channelType && !pending.has(data.channelType)) return;
-      if (data?.channelType) pending.delete(data.channelType);
-      setHasStateChangeError(true);
+      // Only the foreground request's pending set decides whether to surface the alert, so a
+      // failure for a channel owned by a superseded request does not raise a false alarm.
+      const active =
+        activeRequestIdRef.current !== null ? activeRequestsRef.current.get(activeRequestIdRef.current) : undefined;
+      const failed = !!active && active.size > 0 && (!data?.channelType || active.has(data.channelType));
+      retire(data?.channelType);
+      if (failed) setHasStateChangeError(true);
     };
     cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
     cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
@@ -674,7 +690,9 @@ export const useGranularAgentState = ({
       });
       return;
     }
-    channelType.forEach((channel) => pendingChannelsRef.current.add(channel));
+    const active =
+      activeRequestIdRef.current !== null ? activeRequestsRef.current.get(activeRequestIdRef.current) : undefined;
+    channelType.forEach((channel) => active?.add(channel));
     await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
     onStateChange?.(idleCode);
   };
@@ -682,13 +700,19 @@ export const useGranularAgentState = ({
   const runStateChange = async (requests: () => Promise<void>) => {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
-    pendingChannelsRef.current = new Set();
+    // Prune any earlier request that already drained before starting a new one.
+    activeRequestsRef.current.forEach((pending, id) => {
+      if (pending.size === 0) activeRequestsRef.current.delete(id);
+    });
+    requestCounterRef.current += 1;
+    activeRequestIdRef.current = requestCounterRef.current;
+    activeRequestsRef.current.set(activeRequestIdRef.current, new Set());
     setIsPending(true);
     setHasStateChangeError(false);
     try {
       await requests();
     } catch (error) {
-      pendingChannelsRef.current = new Set();
+      if (activeRequestIdRef.current !== null) activeRequestsRef.current.delete(activeRequestIdRef.current);
       setHasStateChangeError(true);
       logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
         module: 'useGranularAgentState',
