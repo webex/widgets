@@ -643,24 +643,31 @@ export const useGranularAgentState = ({
     // order). This preserves newer pending ownership: a late success from an earlier request
     // retires only that request's channel, never the foreground request's, so a later failure on
     // the foreground request is still surfaced. A drained non-foreground request is dropped.
-    const retire = (channelType?: ChannelType) => {
-      if (!channelType) return;
+    const retire = (channelType?: ChannelType): number | null => {
+      if (!channelType) return null;
       for (const [id, pending] of activeRequestsRef.current) {
         if (!pending.has(channelType)) continue;
         pending.delete(channelType);
         if (pending.size === 0 && id !== activeRequestIdRef.current) activeRequestsRef.current.delete(id);
-        return;
+        return id;
       }
+      return null;
     };
     const onChannelSuccess = (data: {channelType?: ChannelType}) => retire(data?.channelType);
     const onChannelFailure = (data: {channelType?: ChannelType}) => {
-      // Only the foreground request's pending set decides whether to surface the alert, so a
-      // failure for a channel owned by a superseded request does not raise a false alarm.
-      const active =
-        activeRequestIdRef.current !== null ? activeRequestsRef.current.get(activeRequestIdRef.current) : undefined;
-      const failed = !!active && active.size > 0 && (!data?.channelType || active.has(data.channelType));
-      retire(data?.channelType);
-      if (failed) setHasStateChangeError(true);
+      // Attribute the failure to its owning request with the same oldest-awaiting rule as
+      // retirement, so a late failure for a channel owned by a superseded request never raises a
+      // false alarm on the newer foreground request.
+      const foreground = activeRequestIdRef.current;
+      if (!data?.channelType) {
+        // No channel in the payload: the failure applies to the foreground request if it still
+        // has pending channels.
+        const active = foreground !== null ? activeRequestsRef.current.get(foreground) : undefined;
+        if (active && active.size > 0) setHasStateChangeError(true);
+        return;
+      }
+      const owner = retire(data.channelType);
+      if (owner !== null && owner === foreground) setHasStateChangeError(true);
     };
     cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
     cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);

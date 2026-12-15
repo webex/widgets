@@ -199,6 +199,33 @@ describe('useGranularAgentState', () => {
     expect(result.current.hasStateChangeError).toBe(true);
   });
 
+  it('should not raise a foreground alert for a failure owned by a superseded request', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    // First request resolves on the first channel, leaving telephony/chat pending.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    // A second overlapping request becomes the foreground request.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    // A late chat failure belongs to the oldest request, not the foreground one, so no alarm.
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'chat'});
+    });
+    expect(result.current.hasStateChangeError).toBe(false);
+    // The foreground request then succeeds on both channels; the alert stays clear.
+    act(() => {
+      listeners.get('agent:stateChangeSuccess')?.({channelType: 'telephony'});
+      listeners.get('agent:stateChangeSuccess')?.({channelType: 'chat'});
+    });
+    expect(result.current.hasStateChangeError).toBe(false);
+  });
+
   it('should ignore a channel failure that was not part of the request', async () => {
     const {result} = renderGranularHook({
       telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
