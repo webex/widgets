@@ -1,5 +1,5 @@
 import {IUserState, IGranularAgentState} from '@webex/cc-components';
-import type {IContactCenter, IdleCode} from '@webex/cc-store';
+import type {IContactCenter, IdleCode, ChannelType} from '@webex/cc-store';
 
 export type IUserStateProps = Pick<IUserState, 'onStateChange' | 'onVoiceReconnect'>;
 
@@ -27,8 +27,12 @@ export type UseUserStateProps = Pick<
 };
 
 export type IGranularAgentStateProps = {
-  /** Called with the selected idle code (or the Available code) after a state change request succeeds. */
-  onStateChange?: (idleCode: IdleCode) => void;
+  /**
+   * Called after a state change request succeeds, with the selected idle code (or the Available
+   * code) and the channels that request targeted. Manage Channel Availability applies Available and
+   * Idle groups separately, so a mixed change invokes this once per group with its own channels.
+   */
+  onStateChange?: (idleCode: IdleCode, channelTypes: ChannelType[]) => void;
 };
 
 export type UseGranularAgentStateProps = Pick<IGranularAgentState, 'channelStates' | 'logger'> &

@@ -66,7 +66,7 @@ tests/
 |---|---|---|---|---|---|---|
 | `cc-widgets.UserState` | SDK (React export) | `UserState` React component; props `onStateChange?: (state: IdleCode \| ICustomState) => void`, `onVoiceReconnect?: () => void \| Promise<void>` | Render agent state, recover from sustained browser voice loss, and delegate retry to the host | additive optional callback | `packages/contact-center/user-state/src/index.ts`, props in `src/user-state.types.ts` | `../../../../ai-docs/CONTRACTS.md` |
 | `cc-widgets.UserState` (custom element) | event | custom element `widget-cc-user-state`; `onStateChange` and `onVoiceReconnect` exposed as function props by r2wc | Mount the widget as a Web Component in a non-React host | additive function prop; tag name remains stable | `packages/contact-center/cc-widgets/src/wc.ts` (`WebUserState`) | `../../../../ai-docs/CONTRACTS.md` |
-| `cc-widgets.GranularAgentState` | SDK (React export) | `GranularAgentState` React component; prop `onStateChange?: (idleCode: IdleCode) => void` | Per-channel (granular) agent state for agents whose profile has Manage Channel Availability | additive; V1 `UserState` unchanged | `packages/contact-center/user-state/src/granular-agent-state/index.tsx` | `../../../../ai-docs/CONTRACTS.md` |
+| `cc-widgets.GranularAgentState` | SDK (React export) | `GranularAgentState` React component; prop `onStateChange?: (idleCode: IdleCode, channelTypes: ChannelType[]) => void` | Per-channel (granular) agent state for agents whose profile has Manage Channel Availability | additive; V1 `UserState` unchanged | `packages/contact-center/user-state/src/granular-agent-state/index.tsx` | `../../../../ai-docs/CONTRACTS.md` |
 | `cc-widgets.GranularAgentState` (custom element) | event | custom element `widget-cc-granular-agent-state`; `onStateChange` function prop | Mount the granular widget as a Web Component | additive | `packages/contact-center/cc-widgets/src/wc.ts` (`WebGranularAgentState`) | `../../../../ai-docs/CONTRACTS.md` |
 
 Compatibility notes:
@@ -385,12 +385,23 @@ store.isGranularAgentStateActive ? <GranularAgentState onStateChange={cb} /> : <
   `totalManuallyAssignedChannelCount`, with the desktop's formula (`getChannelCapacity`). Like the desktop, it is
   hidden for Voice, Idle (RONA included), Available and pending Idle (`shouldShowCapacity`). It is
   not shown in the pill or in Manage Channel Availability.
-- **Timers:** a channel with no `stateChangeTimestamp` (the SDK's fresh-login seed) uses the store
-  `lastStateChangeTimestamp` so the pill and preview do not stay at 00:00.
+- **Timers:** a channel with no `stateChangeTimestamp` (the SDK's fresh-login seed) uses a
+  captured session-login baseline so the pill and preview do not stay at 00:00. The hook snapshots
+  the store `lastStateChangeTimestamp` once when the granular session begins and reuses it as the
+  fallback; it is not re-read on later changes, so moving one channel does not reset the timers of
+  untouched channels (which carry no timestamp of their own). The baseline resets when the session
+  ends (channel states cleared).
 - **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
   changed locally. `setAgentState` resolves on the first channel, so a later `agent:stateChangeFailed`
   for a channel in that request also shows the alert. `onStateChange` is called with the chosen idle
-  code (or the Available code) when the promise resolves.
+  code (or the Available code) and the channels that request targeted when the promise resolves; a
+  mixed Manage Channel Availability change fires it once per Available/Idle group.
+- **Overlapping requests:** because `setAgentState` resolves on the first channel, the agent can
+  start another selection while earlier channels from a prior request are still settling. Each
+  request keeps, per pending channel, the state it asked that channel to reach; a new request is
+  filtered against the stored state overlaid with these outstanding targets (newest wins). So a
+  channel still in transit toward a now-superseded state is re-sent to honour the latest pick
+  rather than being skipped as a no-op, and a repeated identical selection is correctly deduped.
 - **Consumer responsibility:** the widget ignores a second request while the first promise is in
   flight. V1-only behaviours (browser-voice-loss forced idle, wellness) are not part of this widget.
 

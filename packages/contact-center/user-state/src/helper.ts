@@ -1,7 +1,7 @@
 import {useState, useEffect, useRef, useMemo} from 'react';
 import store from '@webex/cc-store';
 import {VOICE_CONNECTION_EVENTS} from '@webex/cc-store';
-import type {VoiceConnectionState, IContactCenter, IdleCode, ChannelType} from '@webex/cc-store';
+import type {VoiceConnectionState, IContactCenter, IdleCode, ChannelType, ChannelStates} from '@webex/cc-store';
 import {VOICE_CONNECTION_STATUS, VoiceLineStatus, VoiceMobiusSocketStatus} from '@webex/cc-store';
 import {AGENT_STATE_AVAILABLE} from '@webex/cc-store';
 import {
@@ -598,6 +598,8 @@ const AGENT_CHANNEL_STATE_CHANGE_FAILED = 'agent:stateChangeFailed';
  * the store (`agent:stateChangeSuccess`, and `agent:stateChange` when it carries `channelStates`),
  * so nothing is updated here on success.
  */
+type PendingTarget = {state: typeof AGENT_STATE_AVAILABLE | typeof AGENT_STATE_IDLE; auxCodeId: string};
+
 export const useGranularAgentState = ({
   cc,
   agentId,
@@ -615,9 +617,26 @@ export const useGranularAgentState = ({
   // id, so a late notification from an earlier request cannot retire a channel owned by a newer
   // one. A later agent:stateChangeFailed for a pending channel is a partial failure: setAgentState
   // already resolved on the first channel. activeRequestIdRef is the most recent (foreground) run.
-  const activeRequestsRef = useRef<Map<number, Set<ChannelType>>>(new Map());
+  // Each overlapping request keeps, per still-pending channel, the state it asked that channel to
+  // reach. Because setAgentState resolves on the first channel, a later request can start while
+  // earlier channels are outstanding; tracking the target lets a new request override a channel
+  // whose stored state is stale but still in transit toward a different, superseded target.
+  const activeRequestsRef = useRef<Map<number, Map<ChannelType, PendingTarget>>>(new Map());
   const requestCounterRef = useRef(0);
   const activeRequestIdRef = useRef<number | null>(null);
+
+  // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
+  // the login time. Capture that login baseline once per session and use it as the fallback for
+  // those channels, instead of the store's mutable primary timestamp: otherwise a later change on
+  // one channel (which moves store.lastStateChangeTimestamp) would reset every untouched channel's
+  // timer. Channels keep their own timestamp once they receive one. Reset when the session ends.
+  const loginBaselineRef = useRef<number | undefined>(undefined);
+  if (Object.keys(channelStates).length === 0) {
+    loginBaselineRef.current = undefined;
+  } else if (loginBaselineRef.current === undefined) {
+    loginBaselineRef.current = lastStateChangeTimestamp;
+  }
+  const channelStartFallback = loginBaselineRef.current;
 
   // A worker keeps the timers ticking while the tab is in the background.
   useEffect(() => {
@@ -678,18 +697,38 @@ export const useGranularAgentState = ({
   }, [cc]);
 
   const channels = useMemo(
-    () => buildChannelViews(channelStates, idleCodes, lastStateChangeTimestamp),
-    [channelStates, idleCodes, lastStateChangeTimestamp]
+    () => buildChannelViews(channelStates, idleCodes, channelStartFallback),
+    [channelStates, idleCodes, channelStartFallback]
   );
   const selectableIdleCodes = useMemo(() => getSelectableIdleCodes(idleCodes), [idleCodes]);
   const channelTypes = channels.map((channel) => channel.channelType);
+
+  // Stored channel state overlaid with the latest outstanding target per channel (newest request
+  // wins), so a channel still settling toward a superseded target is filtered by where it is
+  // actually heading, not by its stale stored state.
+  const effectiveChannelStates = (): ChannelStates => {
+    const effective: ChannelStates = {...channelStates};
+    [...activeRequestsRef.current.keys()]
+      .sort((a, b) => a - b)
+      .forEach((id) => {
+        activeRequestsRef.current.get(id)?.forEach((target, channel) => {
+          effective[channel] = {
+            ...channelStates[channel],
+            agentState: target.state,
+            auxCodeId: target.auxCodeId,
+            pendingIdle: false,
+          };
+        });
+      });
+    return effective;
+  };
 
   const requestStateChange = async (
     state: typeof AGENT_STATE_AVAILABLE | typeof AGENT_STATE_IDLE,
     idleCode: IdleCode,
     targetChannels: ChannelType[]
   ) => {
-    const channelType = getChannelsToChange(channelStates, targetChannels, state, idleCode.id);
+    const channelType = getChannelsToChange(effectiveChannelStates(), targetChannels, state, idleCode.id);
     if (channelType.length === 0) {
       logger.info('CC-Widgets: GranularAgentState: channels already in the requested state', {
         module: 'useGranularAgentState',
@@ -699,9 +738,9 @@ export const useGranularAgentState = ({
     }
     const active =
       activeRequestIdRef.current !== null ? activeRequestsRef.current.get(activeRequestIdRef.current) : undefined;
-    channelType.forEach((channel) => active?.add(channel));
+    channelType.forEach((channel) => active?.set(channel, {state, auxCodeId: idleCode.id}));
     await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
-    onStateChange?.(idleCode);
+    onStateChange?.(idleCode, channelType);
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {
@@ -713,7 +752,7 @@ export const useGranularAgentState = ({
     });
     requestCounterRef.current += 1;
     activeRequestIdRef.current = requestCounterRef.current;
-    activeRequestsRef.current.set(activeRequestIdRef.current, new Set());
+    activeRequestsRef.current.set(activeRequestIdRef.current, new Map());
     setIsPending(true);
     setHasStateChangeError(false);
     try {

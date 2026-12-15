@@ -191,6 +191,46 @@ describe('GranularAgentStateComponent', () => {
     });
   });
 
+  describe('panel positioning', () => {
+    const originalInnerWidth = window.innerWidth;
+    const rect = (left: number, right: number): DOMRect =>
+      ({
+        left,
+        right,
+        top: 0,
+        bottom: 20,
+        width: right - left,
+        height: 20,
+        x: left,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, value: originalInnerWidth});
+      jest.restoreAllMocks();
+    });
+
+    it('should right-align the panel when a left-aligned panel would overflow the viewport', () => {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, value: 1200});
+      // Narrow host docked near the right edge (x: 1000..1200); the 22rem panel (~352px) overflows.
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(1000, 1200));
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(352);
+      renderComponent();
+      openMenu();
+      expect(screen.getByTestId('granular-state-panel')).toHaveClass('granular-state-panel--right');
+    });
+
+    it('should keep the panel left-aligned when it fits within the viewport', () => {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, value: 1200});
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(0, 200));
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(352);
+      renderComponent();
+      openMenu();
+      expect(screen.getByTestId('granular-state-panel')).not.toHaveClass('granular-state-panel--right');
+    });
+  });
+
   describe('menu', () => {
     it('should focus the search field when the menu opens', async () => {
       renderComponent();

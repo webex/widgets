@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Text} from '@momentum-design/components/dist/react';
 import {withMetrics} from '@webex/cc-ui-logging';
 import {IdleCode} from '@webex/cc-store';
@@ -28,7 +28,11 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
   // Escape dismisses the hover/focus preview; a new hover or focus interaction shows it again.
   const [isPreviewDismissed, setIsPreviewDismissed] = useState(false);
   const [view, setView] = useState<'menu' | 'manage'>('menu');
+  // The panel left-aligns by default; in a narrow host docked near the viewport's right edge that
+  // would push its 22rem minimum width offscreen, so flip to right-aligned when it fits better.
+  const [alignPanelRight, setAlignPanelRight] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const previewIdRef = useRef<string | undefined>(undefined);
   if (!previewIdRef.current) {
@@ -62,6 +66,24 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
       window.removeEventListener('blur', dismiss);
     };
   }, [isOpen]);
+
+  // Keep the open panel within the viewport: if the default left-aligned panel would overflow the
+  // right edge and right-aligning fits, flip it. Re-measured on open, view switch, and resize.
+  useLayoutEffect(() => {
+    if (!isOpen) return undefined;
+    const align = () => {
+      const container = containerRef.current?.getBoundingClientRect();
+      const panelWidth = panelRef.current?.offsetWidth ?? 0;
+      if (!container || panelWidth === 0) return;
+      const margin = 16; // matches the stylesheet's calc(100vw - 2rem) breathing room
+      const overflowsRightWhenLeftAligned = container.left + panelWidth > window.innerWidth - margin;
+      const fitsWhenRightAligned = container.right - panelWidth >= margin;
+      setAlignPanelRight(overflowsRightWhenLeftAligned && fitsWhenRightAligned);
+    };
+    align();
+    window.addEventListener('resize', align);
+    return () => window.removeEventListener('resize', align);
+  }, [isOpen, view]);
 
   if (channels.length === 0) return null;
 
@@ -104,7 +126,11 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
       />
       {showPreview && <ChannelStatePreview id={previewId} channels={channels} now={now} />}
       {isOpen && (
-        <div className="granular-state-panel" data-testid="granular-state-panel">
+        <div
+          ref={panelRef}
+          className={`granular-state-panel${alignPanelRight ? ' granular-state-panel--right' : ''}`}
+          data-testid="granular-state-panel"
+        >
           {view === 'menu' ? (
             <AgentStateMenu
               idleCodes={idleCodes}

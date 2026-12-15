@@ -78,6 +78,39 @@ describe('useGranularAgentState', () => {
     expect(result.current.channels[0].stateChangeTimestamp).toBe(5_000);
   });
 
+  it('should keep the login baseline for an untouched channel after another channel changes', () => {
+    const login: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result, rerender} = renderHook(
+      ({channelStates, lastStateChangeTimestamp}: {channelStates: ChannelStates; lastStateChangeTimestamp?: number}) =>
+        useGranularAgentState({
+          cc,
+          agentId: 'agent1',
+          channelStates,
+          idleCodes,
+          logger,
+          onStateChange,
+          lastStateChangeTimestamp,
+        }),
+      {initialProps: {channelStates: login, lastStateChangeTimestamp: 5_000}}
+    );
+    const chatStart = () =>
+      result.current.channels.find((channel) => channel.channelType === 'chat')?.stateChangeTimestamp;
+    expect(chatStart()).toBe(5_000);
+    // Voice changes: it gains its own timestamp and the store's primary timestamp moves to 9000.
+    rerender({
+      channelStates: {
+        telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0', stateChangeTimestamp: 9_000},
+        chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      },
+      lastStateChangeTimestamp: 9_000,
+    });
+    // Chat never changed, so its timer keeps the login baseline, not Voice's new timestamp.
+    expect(chatStart()).toBe(5_000);
+  });
+
   it('should set every non-available channel Available and call onStateChange', async () => {
     const {result} = renderGranularHook();
     await act(async () => {
@@ -90,7 +123,7 @@ describe('useGranularAgentState', () => {
       lastStateChangeReason: '',
       channelType: ['telephony', 'chat', 'email', 'social'],
     });
-    expect(onStateChange).toHaveBeenCalledWith(idleCodes[0]);
+    expect(onStateChange).toHaveBeenCalledWith(idleCodes[0], ['telephony', 'chat', 'email', 'social']);
   });
 
   it('should send only channels not already on the selected idle code', async () => {
@@ -145,6 +178,9 @@ describe('useGranularAgentState', () => {
       ['Available', '0', ['telephony']],
       ['Idle', 'code1', ['chat']],
     ]);
+    // A mixed change reports each group separately, with the channels that group targeted.
+    expect(onStateChange).toHaveBeenNthCalledWith(1, idleCodes[0], ['telephony']);
+    expect(onStateChange).toHaveBeenNthCalledWith(2, idleCodes[1], ['chat']);
   });
 
   it('should report a failed request and log it', async () => {
@@ -184,9 +220,9 @@ describe('useGranularAgentState', () => {
     await act(async () => {
       await result.current.setAllAvailable();
     });
-    // A second overlapping request becomes the foreground request with its own pending set.
+    // A second, different request (Idle) becomes the foreground request with its own pending set.
     await act(async () => {
-      await result.current.setAllAvailable();
+      await result.current.setAllIdle(idleCodes[1]);
     });
     // A late success for telephony belongs to the oldest request, not the foreground one.
     act(() => {
@@ -209,9 +245,9 @@ describe('useGranularAgentState', () => {
     await act(async () => {
       await result.current.setAllAvailable();
     });
-    // A second overlapping request becomes the foreground request.
+    // A second, different request (Idle) becomes the foreground request.
     await act(async () => {
-      await result.current.setAllAvailable();
+      await result.current.setAllIdle(idleCodes[1]);
     });
     // A late chat failure belongs to the oldest request, not the foreground one, so no alarm.
     act(() => {
@@ -224,6 +260,31 @@ describe('useGranularAgentState', () => {
       listeners.get('agent:stateChangeSuccess')?.({channelType: 'chat'});
     });
     expect(result.current.hasStateChangeError).toBe(false);
+  });
+
+  it('should re-target a channel still settling toward a superseded state', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    // Select Available for all; the request resolves on the first channel, leaving both pending.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    // Only Voice actually goes Available; Chat is still settling toward Available.
+    act(() => {
+      listeners.get('agent:stateChangeSuccess')?.({channelType: 'telephony'});
+    });
+    setAgentState.mockClear();
+    // Now select the Break idle code for all. Chat's stored state still matches Break, but it is
+    // in transit toward the superseded Available, so it must be re-sent to honour the latest pick.
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[1]);
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.state).toBe('Idle');
+    expect(lastCall?.channelType).toContain('chat');
   });
 
   it('should ignore a channel failure that was not part of the request', async () => {

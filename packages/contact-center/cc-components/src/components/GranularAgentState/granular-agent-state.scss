@@ -7,6 +7,11 @@
   // The pill adapts to the width the host gives it, not to the viewport.
   container-type: inline-size;
   container-name: granular-agent-state;
+  // `container-type` makes this a stacking context, which traps the preview/menu `z-index: 10`
+  // inside it. Raise the whole context above adjacent positioned siblings (e.g. CallControl,
+  // rendered after this widget) so the open overlays stay on top and clickable — the CAI-8820
+  // condition that UserState avoids by not establishing a container.
+  z-index: 1;
   // Older Momentum themes have no focus tokens, so Momentum's own focus rings (search, back button) draw nothing.
   // Define them from their equivalents: the newer themes give the same values.
   --mds-color-theme-focus-default-0: var(--mds-color-theme-background-solid-primary-normal);
@@ -199,6 +204,12 @@ $granular-focus-ring:
   left: 0;
   width: max(100%, 22rem);
   max-width: calc(100vw - 2rem);
+}
+
+// Right-aligned when a left-aligned panel would overflow the viewport (narrow right-docked host).
+.granular-state-panel--right {
+  left: auto;
+  right: 0;
 }
 
 .granular-state-preview-item {
