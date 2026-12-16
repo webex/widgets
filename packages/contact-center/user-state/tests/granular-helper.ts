@@ -311,6 +311,50 @@ describe('useGranularAgentState', () => {
     expect(result.current.hasStateChangeError).toBe(true);
   });
 
+  it('should keep an accepted group target when a later Manage group fails', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      email: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+    };
+    // The Available group (telephony/chat) succeeds; the Idle group (email) rejects.
+    setAgentState.mockResolvedValueOnce({data: {}}).mockRejectedValueOnce(new Error('idle failed'));
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.applyChannelAvailability({telephony: true, chat: true, email: false});
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+    setAgentState.mockReset();
+    setAgentState.mockResolvedValue({data: {}});
+    // Break for all: Chat's retained Available target means it is still re-sent to honour the pick.
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[1]);
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toContain('chat');
+  });
+
+  it('should surface a failure for a pending channel a newer edit did not target', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result} = renderGranularHook(channelStates);
+    // All-Available sends only Chat (Voice already Available); Chat stays pending.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    // A Manage edit turns only Voice Idle; it becomes foreground but does not target Chat.
+    await act(async () => {
+      await result.current.applyChannelAvailability({telephony: false});
+    });
+    // Chat's original Available then fails; still surfaced since nothing superseded Chat's target.
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'chat'});
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+  });
+
   it('should ignore a channel failure that was not part of the request', async () => {
     const {result} = renderGranularHook({
       telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},

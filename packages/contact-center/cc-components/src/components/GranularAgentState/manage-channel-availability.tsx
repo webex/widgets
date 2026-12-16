@@ -6,8 +6,7 @@ import {
   ChannelAvailabilityRowProps,
   ManageChannelAvailabilityProps,
 } from './granular-agent-state.types';
-import {CHANNEL_ROW_ICONS} from './granular-agent-state.utils';
-import {granularAgentStateLabels} from './constant';
+import {CHANNEL_ROW_ICONS, granularAgentStateLabels} from './constant';
 
 export const ChannelAvailabilityRow: React.FunctionComponent<ChannelAvailabilityRowProps> = ({
   id,

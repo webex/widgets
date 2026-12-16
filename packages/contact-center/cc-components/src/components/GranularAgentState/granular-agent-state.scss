@@ -150,7 +150,9 @@ $granular-focus-ring:
 }
 
 .granular-channel-avatar-email {
-  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-purple-normal);
+  // Desktop's email channel avatar is a true purple/violet; the "purple" touchbar token
+  // resolves to a magenta/pink (#c233c4), so use the violet token (#875ae0) to match.
+  --mdc-avatar-default-foreground-color: var(--mds-color-theme-common-touchbar-background-violet-normal);
 }
 
 .granular-channel-avatar-social {

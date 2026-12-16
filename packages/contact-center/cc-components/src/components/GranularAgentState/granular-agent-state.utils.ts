@@ -7,37 +7,13 @@ import {
   IdleCode,
 } from '@webex/cc-store';
 import {ChannelPresence, ChannelView} from './granular-agent-state.types';
-import {granularAgentStateLabels} from './constant';
-
-/** Idle code id the SDK uses for the Available state. */
-export const AVAILABLE_AUX_CODE_ID = '0';
-export const AGENT_STATE_IDLE = 'Idle';
-
-/** Display order; the first present channel is the primary channel. */
-export const CHANNEL_ORDER: ChannelType[] = ['telephony', 'chat', 'email', 'social'];
-
-export const CHANNEL_LABELS: Record<ChannelType, string> = {
-  telephony: 'Voice',
-  chat: 'Chat',
-  email: 'Email',
-  social: 'Social',
-};
-
-/** Avatar icons (pill and hover preview). */
-export const CHANNEL_AVATAR_ICONS: Record<ChannelType, string> = {
-  telephony: 'handset-filled',
-  chat: 'chat-filled',
-  email: 'email-filled',
-  social: 'sms-message-filled',
-};
-
-/** Row icons in Manage Channel Availability. */
-export const CHANNEL_ROW_ICONS: Record<ChannelType, string> = {
-  telephony: 'handset-regular',
-  chat: 'chat-regular',
-  email: 'email-regular',
-  social: 'sms-message-regular',
-};
+import {
+  AGENT_STATE_IDLE,
+  AVAILABLE_AUX_CODE_ID,
+  CHANNEL_LABELS,
+  CHANNEL_ORDER,
+  granularAgentStateLabels,
+} from './constant';
 
 const isIdle = (state: AgentChannelTypeStates): boolean => state.agentState === AGENT_STATE_IDLE;
 

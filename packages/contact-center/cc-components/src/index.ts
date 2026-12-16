@@ -48,9 +48,8 @@ export * from './components/StationLogin/E911Modal/e911-modal.types';
 export * from './components/StationLogin/station-login.types';
 export * from './components/UserState/user-state.types';
 export * from './components/GranularAgentState/granular-agent-state.types';
+export {AGENT_STATE_IDLE, AVAILABLE_AUX_CODE_ID} from './components/GranularAgentState/constant';
 export {
-  AGENT_STATE_IDLE,
-  AVAILABLE_AUX_CODE_ID,
   buildChannelViews,
   getChannelsToChange,
   getLastSetIdleCode,

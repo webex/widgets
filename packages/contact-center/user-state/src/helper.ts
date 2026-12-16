@@ -687,8 +687,18 @@ export const useGranularAgentState = ({
         if (active && active.size > 0) setHasStateChangeError(true);
         return;
       }
-      const owner = retire(data.channelType);
-      if (owner !== null && owner === foreground) setHasStateChangeError(true);
+      const channel = data.channelType;
+      // Surface the failure unless a newer request superseded this channel's target. The owner is
+      // the oldest request still awaiting the channel; if a newer request also targets it, the
+      // owner's target is stale (superseded) and its failure is suppressed. Otherwise the owner
+      // holds the agent's latest intent for the channel, so the failure is reported — even when a
+      // newer foreground request targets other channels only.
+      const ids = [...activeRequestsRef.current.keys()].sort((a, b) => a - b);
+      const owner = ids.find((id) => activeRequestsRef.current.get(id)?.has(channel)) ?? null;
+      const supersededByNewer =
+        owner !== null && ids.some((id) => id > owner && activeRequestsRef.current.get(id)?.has(channel));
+      retire(channel);
+      if (owner !== null && !supersededByNewer) setHasStateChangeError(true);
     };
     cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
     cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
@@ -749,7 +759,15 @@ export const useGranularAgentState = ({
     }
     const active = activeRequestsRef.current.get(pendingRunIdRef.current);
     channelType.forEach((channel) => active?.set(channel, {state, auxCodeId: idleCode.id}));
-    await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
+    try {
+      await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
+    } catch (error) {
+      // Only this group's channels failed. Drop just those so a later selection still sees an
+      // accepted earlier group's outstanding targets (both Manage groups share one run), and
+      // rethrow for runStateChange to flag the error.
+      channelType.forEach((channel) => active?.delete(channel));
+      throw error;
+    }
     onStateChange?.(idleCode, channelType);
   };
 
@@ -767,7 +785,7 @@ export const useGranularAgentState = ({
     try {
       await requests();
     } catch (error) {
-      if (pendingRunIdRef.current !== null) activeRequestsRef.current.delete(pendingRunIdRef.current);
+      // The failed group already removed its own channels; keep any accepted group's targets.
       setHasStateChangeError(true);
       logger.error(`CC-Widgets: GranularAgentState: Error setting agent state - ${error?.message ?? error}`, {
         module: 'useGranularAgentState',

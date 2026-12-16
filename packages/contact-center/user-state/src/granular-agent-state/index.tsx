@@ -19,7 +19,7 @@ const GranularAgentStateInternal: React.FunctionComponent<IGranularAgentStatePro
     lastStateChangeTimestamp,
   });
 
-  return <GranularAgentStateComponent {...props} logger={logger} />;
+  return <GranularAgentStateComponent {...props} />;
 });
 
 /** Renders only for granular agent state sessions, so the hook and its timer never run for V1. */

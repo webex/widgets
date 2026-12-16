@@ -12,8 +12,6 @@ const idleCodes: IdleCode[] = [
   {id: 'code2', name: 'Meeting', isSystem: false, isDefault: true},
 ];
 
-const logger = {log: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest.fn(), trace: jest.fn()};
-
 // mockChannelStates: Idle since 1000 ms, idle code changed at 2000 ms.
 const now = 1000 + 137_000; // 02:17 total idle, 02:16 on the current idle code
 
@@ -27,7 +25,6 @@ const renderComponent = (overrides: Partial<GranularAgentStateComponentProps> = 
     setAllAvailable: jest.fn(),
     setAllIdle: jest.fn(),
     applyChannelAvailability: jest.fn(),
-    logger,
     ...overrides,
   };
   render(<GranularAgentStateComponent {...props} />);
@@ -113,6 +110,24 @@ describe('GranularAgentStateComponent', () => {
       fireEvent.keyDown(screen.getByTestId('granular-agent-state-container'), {key: 'Escape'});
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
       // A new focus interaction brings the preview back.
+      fireEvent.blur(pill);
+      fireEvent.focus(pill);
+      expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
+    });
+
+    it('should not reopen the preview when the menu closes while the pill keeps focus', () => {
+      renderComponent();
+      const pill = screen.getByTestId('granular-state-pill');
+      // Focus the pill (preview shows), open the menu, then close it again.
+      fireEvent.focus(pill);
+      expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
+      fireEvent.click(pill);
+      expect(screen.getByTestId('granular-state-panel')).toBeInTheDocument();
+      fireEvent.click(pill);
+      // Menu is closed and the pill still has focus, but the preview must stay hidden.
+      expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
+      // A fresh focus interaction still brings the preview back.
       fireEvent.blur(pill);
       fireEvent.focus(pill);
       expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
@@ -427,7 +442,6 @@ describe('GranularAgentStateComponent', () => {
         setAllAvailable: jest.fn(),
         setAllIdle: jest.fn(),
         applyChannelAvailability: jest.fn(),
-        logger,
       };
       const view = render(<GranularAgentStateComponent {...props} />);
       openManage();

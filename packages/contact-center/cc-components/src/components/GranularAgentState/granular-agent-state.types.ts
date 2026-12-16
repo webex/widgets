@@ -63,7 +63,6 @@ export type GranularAgentStateComponentProps = Pick<
   | 'setAllAvailable'
   | 'setAllIdle'
   | 'applyChannelAvailability'
-  | 'logger'
 >;
 
 export interface ChannelAvatarProps {
@@ -81,12 +80,6 @@ export interface ChannelStatePillProps {
   onBlur?: () => void;
   /** Id of the preview tooltip while it is open. */
   describedBy?: string;
-}
-
-export interface ChannelStatePreviewProps {
-  channels: ChannelView[];
-  now: number;
-  id?: string;
 }
 
 export interface ChannelStatePreviewItemProps {
