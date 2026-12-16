@@ -18,9 +18,13 @@ export const useGranularAgentStatePanel = () => {
   // The panel left-aligns by default; in a narrow host docked near the viewport's right edge that
   // would push its 22rem minimum width offscreen, so flip to right-aligned when it fits better.
   const [alignPanelRight, setAlignPanelRight] = useState(false);
+  // The hover/focus preview has the same risk: at 26.25rem it can run past the viewport's right
+  // edge in a narrow right-docked host, hiding its right-aligned timers. Flip it the same way.
+  const [alignPreviewRight, setAlignPreviewRight] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLUListElement>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   // Closing the panel refocuses the pill; that programmatic focus must not reopen the hover preview.
   const closingRef = useRef(false);
@@ -83,6 +87,25 @@ export const useGranularAgentStatePanel = () => {
 
   const showPreview = (isHovered || isPillFocused) && !isOpen && !isPreviewDismissed;
 
+  // Keep the preview within the viewport with the same container-based flip the panel uses, so a
+  // narrow right-docked host does not push its right-aligned timers offscreen. Re-measured whenever
+  // the preview is shown and on resize.
+  useLayoutEffect(() => {
+    if (!showPreview) return undefined;
+    const align = () => {
+      const container = containerRef.current?.getBoundingClientRect();
+      const previewWidth = previewRef.current?.offsetWidth ?? 0;
+      if (!container || previewWidth === 0) return;
+      const margin = 16; // matches the stylesheet's calc(100vw - 2rem) breathing room
+      const overflowsRightWhenLeftAligned = container.left + previewWidth > window.innerWidth - margin;
+      const fitsWhenRightAligned = container.right - previewWidth >= margin;
+      setAlignPreviewRight(overflowsRightWhenLeftAligned && fitsWhenRightAligned);
+    };
+    align();
+    window.addEventListener('resize', align);
+    return () => window.removeEventListener('resize', align);
+  }, [showPreview]);
+
   // Closes the panel (restoring focus) and then runs the selected action from the data hook, which
   // has no knowledge of the panel's open/closed state and so cannot close itself.
   const runAndClose = (action: () => void) => {
@@ -93,12 +116,14 @@ export const useGranularAgentStatePanel = () => {
   return {
     containerRef,
     panelRef,
+    previewRef,
     pillRef,
     previewId,
     view,
     isOpen,
     showPreview,
     alignPanelRight,
+    alignPreviewRight,
     runAndClose,
     toggle: () => (isOpen ? close() : setIsOpen(true)),
     showManageView: () => setView('manage'),

@@ -2,7 +2,7 @@ import {renderHook, act, waitFor} from '@testing-library/react';
 import {mockChannelStates} from '@webex/test-fixtures';
 import {mockLoginChannelStates} from '../../test-fixtures/src/fixtures';
 import type {ChannelStates, ChannelType, IContactCenter, IdleCode} from '@webex/cc-store';
-import {useGranularAgentState} from '../src/helper';
+import {useGranularAgentState, resetGranularRequestBookkeeping} from '../src/helper';
 
 describe('useGranularAgentState', () => {
   const idleCodes: IdleCode[] = [
@@ -15,9 +15,13 @@ describe('useGranularAgentState', () => {
   let setAgentState: jest.Mock;
   let workerMock: {terminate: jest.Mock; onmessage: ((event: {data: number}) => void) | null};
   let cc: IContactCenter;
-  const listeners = new Map<string, (data: {channelType?: ChannelType}) => void>();
+  const listeners = new Map<string, (data: {channelType?: ChannelType; agentSessionId?: string}) => void>();
 
-  const renderGranularHook = (channelStates: ChannelStates = mockChannelStates, lastStateChangeTimestamp?: number) =>
+  const renderGranularHook = (
+    channelStates: ChannelStates = mockChannelStates,
+    lastStateChangeTimestamp?: number,
+    agentSessionId?: string
+  ) =>
     renderHook(() =>
       useGranularAgentState({
         cc,
@@ -27,15 +31,17 @@ describe('useGranularAgentState', () => {
         logger,
         onStateChange,
         lastStateChangeTimestamp,
+        agentSessionId,
       })
     );
 
   beforeEach(() => {
+    resetGranularRequestBookkeeping();
     setAgentState = jest.fn().mockResolvedValue({data: {}});
     listeners.clear();
     cc = {
       setAgentState,
-      on: jest.fn((event: string, callback: (data: {channelType?: ChannelType}) => void) => {
+      on: jest.fn((event: string, callback: (data: {channelType?: ChannelType; agentSessionId?: string}) => void) => {
         listeners.set(event, callback);
       }),
       off: jest.fn((event: string) => {
@@ -327,6 +333,120 @@ describe('useGranularAgentState', () => {
     setAgentState.mockReset();
     setAgentState.mockResolvedValue({data: {}});
     // Break for all: Chat's retained Available target means it is still re-sent to honour the pick.
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[1]);
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toContain('chat');
+  });
+
+  it('should retain an in-flight sibling after a backend channel failure in the same group', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    // Backend channel failure: the request rejects on the first channel (no SDK_VALIDATION_ERROR),
+    // telephony's failure arrives as an event, and chat is still settling toward Available.
+    setAgentState.mockRejectedValueOnce(new Error('channel failed'));
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'telephony'});
+    });
+    setAgentState.mockClear();
+    setAgentState.mockResolvedValue({data: {}});
+    // Break for all before chat settles: chat's retained Available target means it is re-sent.
+    await act(async () => {
+      await result.current.setAllIdle(idleCodes[1]);
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toContain('chat');
+  });
+
+  it('should drop outstanding targets on a synchronous SDK validation error', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const validationError = Object.assign(new Error('NO_ACTIVE_CHANNELS'), {
+      details: {type: 'SDK_VALIDATION_ERROR'},
+    });
+    setAgentState.mockRejectedValueOnce(validationError);
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    setAgentState.mockClear();
+    setAgentState.mockResolvedValue({data: {}});
+    // The validation error never reached the backend, so its targets were dropped: requesting
+    // Available again re-sends both channels instead of treating them as already heading there.
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toEqual(expect.arrayContaining(['telephony', 'chat']));
+  });
+
+  it('should preserve outstanding targets across a widget remount in the same session', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const first = renderGranularHook(channelStates, undefined, 'session-a');
+    await act(async () => {
+      await first.result.current.setAllAvailable();
+    });
+    // Both channels are still settling toward Available (no success events yet).
+    first.unmount();
+    setAgentState.mockClear();
+    // Remount within the same session (same session id, so the bookkeeping is not reset).
+    const second = renderGranularHook(channelStates, undefined, 'session-a');
+    // The retained targets mean both channels are already heading to Available, so a repeat
+    // request is a no-op — without cross-remount persistence it would re-send them.
+    await act(async () => {
+      await second.result.current.setAllAvailable();
+    });
+    expect(setAgentState).not.toHaveBeenCalled();
+  });
+
+  it('should drop outstanding targets when the station session changes', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const first = renderGranularHook(channelStates, undefined, 'session-a');
+    await act(async () => {
+      await first.result.current.setAllAvailable();
+    });
+    first.unmount();
+    setAgentState.mockClear();
+    // A relogin rotates the session id: the new session must not inherit the old targets, so the
+    // same request is re-sent instead of being deduped as already heading to Available.
+    const second = renderGranularHook(channelStates, undefined, 'session-b');
+    await act(async () => {
+      await second.result.current.setAllAvailable();
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toEqual(expect.arrayContaining(['telephony', 'chat']));
+  });
+
+  it('should ignore a channel success from a stale station session', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const {result} = renderGranularHook(channelStates, undefined, 'session-new');
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    setAgentState.mockClear();
+    // A delayed success from the previous session must not retire chat's outstanding target.
+    act(() => {
+      listeners.get('agent:stateChangeSuccess')?.({channelType: 'chat', agentSessionId: 'session-old'});
+    });
+    // Break for all: chat's retained Available target means it is still re-sent.
     await act(async () => {
       await result.current.setAllIdle(idleCodes[1]);
     });

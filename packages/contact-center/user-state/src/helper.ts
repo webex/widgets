@@ -600,6 +600,36 @@ const AGENT_CHANNEL_STATE_CHANGE_FAILED = 'agent:stateChangeFailed';
  */
 type PendingTarget = {state: typeof AGENT_STATE_AVAILABLE | typeof AGENT_STATE_IDLE; auxCodeId: string};
 
+// Outstanding per-request targets must outlive a single widget mount: the SDK keeps settling a
+// request across a remount (e.g. a host that unmounts/remounts the widget within the same station
+// session), so a hook-instance ref would lose in-flight targets and a late success could override
+// the agent's newest choice. Keep this bookkeeping at module scope (one granular widget per
+// session) and reset it when the session ends — `channelStates` empties on logout / a V1 relogin.
+type GranularRequestBookkeeping = {
+  // The station session these targets belong to; a new login/relogin rotates agentSessionId, which
+  // is how we tell a genuine session change (reset) from a same-session widget remount (keep).
+  sessionId: string | undefined;
+  // Each overlapping request owns its pending set, keyed by a monotonic id (newest wins).
+  activeRequests: Map<number, Map<ChannelType, PendingTarget>>;
+  requestCounter: number;
+  // The most recent (foreground) request id, used to attribute failures.
+  activeRequestId: number | null;
+};
+const granularRequestBookkeeping: GranularRequestBookkeeping = {
+  sessionId: undefined,
+  activeRequests: new Map(),
+  requestCounter: 0,
+  activeRequestId: null,
+};
+// Exported for tests to isolate the module-level session bookkeeping between cases; production code
+// resets it automatically when the station session changes (see the session-id check in the hook).
+export const resetGranularRequestBookkeeping = () => {
+  granularRequestBookkeeping.sessionId = undefined;
+  granularRequestBookkeeping.activeRequests.clear();
+  granularRequestBookkeeping.requestCounter = 0;
+  granularRequestBookkeeping.activeRequestId = null;
+};
+
 export const useGranularAgentState = ({
   cc,
   agentId,
@@ -608,6 +638,7 @@ export const useGranularAgentState = ({
   logger,
   onStateChange,
   lastStateChangeTimestamp,
+  agentSessionId,
 }: UseGranularAgentStateProps) => {
   const [now, setNow] = useState(Date.now());
   const [hasStateChangeError, setHasStateChangeError] = useState(false);
@@ -616,16 +647,21 @@ export const useGranularAgentState = ({
   // Each overlapping state-change request owns its own pending set, keyed by a monotonic request
   // id, so a late notification from an earlier request cannot retire a channel owned by a newer
   // one. A later agent:stateChangeFailed for a pending channel is a partial failure: setAgentState
-  // already resolved on the first channel. activeRequestIdRef is the most recent (foreground) run.
+  // already resolved on the first channel. activeRequestId is the most recent (foreground) run.
   // Each overlapping request keeps, per still-pending channel, the state it asked that channel to
   // reach. Because setAgentState resolves on the first channel, a later request can start while
   // earlier channels are outstanding; tracking the target lets a new request override a channel
   // whose stored state is stale but still in transit toward a different, superseded target.
-  const activeRequestsRef = useRef<Map<number, Map<ChannelType, PendingTarget>>>(new Map());
-  const requestCounterRef = useRef(0);
-  const activeRequestIdRef = useRef<number | null>(null);
+  // This bookkeeping is session-scoped (module level) so it survives a widget remount — see above.
+  const bookkeeping = granularRequestBookkeeping;
   // The foreground request id for the current action, created lazily on its first real SDK request.
   const pendingRunIdRef = useRef<number | null>(null);
+  // Latest station-session id, read inside the completion listeners so a delayed notification from
+  // a previous session (same cc instance after logout/relogin) is fenced out before it retires a
+  // target or raises a failure in the new session. Kept in a ref so the [cc] listener effect need
+  // not re-subscribe on every session change.
+  const sessionIdRef = useRef<string | undefined>(agentSessionId);
+  sessionIdRef.current = agentSessionId;
 
   // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
   // the login time. Capture that login baseline once per session and use it as the fallback for
@@ -637,6 +673,14 @@ export const useGranularAgentState = ({
     loginBaselineRef.current = undefined;
   } else if (loginBaselineRef.current === undefined) {
     loginBaselineRef.current = lastStateChangeTimestamp;
+  }
+  // Reset the module-level bookkeeping when the station session changes. agentSessionId rotates on
+  // every login/relogin, so a genuine new session drops the previous session's outstanding targets,
+  // while a widget remount within the same session (same id) keeps them — the GranularAgentStateGate
+  // unmounts this hook on logout, so we cannot rely on a channelStates-empty render to reset here.
+  if (bookkeeping.sessionId !== agentSessionId) {
+    resetGranularRequestBookkeeping();
+    bookkeeping.sessionId = agentSessionId;
   }
   const channelStartFallback = loginBaselineRef.current;
 
@@ -666,24 +710,34 @@ export const useGranularAgentState = ({
     // the foreground request is still surfaced. A drained non-foreground request is dropped.
     const retire = (channelType?: ChannelType): number | null => {
       if (!channelType) return null;
-      for (const [id, pending] of activeRequestsRef.current) {
+      for (const [id, pending] of bookkeeping.activeRequests) {
         if (!pending.has(channelType)) continue;
         pending.delete(channelType);
-        if (pending.size === 0 && id !== activeRequestIdRef.current) activeRequestsRef.current.delete(id);
+        if (pending.size === 0 && id !== bookkeeping.activeRequestId) bookkeeping.activeRequests.delete(id);
         return id;
       }
       return null;
     };
-    const onChannelSuccess = (data: {channelType?: ChannelType}) => retire(data?.channelType);
-    const onChannelFailure = (data: {channelType?: ChannelType}) => {
+    // A notification that carries a session id from a different station session is stale (it
+    // belongs to a session that has since logged out / relogged in on the same cc instance), so it
+    // must not retire a target or report a failure in the current session — mirrors the store's
+    // own session fence in handleStateChange().
+    const isStaleSession = (data?: {agentSessionId?: string}): boolean =>
+      Boolean(data?.agentSessionId && sessionIdRef.current && data.agentSessionId !== sessionIdRef.current);
+    const onChannelSuccess = (data: {channelType?: ChannelType; agentSessionId?: string}) => {
+      if (isStaleSession(data)) return;
+      retire(data?.channelType);
+    };
+    const onChannelFailure = (data: {channelType?: ChannelType; agentSessionId?: string}) => {
+      if (isStaleSession(data)) return;
       // Attribute the failure to its owning request with the same oldest-awaiting rule as
       // retirement, so a late failure for a channel owned by a superseded request never raises a
       // false alarm on the newer foreground request.
-      const foreground = activeRequestIdRef.current;
+      const foreground = bookkeeping.activeRequestId;
       if (!data?.channelType) {
         // No channel in the payload: the failure applies to the foreground request if it still
         // has pending channels.
-        const active = foreground !== null ? activeRequestsRef.current.get(foreground) : undefined;
+        const active = foreground !== null ? bookkeeping.activeRequests.get(foreground) : undefined;
         if (active && active.size > 0) setHasStateChangeError(true);
         return;
       }
@@ -693,10 +747,10 @@ export const useGranularAgentState = ({
       // owner's target is stale (superseded) and its failure is suppressed. Otherwise the owner
       // holds the agent's latest intent for the channel, so the failure is reported — even when a
       // newer foreground request targets other channels only.
-      const ids = [...activeRequestsRef.current.keys()].sort((a, b) => a - b);
-      const owner = ids.find((id) => activeRequestsRef.current.get(id)?.has(channel)) ?? null;
+      const ids = [...bookkeeping.activeRequests.keys()].sort((a, b) => a - b);
+      const owner = ids.find((id) => bookkeeping.activeRequests.get(id)?.has(channel)) ?? null;
       const supersededByNewer =
-        owner !== null && ids.some((id) => id > owner && activeRequestsRef.current.get(id)?.has(channel));
+        owner !== null && ids.some((id) => id > owner && bookkeeping.activeRequests.get(id)?.has(channel));
       retire(channel);
       if (owner !== null && !supersededByNewer) setHasStateChangeError(true);
     };
@@ -720,10 +774,10 @@ export const useGranularAgentState = ({
   // actually heading, not by its stale stored state.
   const effectiveChannelStates = (): ChannelStates => {
     const effective: ChannelStates = {...channelStates};
-    [...activeRequestsRef.current.keys()]
+    [...bookkeeping.activeRequests.keys()]
       .sort((a, b) => a - b)
       .forEach((id) => {
-        activeRequestsRef.current.get(id)?.forEach((target, channel) => {
+        bookkeeping.activeRequests.get(id)?.forEach((target, channel) => {
           effective[channel] = {
             ...channelStates[channel],
             agentState: target.state,
@@ -752,20 +806,28 @@ export const useGranularAgentState = ({
     // (no-op) action never reaches here, so it never steals ownership from the previous action's
     // still-pending channels. Both Manage groups (Available then Idle) share this one id.
     if (pendingRunIdRef.current === null) {
-      requestCounterRef.current += 1;
-      pendingRunIdRef.current = requestCounterRef.current;
-      activeRequestIdRef.current = pendingRunIdRef.current;
-      activeRequestsRef.current.set(pendingRunIdRef.current, new Map());
+      bookkeeping.requestCounter += 1;
+      pendingRunIdRef.current = bookkeeping.requestCounter;
+      bookkeeping.activeRequestId = pendingRunIdRef.current;
+      bookkeeping.activeRequests.set(pendingRunIdRef.current, new Map());
     }
-    const active = activeRequestsRef.current.get(pendingRunIdRef.current);
+    const active = bookkeeping.activeRequests.get(pendingRunIdRef.current);
     channelType.forEach((channel) => active?.set(channel, {state, auxCodeId: idleCode.id}));
     try {
       await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
     } catch (error) {
-      // Only this group's channels failed. Drop just those so a later selection still sees an
-      // accepted earlier group's outstanding targets (both Manage groups share one run), and
-      // rethrow for runStateChange to flag the error.
-      channelType.forEach((channel) => active?.delete(channel));
+      // A synchronous SDK validation error (e.g. NO_ACTIVE_CHANNELS, voice not ready) never reaches
+      // the backend, so no per-channel notification will ever settle these targets — drop them here.
+      // A backend channel failure instead rejects on the first channel's agent:stateChangeFailed
+      // while every requested channel still emits its own success/failure notification; the event
+      // handlers (retire) remove each channel as it settles. Dropping the whole group here would
+      // delete still-in-flight siblings, so a later selection would treat a channel that is still
+      // settling as already done and skip re-sending it — leaving it to drift to the superseded
+      // target. Keep the siblings and let their own notifications retire them. Either way, rethrow
+      // for runStateChange to flag the error.
+      if ((error as {details?: {type?: string}})?.details?.type === 'SDK_VALIDATION_ERROR') {
+        channelType.forEach((channel) => active?.delete(channel));
+      }
       throw error;
     }
     onStateChange?.(idleCode, channelType);
@@ -775,8 +837,8 @@ export const useGranularAgentState = ({
     if (inFlightRef.current) return;
     inFlightRef.current = true;
     // Prune any earlier request that already drained before starting a new one.
-    activeRequestsRef.current.forEach((pending, id) => {
-      if (pending.size === 0) activeRequestsRef.current.delete(id);
+    bookkeeping.activeRequests.forEach((pending, id) => {
+      if (pending.size === 0) bookkeeping.activeRequests.delete(id);
     });
     // Ownership for this action is claimed lazily by the first real request (see requestStateChange).
     pendingRunIdRef.current = null;

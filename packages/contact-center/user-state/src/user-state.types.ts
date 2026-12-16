@@ -43,4 +43,10 @@ export type UseGranularAgentStateProps = Pick<IGranularAgentState, 'channelState
     idleCodes: IdleCode[];
     /** Login/store timestamp used when a channel has no stateChangeTimestamp of its own. */
     lastStateChangeTimestamp?: number;
+    /**
+     * Current station-session id. Channel completion notifications carry the session they belong
+     * to; a stale notification from a previous session (same `cc` instance) is fenced out so it
+     * cannot retire or fail a target in the new session.
+     */
+    agentSessionId?: string;
   };

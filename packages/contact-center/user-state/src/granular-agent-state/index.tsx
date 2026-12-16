@@ -8,7 +8,7 @@ import {GranularAgentStateComponent} from '@webex/cc-components';
 import {IGranularAgentStateProps} from '../user-state.types';
 
 const GranularAgentStateInternal: React.FunctionComponent<IGranularAgentStateProps> = observer(({onStateChange}) => {
-  const {cc, agentId, channelStates, idleCodes, logger, lastStateChangeTimestamp} = store;
+  const {cc, agentId, channelStates, idleCodes, logger, lastStateChangeTimestamp, wellnessAgentSessionId} = store;
   const props = useGranularAgentState({
     cc,
     agentId,
@@ -17,6 +17,7 @@ const GranularAgentStateInternal: React.FunctionComponent<IGranularAgentStatePro
     logger,
     onStateChange,
     lastStateChangeTimestamp,
+    agentSessionId: wellnessAgentSessionId,
   });
 
   return <GranularAgentStateComponent {...props} />;

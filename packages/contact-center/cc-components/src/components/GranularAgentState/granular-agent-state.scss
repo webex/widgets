@@ -185,6 +185,15 @@ $granular-focus-ring:
   gap: 1rem;
 }
 
+// Collision flip (set by the panel hook) for a narrow right-docked host: align the preview to the
+// container's right edge so its timers stay on-screen. Two classes so it beats the narrow-host
+// container-query left-align below regardless of source order.
+.granular-state-preview.granular-state-preview--right {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 // Desktop's arrow shows about 24x12 above the preview. Drawn as a rotated square with the preview's border on
 // its outer sides, clipped to the outer half and based on the preview's top edge, so it joins the outline.
 .granular-state-preview::before {

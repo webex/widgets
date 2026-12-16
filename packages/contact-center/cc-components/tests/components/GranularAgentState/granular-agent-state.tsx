@@ -244,6 +244,25 @@ describe('GranularAgentStateComponent', () => {
       openMenu();
       expect(screen.getByTestId('granular-state-panel')).not.toHaveClass('granular-state-panel--right');
     });
+
+    it('should right-align the preview when it would overflow the viewport', () => {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, value: 1200});
+      // Narrow host docked near the right edge (x: 1000..1200); the 26.25rem preview (420px) overflows.
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(1000, 1200));
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420);
+      renderComponent();
+      fireEvent.focus(screen.getByTestId('granular-state-pill'));
+      expect(screen.getByTestId('granular-state-preview')).toHaveClass('granular-state-preview--right');
+    });
+
+    it('should keep the preview in its default position when it fits within the viewport', () => {
+      Object.defineProperty(window, 'innerWidth', {configurable: true, value: 1200});
+      jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(0, 200));
+      jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(420);
+      renderComponent();
+      fireEvent.focus(screen.getByTestId('granular-state-pill'));
+      expect(screen.getByTestId('granular-state-preview')).not.toHaveClass('granular-state-preview--right');
+    });
   });
 
   describe('menu', () => {

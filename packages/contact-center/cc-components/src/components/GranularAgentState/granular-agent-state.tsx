@@ -30,6 +30,8 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
     isOpen,
     showPreview,
     alignPanelRight,
+    alignPreviewRight,
+    previewRef,
     runAndClose,
     toggle,
     showManageView,
@@ -128,7 +130,13 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
         <Icon name={isOpen ? 'arrow-up-bold' : 'arrow-down-bold'} size={1} title="" />
       </button>
       {showPreview && (
-        <ul id={previewId} className="granular-state-preview" role="tooltip" data-testid="granular-state-preview">
+        <ul
+          id={previewId}
+          ref={previewRef}
+          className={`granular-state-preview${alignPreviewRight ? ' granular-state-preview--right' : ''}`}
+          role="tooltip"
+          data-testid="granular-state-preview"
+        >
           {channels.map((channel) => (
             <ChannelStatePreviewItem key={channel.channelType} channel={channel} now={now} />
           ))}
