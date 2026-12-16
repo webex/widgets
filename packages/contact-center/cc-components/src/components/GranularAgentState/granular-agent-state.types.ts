@@ -71,31 +71,9 @@ export interface ChannelAvatarProps {
   size?: 24 | 32;
 }
 
-export interface ChannelStatePillProps {
-  channels: ChannelView[];
-  now: number;
-  isOpen: boolean;
-  onClick: () => void;
-  onFocus?: () => void;
-  onBlur?: () => void;
-  /** Id of the preview tooltip while it is open. */
-  describedBy?: string;
-}
-
 export interface ChannelStatePreviewItemProps {
   channel: ChannelView;
   now: number;
-}
-
-export interface AgentStateMenuProps {
-  idleCodes: IdleCode[];
-  /** More than one channel: show the "(all channels)" options and Manage Channel Availability. */
-  isMultiChannel: boolean;
-  /** Disables state changes while a request is in flight. */
-  isPending?: boolean;
-  onSetAvailable: () => void;
-  onSetIdle: (idleCode: IdleCode) => void;
-  onManageChannels: () => void;
 }
 
 export interface ManageChannelAvailabilityProps {
