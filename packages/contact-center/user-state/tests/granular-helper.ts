@@ -117,6 +117,47 @@ describe('useGranularAgentState', () => {
     expect(chatStart()).toBe(5_000);
   });
 
+  it('should keep the login baseline for an untouched channel across a widget remount', () => {
+    const login: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const renderBaselineHook = (props: {channelStates: ChannelStates; lastStateChangeTimestamp?: number}) =>
+      renderHook(
+        ({
+          channelStates,
+          lastStateChangeTimestamp,
+        }: {
+          channelStates: ChannelStates;
+          lastStateChangeTimestamp?: number;
+        }) =>
+          useGranularAgentState({
+            cc,
+            agentId: 'agent1',
+            channelStates,
+            idleCodes,
+            logger,
+            onStateChange,
+            lastStateChangeTimestamp,
+            agentSessionId: 'session-a',
+          }),
+        {initialProps: props}
+      );
+    const chatStart = (result: {current: {channels: {channelType: ChannelType; stateChangeTimestamp?: number}[]}}) =>
+      result.current.channels.find((channel) => channel.channelType === 'chat')?.stateChangeTimestamp;
+    const first = renderBaselineHook({channelStates: login, lastStateChangeTimestamp: 5_000});
+    expect(chatStart(first.result)).toBe(5_000);
+    first.unmount();
+    // Voice changed while the widget was hidden: the store's primary timestamp advanced to 9000.
+    const advanced: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0', stateChangeTimestamp: 9_000},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const second = renderBaselineHook({channelStates: advanced, lastStateChangeTimestamp: 9_000});
+    // Chat still shows the original login baseline, not Voice's advanced timestamp.
+    expect(chatStart(second.result)).toBe(5_000);
+  });
+
   it('should set every non-available channel Available and call onStateChange', async () => {
     const {result} = renderGranularHook();
     await act(async () => {
@@ -345,9 +386,11 @@ describe('useGranularAgentState', () => {
       telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
       chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
     };
-    // Backend channel failure: the request rejects on the first channel (no SDK_VALIDATION_ERROR),
-    // telephony's failure arrives as an event, and chat is still settling toward Available.
-    setAgentState.mockRejectedValueOnce(new Error('channel failed'));
+    // Backend channel failure: the request rejects on the first channel (tagged with the SDK's
+    // stateChange error id), telephony's failure arrives as an event, and chat is still settling.
+    setAgentState.mockRejectedValueOnce(
+      Object.assign(new Error('channel failed'), {id: 'Service.aqm.agent.stateChange'})
+    );
     const {result} = renderGranularHook(channelStates);
     await act(async () => {
       await result.current.setAllAvailable();
@@ -360,6 +403,28 @@ describe('useGranularAgentState', () => {
     // Break for all before chat settles: chat's retained Available target means it is re-sent.
     await act(async () => {
       await result.current.setAllIdle(idleCodes[1]);
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toContain('chat');
+  });
+
+  it('should drop targets on a transport failure so an identical retry is re-sent', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    // Transport/dispatch failure: rejects with no per-channel notification and no backend error id.
+    setAgentState.mockRejectedValueOnce(new Error('network down'));
+    const {result} = renderGranularHook(channelStates, undefined, 'session-a');
+    await act(async () => {
+      await result.current.setAllAvailable();
+    });
+    expect(result.current.hasStateChangeError).toBe(true);
+    setAgentState.mockClear();
+    setAgentState.mockResolvedValue({data: {}});
+    // The failed submission left no target behind, so retrying All-Available re-sends Chat.
+    await act(async () => {
+      await result.current.setAllAvailable();
     });
     const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
     expect(lastCall?.channelType).toContain('chat');
@@ -411,6 +476,31 @@ describe('useGranularAgentState', () => {
     expect(setAgentState).not.toHaveBeenCalled();
   });
 
+  it('should retire a target that settles while the widget is unmounted so a retry is sent on remount', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    const first = renderGranularHook(channelStates, undefined, 'session-a');
+    // All-Available sends only Chat (Voice already Available); Chat stays pending.
+    await act(async () => {
+      await first.result.current.setAllAvailable();
+    });
+    first.unmount();
+    // While unmounted, Chat's request fails; the session-scoped listener must still retire its target.
+    act(() => {
+      listeners.get('agent:stateChangeFailed')?.({channelType: 'chat', agentSessionId: 'session-a'});
+    });
+    setAgentState.mockClear();
+    // Remount the same session and retry All-Available: Chat's stale target is gone, so it is re-sent.
+    const second = renderGranularHook(channelStates, undefined, 'session-a');
+    await act(async () => {
+      await second.result.current.setAllAvailable();
+    });
+    const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
+    expect(lastCall?.channelType).toContain('chat');
+  });
+
   it('should drop outstanding targets when the station session changes', async () => {
     const channelStates: ChannelStates = {
       telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
@@ -452,6 +542,77 @@ describe('useGranularAgentState', () => {
     });
     const lastCall = setAgentState.mock.calls[setAgentState.mock.calls.length - 1]?.[0];
     expect(lastCall?.channelType).toContain('chat');
+  });
+
+  it('should diff the second Manage group against the latest channel state, not the pre-Apply snapshot', async () => {
+    const initial: ChannelStates = {
+      email: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    let resolveFirst: (value: {data: object}) => void = () => undefined;
+    setAgentState
+      .mockImplementationOnce(() => new Promise<{data: object}>((resolve) => (resolveFirst = resolve)))
+      .mockResolvedValue({data: {}});
+    const {result, rerender} = renderHook(
+      ({cs}: {cs: ChannelStates}) =>
+        useGranularAgentState({
+          cc,
+          agentId: 'agent1',
+          channelStates: cs,
+          idleCodes,
+          logger,
+          onStateChange,
+          agentSessionId: 'session-a',
+        }),
+      {initialProps: {cs: initial}}
+    );
+    // Turn Email on and Chat off: the Available group (Email) goes out first and stays in flight.
+    let applyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      applyPromise = result.current.applyChannelAvailability({email: true, chat: false});
+    });
+    // While the first group awaits, the store confirms Chat became Available (a late success from an
+    // earlier request) and re-renders the hook with the advanced map.
+    rerender({cs: {email: initial.email, chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'}}});
+    await act(async () => {
+      resolveFirst({data: {}});
+      await applyPromise;
+    });
+    // The Idle group must send Chat because the latest state has it Available, even though the
+    // pre-Apply snapshot had it Idle.
+    const idleCall = setAgentState.mock.calls.map(([data]) => data).find((data) => data.state === 'Idle');
+    expect(idleCall?.channelType).toContain('chat');
+  });
+
+  it('should preserve the action guard across a widget remount so a new selection is not raced in', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    let resolveFirst: (value: {data: object}) => void = () => undefined;
+    setAgentState
+      .mockImplementationOnce(() => new Promise<{data: object}>((resolve) => (resolveFirst = resolve)))
+      .mockResolvedValue({data: {}});
+    const first = renderGranularHook(channelStates, undefined, 'session-a');
+    let applyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      applyPromise = first.result.current.applyChannelAvailability({telephony: true});
+    });
+    // The Available group is in flight, so the action guard is held.
+    first.unmount();
+    const second = renderGranularHook(channelStates, undefined, 'session-a');
+    setAgentState.mockClear();
+    // A new selection during the in-flight action is ignored because the guard survives the remount
+    // (otherwise it would race the old continuation and send conflicting requests).
+    await act(async () => {
+      await second.result.current.setAllIdle(idleCodes[1]);
+    });
+    expect(setAgentState).not.toHaveBeenCalled();
+    // Let the original action finish so its continuation settles.
+    await act(async () => {
+      resolveFirst({data: {}});
+      await applyPromise;
+    });
   });
 
   it('should surface a failure for a pending channel a newer edit did not target', async () => {

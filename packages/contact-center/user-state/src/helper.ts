@@ -614,13 +614,28 @@ type GranularRequestBookkeeping = {
   requestCounter: number;
   // The most recent (foreground) request id, used to attribute failures.
   activeRequestId: number | null;
+  // One action at a time. Session-scoped so a widget remount mid-action does not let a new
+  // selection start while the previous action's queued continuation (e.g. a mixed Apply's Idle
+  // group) is still running on the old hook instance.
+  inFlight: boolean;
+  // The login/store timestamp captured once at the start of the session, used as the timer fallback
+  // for channels that logged in without their own stateChangeTimestamp. Session-scoped so a remount
+  // does not recapture it from the store's mutable primary timestamp (which a later per-channel
+  // change advances), which would shorten untouched channels' displayed idle duration.
+  loginBaseline: number | undefined;
 };
 const granularRequestBookkeeping: GranularRequestBookkeeping = {
   sessionId: undefined,
   activeRequests: new Map(),
   requestCounter: 0,
   activeRequestId: null,
+  inFlight: false,
+  loginBaseline: undefined,
 };
+// Detaches the unmounted-gap retire listeners (see attachUnmountedRetireListeners); set while the
+// widget is unmounted, undefined otherwise.
+let detachUnmountedRetireListeners: (() => void) | undefined;
+
 // Exported for tests to isolate the module-level session bookkeeping between cases; production code
 // resets it automatically when the station session changes (see the session-id check in the hook).
 export const resetGranularRequestBookkeeping = () => {
@@ -628,6 +643,55 @@ export const resetGranularRequestBookkeeping = () => {
   granularRequestBookkeeping.activeRequests.clear();
   granularRequestBookkeeping.requestCounter = 0;
   granularRequestBookkeeping.activeRequestId = null;
+  granularRequestBookkeeping.inFlight = false;
+  granularRequestBookkeeping.loginBaseline = undefined;
+  // Drop any session-scoped listeners left attached from a previous (now-ended) session.
+  detachUnmountedRetireListeners?.();
+};
+
+type CompletionData = {channelType?: ChannelType; agentSessionId?: string};
+
+// A notification whose session id differs from the bookkeeping's session is stale (a previous
+// session on the same cc instance) and must not retire a target — mirrors the store's own fence in
+// handleStateChange().
+const isStaleForSession = (data?: CompletionData): boolean =>
+  Boolean(
+    data?.agentSessionId &&
+      granularRequestBookkeeping.sessionId &&
+      data.agentSessionId !== granularRequestBookkeeping.sessionId
+  );
+
+// Retire a completed channel from the oldest request still awaiting it (Map insertion order),
+// keeping newer pending ownership intact: a drained non-foreground request is dropped. Pure over
+// the module bookkeeping so it can run whether or not the widget is mounted.
+const retireChannel = (channelType?: ChannelType): void => {
+  if (!channelType) return;
+  for (const [id, pending] of granularRequestBookkeeping.activeRequests) {
+    if (!pending.has(channelType)) continue;
+    pending.delete(channelType);
+    if (pending.size === 0 && id !== granularRequestBookkeeping.activeRequestId) {
+      granularRequestBookkeeping.activeRequests.delete(id);
+    }
+    return;
+  }
+};
+
+// While the widget is unmounted its mount-scoped listeners are gone, but the module bookkeeping
+// persists; a completion missed during that gap would leave a stale target that blocks a later
+// dedup/retry on remount. So keep a session-lifetime, retire-only subscription active whenever no
+// hook is mounted. Error reporting stays mount-scoped — there is no UI to surface it while hidden.
+const attachUnmountedRetireListeners = (cc: IContactCenter) => {
+  if (detachUnmountedRetireListeners) return;
+  const onCompletion = (data: CompletionData) => {
+    if (!isStaleForSession(data)) retireChannel(data?.channelType);
+  };
+  cc.on(AGENT_STATE_CHANGE_SUCCESS, onCompletion);
+  cc.on(AGENT_CHANNEL_STATE_CHANGE_FAILED, onCompletion);
+  detachUnmountedRetireListeners = () => {
+    cc.off(AGENT_STATE_CHANGE_SUCCESS, onCompletion);
+    cc.off(AGENT_CHANNEL_STATE_CHANGE_FAILED, onCompletion);
+    detachUnmountedRetireListeners = undefined;
+  };
 };
 
 export const useGranularAgentState = ({
@@ -643,7 +707,6 @@ export const useGranularAgentState = ({
   const [now, setNow] = useState(Date.now());
   const [hasStateChangeError, setHasStateChangeError] = useState(false);
   const [isPending, setIsPending] = useState(false);
-  const inFlightRef = useRef(false);
   // Each overlapping state-change request owns its own pending set, keyed by a monotonic request
   // id, so a late notification from an earlier request cannot retire a channel owned by a newer
   // one. A later agent:stateChangeFailed for a pending channel is a partial failure: setAgentState
@@ -656,24 +719,13 @@ export const useGranularAgentState = ({
   const bookkeeping = granularRequestBookkeeping;
   // The foreground request id for the current action, created lazily on its first real SDK request.
   const pendingRunIdRef = useRef<number | null>(null);
-  // Latest station-session id, read inside the completion listeners so a delayed notification from
-  // a previous session (same cc instance after logout/relogin) is fenced out before it retires a
-  // target or raises a failure in the new session. Kept in a ref so the [cc] listener effect need
-  // not re-subscribe on every session change.
-  const sessionIdRef = useRef<string | undefined>(agentSessionId);
-  sessionIdRef.current = agentSessionId;
+  // Latest confirmed channel states. A multi-group Apply awaits between the Available and Idle
+  // groups, during which a notification can advance the store and re-render this hook; the async
+  // closure still holds the pre-Apply snapshot, so read the second group's diff from this ref to
+  // avoid dropping a channel whose stored state has since moved under it.
+  const channelStatesRef = useRef<ChannelStates>(channelStates);
+  channelStatesRef.current = channelStates;
 
-  // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
-  // the login time. Capture that login baseline once per session and use it as the fallback for
-  // those channels, instead of the store's mutable primary timestamp: otherwise a later change on
-  // one channel (which moves store.lastStateChangeTimestamp) would reset every untouched channel's
-  // timer. Channels keep their own timestamp once they receive one. Reset when the session ends.
-  const loginBaselineRef = useRef<number | undefined>(undefined);
-  if (Object.keys(channelStates).length === 0) {
-    loginBaselineRef.current = undefined;
-  } else if (loginBaselineRef.current === undefined) {
-    loginBaselineRef.current = lastStateChangeTimestamp;
-  }
   // Reset the module-level bookkeeping when the station session changes. agentSessionId rotates on
   // every login/relogin, so a genuine new session drops the previous session's outstanding targets,
   // while a widget remount within the same session (same id) keeps them — the GranularAgentStateGate
@@ -682,7 +734,16 @@ export const useGranularAgentState = ({
     resetGranularRequestBookkeeping();
     bookkeeping.sessionId = agentSessionId;
   }
-  const channelStartFallback = loginBaselineRef.current;
+  // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
+  // the login time. Capture that login baseline once per session and use it as the fallback for
+  // those channels, instead of the store's mutable primary timestamp: otherwise a later change on
+  // one channel (which moves store.lastStateChangeTimestamp) would reset every untouched channel's
+  // timer. Session-scoped so a remount keeps the original baseline rather than recapturing the
+  // advanced timestamp. Channels keep their own timestamp once they receive one.
+  if (bookkeeping.loginBaseline === undefined && Object.keys(channelStates).length > 0) {
+    bookkeeping.loginBaseline = lastStateChangeTimestamp;
+  }
+  const channelStartFallback = bookkeeping.loginBaseline;
 
   // A worker keeps the timers ticking while the tab is in the background.
   useEffect(() => {
@@ -704,32 +765,17 @@ export const useGranularAgentState = ({
   }, []);
 
   useEffect(() => {
-    // Retire a completion from the oldest request still awaiting it (Map preserves insertion
-    // order). This preserves newer pending ownership: a late success from an earlier request
-    // retires only that request's channel, never the foreground request's, so a later failure on
-    // the foreground request is still surfaced. A drained non-foreground request is dropped.
-    const retire = (channelType?: ChannelType): number | null => {
-      if (!channelType) return null;
-      for (const [id, pending] of bookkeeping.activeRequests) {
-        if (!pending.has(channelType)) continue;
-        pending.delete(channelType);
-        if (pending.size === 0 && id !== bookkeeping.activeRequestId) bookkeeping.activeRequests.delete(id);
-        return id;
-      }
-      return null;
+    // Mounted now: take over retirement from the unmounted-gap listeners so we don't double-handle.
+    detachUnmountedRetireListeners?.();
+    // Retirement (retireChannel) and the session fence (isStaleForSession) are module-scoped so they
+    // behave identically whether handled here or by the unmounted-gap listener. This mount listener
+    // adds the only mount-specific concern on top: reporting a failure through React state.
+    const onChannelSuccess = (data: CompletionData) => {
+      if (isStaleForSession(data)) return;
+      retireChannel(data?.channelType);
     };
-    // A notification that carries a session id from a different station session is stale (it
-    // belongs to a session that has since logged out / relogged in on the same cc instance), so it
-    // must not retire a target or report a failure in the current session — mirrors the store's
-    // own session fence in handleStateChange().
-    const isStaleSession = (data?: {agentSessionId?: string}): boolean =>
-      Boolean(data?.agentSessionId && sessionIdRef.current && data.agentSessionId !== sessionIdRef.current);
-    const onChannelSuccess = (data: {channelType?: ChannelType; agentSessionId?: string}) => {
-      if (isStaleSession(data)) return;
-      retire(data?.channelType);
-    };
-    const onChannelFailure = (data: {channelType?: ChannelType; agentSessionId?: string}) => {
-      if (isStaleSession(data)) return;
+    const onChannelFailure = (data: CompletionData) => {
+      if (isStaleForSession(data)) return;
       // Attribute the failure to its owning request with the same oldest-awaiting rule as
       // retirement, so a late failure for a channel owned by a superseded request never raises a
       // false alarm on the newer foreground request.
@@ -751,7 +797,7 @@ export const useGranularAgentState = ({
       const owner = ids.find((id) => bookkeeping.activeRequests.get(id)?.has(channel)) ?? null;
       const supersededByNewer =
         owner !== null && ids.some((id) => id > owner && bookkeeping.activeRequests.get(id)?.has(channel));
-      retire(channel);
+      retireChannel(channel);
       if (owner !== null && !supersededByNewer) setHasStateChangeError(true);
     };
     cc.on(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
@@ -759,6 +805,9 @@ export const useGranularAgentState = ({
     return () => {
       cc.off(AGENT_STATE_CHANGE_SUCCESS, onChannelSuccess);
       cc.off(AGENT_CHANNEL_STATE_CHANGE_FAILED, onChannelFailure);
+      // Unmounted: keep retiring completions at session scope so a target settled while hidden does
+      // not linger and block a later dedup/retry on remount (error reporting resumes on remount).
+      attachUnmountedRetireListeners(cc);
     };
   }, [cc]);
 
@@ -773,13 +822,14 @@ export const useGranularAgentState = ({
   // wins), so a channel still settling toward a superseded target is filtered by where it is
   // actually heading, not by its stale stored state.
   const effectiveChannelStates = (): ChannelStates => {
-    const effective: ChannelStates = {...channelStates};
+    const latest = channelStatesRef.current;
+    const effective: ChannelStates = {...latest};
     [...bookkeeping.activeRequests.keys()]
       .sort((a, b) => a - b)
       .forEach((id) => {
         bookkeeping.activeRequests.get(id)?.forEach((target, channel) => {
           effective[channel] = {
-            ...channelStates[channel],
+            ...latest[channel],
             agentState: target.state,
             auxCodeId: target.auxCodeId,
             pendingIdle: false,
@@ -816,16 +866,18 @@ export const useGranularAgentState = ({
     try {
       await cc.setAgentState({state, auxCodeId: idleCode.id, agentId, lastStateChangeReason: '', channelType});
     } catch (error) {
-      // A synchronous SDK validation error (e.g. NO_ACTIVE_CHANNELS, voice not ready) never reaches
-      // the backend, so no per-channel notification will ever settle these targets — drop them here.
-      // A backend channel failure instead rejects on the first channel's agent:stateChangeFailed
-      // while every requested channel still emits its own success/failure notification; the event
-      // handlers (retire) remove each channel as it settles. Dropping the whole group here would
-      // delete still-in-flight siblings, so a later selection would treat a channel that is still
-      // settling as already done and skip re-sending it — leaving it to drift to the superseded
-      // target. Keep the siblings and let their own notifications retire them. Either way, rethrow
-      // for runStateChange to flag the error.
-      if ((error as {details?: {type?: string}})?.details?.type === 'SDK_VALIDATION_ERROR') {
+      // Keep this group's targets only for a backend per-channel failure: setAgentState rejects on
+      // the first channel's agent:stateChangeFailed while every requested channel still emits its
+      // own success/failure notification, so the completion listeners retire each as it settles.
+      // Dropping them here would delete still-in-flight siblings and let a later selection treat a
+      // channel that is still settling as already done. Any OTHER rejection produces no per-channel
+      // notification — a synchronous SDK validation error (NO_ACTIVE_CHANNELS, voice not ready) or a
+      // transport/dispatch failure — so nothing else will ever retire these targets; drop them here
+      // or an identical retry would be filtered out as a no-op. The SDK tags a backend channel
+      // failure with this error id (stateChangeV2's notifFail). Either way, rethrow for
+      // runStateChange to flag the error.
+      const isBackendChannelFailure = (error as {id?: unknown})?.id === 'Service.aqm.agent.stateChange';
+      if (!isBackendChannelFailure) {
         channelType.forEach((channel) => active?.delete(channel));
       }
       throw error;
@@ -834,8 +886,8 @@ export const useGranularAgentState = ({
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {
-    if (inFlightRef.current) return;
-    inFlightRef.current = true;
+    if (bookkeeping.inFlight) return;
+    bookkeeping.inFlight = true;
     // Prune any earlier request that already drained before starting a new one.
     bookkeeping.activeRequests.forEach((pending, id) => {
       if (pending.size === 0) bookkeeping.activeRequests.delete(id);
@@ -854,7 +906,7 @@ export const useGranularAgentState = ({
         method: 'runStateChange',
       });
     } finally {
-      inFlightRef.current = false;
+      bookkeeping.inFlight = false;
       setIsPending(false);
     }
   };
@@ -879,7 +931,9 @@ export const useGranularAgentState = ({
       const toIdle = channelTypes.filter((channelType) => changes[channelType] === false);
       await requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, toAvailable);
       if (toIdle.length === 0) return;
-      const idleCode = getLastSetIdleCode(channelStates, idleCodes);
+      // Resolve the idle code from the latest confirmed map (the first group's await may have moved
+      // it), consistent with how the second group diffs channel state below.
+      const idleCode = getLastSetIdleCode(channelStatesRef.current, idleCodes);
       if (!idleCode) throw new Error('No idle code available');
       await requestStateChange(AGENT_STATE_IDLE, idleCode, toIdle);
     });
