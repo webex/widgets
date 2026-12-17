@@ -904,7 +904,16 @@ export const useGranularAgentState = ({
     // A logout/relogin during the await supersedes this action; don't report its success into the
     // new session.
     if (isActionStale()) return;
-    onStateChange?.(idleCode, channelType);
+    // Isolate the consumer callback: a throw here must not abort a mixed Apply's remaining (queued)
+    // SDK requests or be mistaken for a state-change failure (mirrors V1's callOnStateChange).
+    try {
+      onStateChange?.(idleCode, channelType);
+    } catch (error) {
+      logger.error(`CC-Widgets: GranularAgentState: Error in onStateChange - ${error?.message ?? error}`, {
+        module: 'useGranularAgentState',
+        method: 'requestStateChange',
+      });
+    }
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {

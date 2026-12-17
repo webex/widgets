@@ -718,6 +718,28 @@ describe('useGranularAgentState', () => {
     second.unmount();
   });
 
+  it('should not let a throwing onStateChange abort the queued Idle group or report a failure', async () => {
+    const channelStates: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+    };
+    // The consumer callback throws after the Available group succeeds.
+    onStateChange.mockImplementationOnce(() => {
+      throw new Error('consumer boom');
+    });
+    const {result} = renderGranularHook(channelStates);
+    await act(async () => {
+      await result.current.applyChannelAvailability({telephony: true, chat: false});
+    });
+    // The Available group (telephony) went out and its callback threw, but the queued Idle group
+    // (chat) is still dispatched and the thrown callback is not surfaced as a state-change failure.
+    expect(setAgentState).toHaveBeenCalledWith(
+      expect.objectContaining({state: 'Available', channelType: ['telephony']})
+    );
+    expect(setAgentState).toHaveBeenCalledWith(expect.objectContaining({state: 'Idle', channelType: ['chat']}));
+    expect(result.current.hasStateChangeError).toBe(false);
+  });
+
   it('should surface a failure for a pending channel a newer edit did not target', async () => {
     const channelStates: ChannelStates = {
       telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},

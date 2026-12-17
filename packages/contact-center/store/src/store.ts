@@ -141,6 +141,7 @@ class Store implements IStore {
           this.wellnessAgentSessionId = registeredSessionId;
           this.legacyAuxCodeId = registeredSessionId ? response.lastStateAuxCodeId || '' : '';
           this.legacyAgentState = this.legacyAuxCodeId ? (this.legacyAuxCodeId === '0' ? 'Available' : 'Idle') : '';
+          this.manageChannelAvailability = response.manageChannelAvailability === true;
         });
         this.teams = response.teams;
         this.loginOptions = response.webRtcEnabled
@@ -151,7 +152,6 @@ class Store implements IStore {
         this.agentId = response.agentId;
         this.wrapupCodes = response.wrapupCodes;
         this.isAgentLoggedIn = response.isAgentLoggedIn;
-        this.manageChannelAvailability = response.manageChannelAvailability === true;
         this.deviceType = response.deviceType ?? this.loginOptions[0];
         this.dialNumber = response.dn;
         this.teamId = response.currentTeamId ?? '';
