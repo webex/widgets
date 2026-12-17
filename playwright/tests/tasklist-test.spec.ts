@@ -154,11 +154,12 @@ export default function createTaskListTests() {
   });
 
   test('Verify Task List for incoming Call', async () => {
+    const page = testManager.agent1Page;
     await createCallTask(testManager.callerPage, process.env[`${testManager.projectName}_ENTRY_POINT`]!);
-    await changeUserState(testManager.agent1Page, USER_STATES.AVAILABLE);
-    let incomingTaskDiv = await waitForIncomingTask(testManager.agent1Page, TASK_TYPES.CALL);
-    await testManager.agent1Page.waitForTimeout(1000);
-    const taskListItem = testManager.agent1Page.getByTestId('task-list').getByRole('listitem').first();
+    await changeUserState(page, USER_STATES.AVAILABLE);
+    const incomingTaskDiv = await waitForIncomingTask(page, TASK_TYPES.CALL);
+    await page.waitForTimeout(1000);
+    const taskListItem = page.getByTestId('task-list').getByRole('listitem').first();
     expect(taskListItem).toBeVisible();
     const taskListAcceptButton = taskListItem.getByTestId('task:accept-button').first();
     const taskListDeclineButton = taskListItem.getByTestId('task:decline-button').first();
@@ -168,6 +169,23 @@ export default function createTaskListTests() {
     await expect(incomingTaskDiv.getByTestId('task:decline-button')).toBeVisible();
     await expect(taskListAcceptButton).toBeVisible();
     await expect(taskListDeclineButton).toBeVisible();
+
+    await test.step('Keep Accept and Decline in both surfaces at 360 × 600', async () => {
+      const desktopViewport = page.viewportSize()!;
+      await page.setViewportSize({width: 360, height: 600});
+      try {
+        for (const surface of [taskListItem, incomingTaskDiv]) {
+          for (const action of ['task:accept-button', 'task:decline-button']) {
+            const button = surface.getByTestId(action);
+            await button.scrollIntoViewIfNeeded();
+            await expect(button).toBeInViewport({ratio: 1});
+          }
+        }
+      } finally {
+        await page.setViewportSize(desktopViewport);
+      }
+    });
+
     await taskListAcceptButton.click();
     await testManager.agent1Page.waitForTimeout(1000);
     await expect(taskListAcceptButton).not.toBeVisible();

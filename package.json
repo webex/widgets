@@ -9,7 +9,7 @@
     "packages/contact-center/*",
     "widgets-samples/**/**"
   ],
-  "packageManager": "yarn@4.5.1",
+  "packageManager": "yarn@4.10.3",
   "devDependencies": {
     "@babel/plugin-transform-runtime": "^7.29.0",
     "@babel/preset-typescript": "7.25.9",
@@ -48,7 +48,8 @@
   },
   "resolutions": {
     "@momentum-design/components": "0.133.23",
-    "@momentum-design/icons": "0.17.0"
+    "@momentum-design/icons": "0.17.0",
+    "node-forge": "^1.4.3"
   },
   "scripts": {
     "clean": "yarn workspaces foreach --all --topological --parallel run clean && rm -rf node_modules",
@@ -57,6 +58,10 @@
     "test:e2e": "yarn playwright test",
     "test:styles": "yarn workspaces foreach --all --exclude webex-widgets run test:styles",
     "test:tooling": "NODE_ENV=test jest --coverage",
+    "test:consumer-builds": "node tooling/consumer-builds/run.cjs",
+    "consumer-builds:matrix": "node tooling/consumer-builds/config.cjs",
+    "consumer-builds:pack": "node tooling/consumer-builds/candidates.cjs pack",
+    "consumer-builds:verify": "node tooling/consumer-builds/candidates.cjs verify",
     "test:cc-widgets": "yarn workspaces foreach --all --exclude webex-widgets --exclude samples-cc-wc-app --exclude samples-cc-react-app run test:unit",
     "test:meetings-widget": "yarn workspaces foreach --all --verbose --include @webex/widgets run test:unit",
     "build:dev": "NODE_ENV=development yarn build",
