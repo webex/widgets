@@ -9567,18 +9567,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/calling@npm:3.13.0-next.11":
-  version: 3.13.0-next.11
-  resolution: "@webex/calling@npm:3.13.0-next.11"
+"@webex/calling@npm:3.13.1-next.14":
+  version: 3.13.1-next.14
+  resolution: "@webex/calling@npm:3.13.1-next.14"
   dependencies:
     "@types/platform": "npm:1.3.4"
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/internal-media-core": "npm:2.32.4"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-feature": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-metrics": "npm:3.13.0-next.8"
-    "@webex/media-helpers": "npm:3.13.0-next.4"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/internal-media-core": "npm:2.32.5"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-feature": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/media-helpers": "npm:3.13.1-next.5"
     async-mutex: "npm:0.4.0"
     backoff: "npm:2.5.0"
     buffer: "npm:6.0.3"
@@ -9587,7 +9587,7 @@ __metadata:
     uuid: "npm:8.3.2"
     ws: "npm:8.17.1"
     xstate: "npm:4.30.6"
-  checksum: 10c0/8e5a4b64cdbb2a26a5bc6dddd4c4ddc11d6fcbc3a71c7bdaff7685d402500437f852742f9c43427d0ab52a12bc4ad6a720edde53de0c236f7e1b239b8f8fc5d8
+  checksum: 10c0/b24c4e57b8b7abf284b422cf1c68f7aef0c83b891c9360f996b128baa8df318a7e4b721cae253858db811365c9dca90208d749f5372e591646a147e4bfc164de
   languageName: node
   linkType: hard
 
@@ -9799,7 +9799,7 @@ __metadata:
     "@testing-library/react": "npm:16.0.1"
     "@types/jest": "npm:29.5.14"
     "@types/react-test-renderer": "npm:18"
-    "@webex/contact-center": "npm:3.13.0-next.18"
+    "@webex/contact-center": "npm:3.13.1-next.25"
     "@webex/event-dictionary-ts": "npm:^1.0.2191"
     "@webex/test-fixtures": "workspace:*"
     babel-jest: "npm:29.7.0"
@@ -10019,17 +10019,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/common-timers@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/common-timers@npm:3.13.0"
-  checksum: 10c0/2cb3d9837e3238c555f5fb6bb6b16b19fefa87969c4e0d2e0b81ef2b09552e0c8cb7aaf0d24ee03fae82905df889245b4be01b2a9676c213e574f3f79e5b1c07
+"@webex/common-timers@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/common-timers@npm:3.13.1"
+  checksum: 10c0/278e340f772ec6297f3d11268558f9a36f8f9169deb12362e38c3cbd2f5163b272a6b5431e28e88bb3eddcc1b55cc15a1d35cda5b86f0d15a5bba77df70dc846
   languageName: node
   linkType: hard
 
-"@webex/common-timers@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/common-timers@npm:3.13.0-next.3"
-  checksum: 10c0/482d53811dc7c6442956780efe72cf1f82ee1419bf3b05912162c29b872e8e25116a5cf84751d3ea2613bf1da5afb1c73de9155cdba805f087678731b96299c2
+"@webex/common-timers@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/common-timers@npm:3.13.1-next.4"
+  checksum: 10c0/03c2ffb0f93d59149158e32f18b3756ce88882d60aa35add0ad167128e585d9d08e52dda9af4064a8d1fc55214839b38e2e8a471e5ff411ab48ef4f608d6a7ff
   languageName: node
   linkType: hard
 
@@ -10066,9 +10066,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/common@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/common@npm:3.13.0"
+"@webex/common@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/common@npm:3.13.1"
   dependencies:
     backoff: "npm:^2.5.0"
     bowser: "npm:^2.11.0"
@@ -10077,13 +10077,13 @@ __metadata:
     lodash: "npm:^4.17.21"
     safe-buffer: "npm:^5.2.0"
     urlsafe-base64: "npm:^1.0.0"
-  checksum: 10c0/ff8dc4fa435ffdd65da28a8688dad4fb857cc48e1d66bf6769681132323c7462c3f7f7a61b63a69391ccaa4cb2ad3991e7bb80eb92eba687007fd2f25475e782
+  checksum: 10c0/cd8593de26297e923ee8380d73669038bca6a731e9af854c916f7d5770be2c2b4a1b3313ba684efa355e8aed84a8bcb7200993a6346eae1fd50d3cd6b9934df5
   languageName: node
   linkType: hard
 
-"@webex/common@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/common@npm:3.13.0-next.3"
+"@webex/common@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/common@npm:3.13.1-next.4"
   dependencies:
     backoff: "npm:^2.5.0"
     bowser: "npm:^2.11.0"
@@ -10092,7 +10092,7 @@ __metadata:
     lodash: "npm:^4.17.21"
     safe-buffer: "npm:^5.2.0"
     urlsafe-base64: "npm:^1.0.0"
-  checksum: 10c0/a252695415def355ae3d8c659c4c331e288cc4c39bdc81a77c24863b2f1d1d89148888a3854a51993b937976db0eec0a9d82a02f693a23f0a6541e9fdcfdd2d5
+  checksum: 10c0/be5adfd2fb13375ab68726c6d680acb2b32849265e71cc3a3914aca83c44649828eaaea3e42f9c1aa1b678554ef7f6a9a304804404fa7033e76a76191cb44576
   languageName: node
   linkType: hard
 
@@ -10139,23 +10139,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/contact-center@npm:3.13.0-next.18":
-  version: 3.13.0-next.18
-  resolution: "@webex/contact-center@npm:3.13.0-next.18"
+"@webex/contact-center@npm:3.13.1-next.25":
+  version: 3.13.1-next.25
+  resolution: "@webex/contact-center@npm:3.13.1-next.25"
   dependencies:
     "@types/platform": "npm:1.3.4"
-    "@webex/calling": "npm:3.13.0-next.11"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-metrics": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-support": "npm:3.13.0-next.12"
-    "@webex/plugin-authorization": "npm:3.13.0-next.8"
-    "@webex/plugin-logger": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/calling": "npm:3.13.1-next.14"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-support": "npm:3.13.1-next.13"
+    "@webex/plugin-authorization": "npm:3.13.1-next.10"
+    "@webex/plugin-logger": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     jest-html-reporters: "npm:3.0.11"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
     xstate: "npm:5.24.0"
-  checksum: 10c0/54768db26bcef7064c30b5fa734e151b23f887201d5cedef369ecacfb8b95ace21bc60700b6681e01ec15fd36514ae3058c6ec44760a41037f2a6b4f4bc1750a
+  checksum: 10c0/c792fe1c820c35cdcb5bd2648f7154085811acc2eea62082906387372da487e4303f6470013f464f163c8f77be49ccf50aeee3de76307b4a7c2aae067be7b9c4
   languageName: node
   linkType: hard
 
@@ -10207,21 +10207,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/helper-html@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/helper-html@npm:3.13.0"
+"@webex/helper-html@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/helper-html@npm:3.13.1"
   dependencies:
     lodash: "npm:^4.17.21"
-  checksum: 10c0/abcf94617f7bbc37660adaa54094aaa45af74a78f1df9128395378692e5067ac8d26aa4ca6d746a16ea5629fee8356514182802086e9ed6826244f50c4cf4417
+  checksum: 10c0/163d1c47990ceb88ea7ed7b98f46f0ba5416e26dc9b330ef08e09cc94a8b3f42140594a6749e524c1df0618d5f9b029a6844798ce8b5e041b6b7c48f14b29540
   languageName: node
   linkType: hard
 
-"@webex/helper-html@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/helper-html@npm:3.13.0-next.3"
+"@webex/helper-html@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/helper-html@npm:3.13.1-next.4"
   dependencies:
     lodash: "npm:^4.17.21"
-  checksum: 10c0/35f1dd3a15243bf84e441ae468fcf77f333d1254f22541e6026ddd5d6ab73b413624a3b1bc14dc66f8cc1dbaae1b8f60cbf69aec7c215b7bcaf73e724574c761
+  checksum: 10c0/78c7a2b7d36c608e4fe6a161474ec6add52172ebd8d8f785aee8f488ea3ed58903dd1af15f62afd259b70930553650e8bc24e51acc1dd5086a16b6f9b313db87
   languageName: node
   linkType: hard
 
@@ -10242,37 +10242,37 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/helper-image@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/helper-image@npm:3.13.0"
+"@webex/helper-image@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/helper-image@npm:3.13.1"
   dependencies:
-    "@webex/http-core": "npm:3.13.0"
-    "@webex/test-helper-chai": "npm:3.13.0"
-    "@webex/test-helper-file": "npm:3.13.0"
-    "@webex/test-helper-mocha": "npm:3.13.0"
+    "@webex/http-core": "npm:3.13.1"
+    "@webex/test-helper-chai": "npm:3.13.1"
+    "@webex/test-helper-file": "npm:3.13.1"
+    "@webex/test-helper-mocha": "npm:3.13.1"
     exifr: "npm:^5.0.3"
     gm: "npm:^1.23.1"
     lodash: "npm:^4.17.21"
     mime: "npm:^2.4.4"
     safe-buffer: "npm:^5.2.0"
-  checksum: 10c0/8d60c97ee1fb1af85e558419658514d5364872e178aa66c0d0e1dfad68644575cb44cef463f57962546d815e022da2db498422175c3960bd7a928da309f651e4
+  checksum: 10c0/4b491882331ef876d88b55d3142ddf53eb80dd9f424553f9887a4ad7e537a9fbbf8b92ec2185f40bda99b3f0eb3070532d98a8b0be796f26872f3196d470aac8
   languageName: node
   linkType: hard
 
-"@webex/helper-image@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/helper-image@npm:3.13.0-next.3"
+"@webex/helper-image@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/helper-image@npm:3.13.1-next.4"
   dependencies:
-    "@webex/http-core": "npm:3.13.0-next.3"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-file": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
+    "@webex/http-core": "npm:3.13.1-next.4"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-file": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
     exifr: "npm:^5.0.3"
     gm: "npm:^1.23.1"
     lodash: "npm:^4.17.21"
     mime: "npm:^2.4.4"
     safe-buffer: "npm:^5.2.0"
-  checksum: 10c0/cfb082d24dc654c4d6c43471aafb7f187132e56d9fc61f84a2383e5b5571e1cef9c305ff72454ba8236df13139323493cd41709def6a1dd8b9ef052b4e46e0e7
+  checksum: 10c0/bb90502d3e3ad1f6affd0f8aeb10eee2f24bc65fbf4e2611ead0dcd9e46494ee028ffeacdaa8f4b7f20e5ee5a53763a99418b27cb66b205f0a627862367c6d01
   languageName: node
   linkType: hard
 
@@ -10317,11 +10317,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/http-core@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/http-core@npm:3.13.0"
+"@webex/http-core@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/http-core@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
     file-type: "npm:^16.0.1"
     global: "npm:^4.4.0"
     is-function: "npm:^1.0.1"
@@ -10331,15 +10331,15 @@ __metadata:
     request: "npm:^2.88.0"
     safe-buffer: "npm:^5.2.0"
     xtend: "npm:^4.0.2"
-  checksum: 10c0/611c2fa76f00d0b47eb4d0909884a915f645506fd960b7c719b660f58ae6983bca4d4dc1d83ab6ae77fbd3fa92b8e535c9734baf229fdf2043d3195872cd1d13
+  checksum: 10c0/c137e6fa787e1047a59a41fc5854a47777e87122fe37de9dc965da770702b63b50dfc570225d5870720595071a1e96b382ebca598a756c251f22bf98b0517a43
   languageName: node
   linkType: hard
 
-"@webex/http-core@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/http-core@npm:3.13.0-next.3"
+"@webex/http-core@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/http-core@npm:3.13.1-next.4"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
+    "@webex/common": "npm:3.13.1-next.4"
     file-type: "npm:^16.0.1"
     global: "npm:^4.4.0"
     is-function: "npm:^1.0.1"
@@ -10349,7 +10349,7 @@ __metadata:
     request: "npm:^2.88.0"
     safe-buffer: "npm:^5.2.0"
     xtend: "npm:^4.0.2"
-  checksum: 10c0/3b3e7c9d61798e76ff43ddcf89ccbb7acab46d59a58851f7f053731361ecd2dcb88cf20630c1abe6cd05187c43b33a44399dfbb5ad2fd91d2e17c93d0095fe83
+  checksum: 10c0/2b6dd6e2c5fb8fdd2f48068a89e0dd410f023149787847f66aca81753562af8954a9c3f0dc7170528846d33a55db80b3f3396025c8bf542b9fab58ba47a88660
   languageName: node
   linkType: hard
 
@@ -10370,23 +10370,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-media-core@npm:2.32.4":
-  version: 2.32.4
-  resolution: "@webex/internal-media-core@npm:2.32.4"
+"@webex/internal-media-core@npm:2.32.5":
+  version: 2.32.5
+  resolution: "@webex/internal-media-core@npm:2.32.5"
   dependencies:
     "@babel/runtime": "npm:^7.18.9"
     "@babel/runtime-corejs2": "npm:^7.25.0"
     "@webex/rtcstats": "npm:^1.5.5"
     "@webex/ts-sdp": "npm:1.8.2"
     "@webex/web-capabilities": "npm:^1.13.1"
-    "@webex/web-client-media-engine": "npm:3.47.4"
+    "@webex/web-client-media-engine": "npm:3.47.7"
     events: "npm:^3.3.0"
     ip-anonymize: "npm:^0.1.0"
     typed-emitter: "npm:^2.1.0"
     uuid: "npm:^8.3.2"
     webrtc-adapter: "npm:^8.1.2"
     xstate: "npm:^4.30.6"
-  checksum: 10c0/e2722a62b31e29397209547d0ceaeb725093f20b39d4cd103ee49f76bb5836113c3dde92648eb6bc80af71ae343ad9a525613c71d5c957b41dd992fb2836f420
+  checksum: 10c0/b52653d36a8cfff3eac346ccf56bbf54ff6ea8c994dbe63486d049865a1dbecdf1d7e302692ad18869d398946e59dbac8e69d5aecbaeb63c407f5f5de2edfe24
   languageName: node
   linkType: hard
 
@@ -10404,17 +10404,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-calendar@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-calendar@npm:3.13.0-next.12"
+"@webex/internal-plugin-calendar@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-calendar@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/e37bfd75510a3c044f36831a68e5d67ac0b784d51f81d59d5a76487bf00a70a0ce389b5bf61598ed7804f64a8aebb234b97e25b9bc979266465f7da146e3596a
+  checksum: 10c0/a6fb2f289b37d69182d315670b4be7ad7929e633de65034a23f526e8bd36591ae89436dd4db159ce48d8ad42145bf560f8533e44e5ecfa122fc34185379eaa47
   languageName: node
   linkType: hard
 
@@ -10436,39 +10436,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-conversation@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-conversation@npm:3.13.0"
+"@webex/internal-plugin-conversation@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-conversation@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/helper-html": "npm:3.13.0"
-    "@webex/helper-image": "npm:3.13.0"
-    "@webex/internal-plugin-encryption": "npm:3.13.0"
-    "@webex/internal-plugin-user": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/helper-html": "npm:3.13.1"
+    "@webex/helper-image": "npm:3.13.1"
+    "@webex/internal-plugin-encryption": "npm:3.13.1"
+    "@webex/internal-plugin-user": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     crypto-js: "npm:^4.1.1"
     lodash: "npm:^4.17.21"
     node-scr: "npm:^0.3.0"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/b5d6b9c4962c26e6d38b1d2d556d0e29271878b37063e793027991ea873335dc94b5e708cfab825186b2a2990ef5a348b68550e6d53cb1f5f889a9191c65afc1
+  checksum: 10c0/b40c4e0b1d7bddecea4cd3f4ac965d2d36f9c09f97ec09b986cd3c99d6edd01398e09caa29359f01937c44543ccae3382bd853a8b805a8fb6758612eb87c376c
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-conversation@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-conversation@npm:3.13.0-next.12"
+"@webex/internal-plugin-conversation@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-conversation@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/helper-html": "npm:3.13.0-next.3"
-    "@webex/helper-image": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-user": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/helper-html": "npm:3.13.1-next.4"
+    "@webex/helper-image": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-user": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     crypto-js: "npm:^4.1.1"
     lodash: "npm:^4.17.21"
     node-scr: "npm:^0.3.0"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/005d6e1a758e7fc74b610e1aa8c0ae9a91d730c0b93789786ff06a3a9d944050cb540e43b7f675cfbca7b55ab9070d3088edcc913cff33e4c958ab44def6fc4f
+  checksum: 10c0/14df5c9bc26f3b8a479dc66c94439e781e1c37d0a9f9c4a034f6e2f895bf13355b039d2471b5562128ffa0a571a221b0f5874f493be4b8c3ad1010e9ffe9f3c5
   languageName: node
   linkType: hard
 
@@ -10488,51 +10488,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-device@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-device@npm:3.13.0"
+"@webex/internal-plugin-device@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-device@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/common-timers": "npm:3.13.0"
-    "@webex/http-core": "npm:3.13.0"
-    "@webex/internal-plugin-metrics": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/common-timers": "npm:3.13.1"
+    "@webex/http-core": "npm:3.13.1"
+    "@webex/internal-plugin-metrics": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     ampersand-collection: "npm:^2.0.2"
     ampersand-state: "npm:^5.0.3"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/5cc8792b59cc31d6844f31eebcb4167ebb81b89b521839bc51d582ee06ae6cef014db664ddea17dc41759c2e69258435a78c6cefedc17f38c8b01435a8413de8
+  checksum: 10c0/87f1f65ffc296c3d23173329af716b95772877c9d147c8ebdcc3c84e2d219b2e5423ad7c1f7e45582ecf2325b2c36009099afb9e07a50b7137233575cc4a75cb
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-device@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-device@npm:3.13.0-next.8"
+"@webex/internal-plugin-device@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/internal-plugin-device@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/http-core": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-metrics": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/http-core": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     ampersand-collection: "npm:^2.0.2"
     ampersand-state: "npm:^5.0.3"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/086bffdc741be950050ee3ef8c321ba0604a5651973b559d36ee89f832ab510755228ec0b8c635eb61e9aa13fc8a2565829d485b1862aa8c214c1473cacf9d05
+  checksum: 10c0/89ef0dea1d8b8f413b1dc00dccb9da4540926daeb66720e34aeba787007396c1f06760e56516de00141c6cb47da31ed2c84fe57a44d31a523cb8397385af5dbe
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-dss@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-dss@npm:3.13.0-next.8"
+"@webex/internal-plugin-dss@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-dss@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/6f10c3b0923b6867feecac768d9b684ffbcf6ce8689f4784988a3b01bf031dd790261d98817763e894a93dd2db51e1995a408ae08dd6d80d1107df42820d28f4
+  checksum: 10c0/d980b7a04ee533f2ba3de9d9a44dae1f8f23155e7ba665430c980dddb1eadb6f0d2ca728bf3163a4f9cdbab6e4e06a1c78b05b058b6f56a6c3690ab8c3f73207
   languageName: node
   linkType: hard
 
@@ -10562,18 +10562,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-encryption@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-encryption@npm:3.13.0"
+"@webex/internal-plugin-encryption@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-encryption@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/common-timers": "npm:3.13.0"
-    "@webex/http-core": "npm:3.13.0"
-    "@webex/internal-plugin-device": "npm:3.13.0"
-    "@webex/internal-plugin-mercury": "npm:3.13.0"
-    "@webex/kms-caroots": "npm:3.13.0"
-    "@webex/test-helper-file": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/common-timers": "npm:3.13.1"
+    "@webex/http-core": "npm:3.13.1"
+    "@webex/internal-plugin-device": "npm:3.13.1"
+    "@webex/internal-plugin-mercury": "npm:3.13.1"
+    "@webex/kms-caroots": "npm:3.13.1"
+    "@webex/test-helper-file": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     asn1js: "npm:3.0.10"
     debug: "npm:^4.3.4"
     isomorphic-webcrypto: "npm:^2.3.8"
@@ -10585,22 +10585,22 @@ __metadata:
     safe-buffer: "npm:^5.2.0"
     uuid: "npm:^3.3.2"
     valid-url: "npm:^1.0.9"
-  checksum: 10c0/d8faae05204a2150c56a036e54211e78209d89cbad576e75001f787b1df175d17681fd51c18857cc7a30c1a266781d481e1f5d892a90e291259a6fa9b3bccfbe
+  checksum: 10c0/fbd03749061af741a5d6c5f3dac7fa2527e93350386a3cd672650b5e33586111464d04f6e32f5421b0305543c2ae9b2d34ba3df44ad117b17bb5b5bfbce6d6cc
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-encryption@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-encryption@npm:3.13.0-next.12"
+"@webex/internal-plugin-encryption@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-encryption@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/http-core": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/kms-caroots": "npm:3.13.0-next.3"
-    "@webex/test-helper-file": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/http-core": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/kms-caroots": "npm:3.13.1-next.4"
+    "@webex/test-helper-file": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     asn1js: "npm:3.0.10"
     debug: "npm:^4.3.4"
     isomorphic-webcrypto: "npm:^2.3.8"
@@ -10612,7 +10612,7 @@ __metadata:
     safe-buffer: "npm:^5.2.0"
     uuid: "npm:^3.3.2"
     valid-url: "npm:^1.0.9"
-  checksum: 10c0/1d06ed223be61e972387843786c9b4950026e37461f7885d175003e293a6e4a4f49720a3c374a379fcc2fdea8a8fe1497159d65bf4913589172057a90b238791
+  checksum: 10c0/25a10e4112f29204de7743bfe3c67e6f91baf8c37f66489dafd7da2af12677ebc6b254a31b9dbd82991b67b6f7026f579cf2e7a56f49c06a65dc44765bb4f20e
   languageName: node
   linkType: hard
 
@@ -10628,46 +10628,48 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-feature@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-feature@npm:3.13.0"
+"@webex/internal-plugin-feature@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-feature@npm:3.13.1"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/internal-plugin-device": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/198c691ac2e541b32039571e2b8133b41c4e88ca2cf8c4d20498c858b68ed86e0189bc07702bc0a95e6226a93ed64a249cca79e4b6eb1423f4cae9be20af217e
+  checksum: 10c0/bd342c03bb65f6bdbc5c74d02b8968f8d491bc6aebcca7c852c8ccd390f3ca0a2fd3165de004cf61f3afa9d0326e94323ba27003303a4fe33be6ee63968bf593
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-feature@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-feature@npm:3.13.0-next.8"
+"@webex/internal-plugin-feature@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/internal-plugin-feature@npm:3.13.1-next.10"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/5179fcb521106d882fa39670a6f377b7ae7809d3075d340589dfae2eec496b3b2b130489cf7ec2d51ff684ae3f15cc3b9c9b987066f49058d588f8ad8126bb80
+  checksum: 10c0/385b1b774d2de7d645e2db0082792679983b6ed20684d175da1f2e8dbbeecb879f52f34a865627df6c6e7a7041649be8e3c388bacbab52402a4edca04a900a4f
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-identity@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-identity@npm:3.13.0-next.8"
+"@webex/internal-plugin-identity@npm:3.13.1-next.11":
+  version: 3.13.1-next.11
+  resolution: "@webex/internal-plugin-identity@npm:3.13.1-next.11"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/plugin-people": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     asn1js: "npm:3.0.10"
+    base64-js: "npm:1.5.1"
     pkijs: "npm:3.3.3"
-  checksum: 10c0/966349a516aac1b0473ee257c99249f9abee5ae1afe59628f4f65c33a26db4781595e1623706f04d99cb0068878ade74b0e0b8bac358d074a2fc2fd7631932b8
+  checksum: 10c0/07618fc98062175a4c92e75b3b81275852b3b74a026139f446ab39f986486632d79a4785be2d52f8dfad4e4abff46fb1c19ccae28d600f37929584d868af5fda
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-llm@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-llm@npm:3.13.0-next.8"
+"@webex/internal-plugin-llm@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-llm@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-  checksum: 10c0/6b562a3c09ba726208ed0ec981eb733519b0e8afe194db98d57e530f3939315074f948428888754623753cd8a69b4d2947f7cc3ba49e8772860990fefb440b59
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+  checksum: 10c0/594247bdae84e84d031073f88941745ea96452d9531b4ddf3094eed8a6b954be7bf19e16973435bf9b6d658793e8f4971025323bd5d976190e045329832de91c
   languageName: node
   linkType: hard
 
@@ -10685,17 +10687,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-locus@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-locus@npm:3.13.0-next.8"
+"@webex/internal-plugin-locus@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-locus@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/7c24fee868325aa4a8935834954f41ca228a7d8ca32c732ce3817d756aec46d4db7cb263f216ab4e46c35ec421c1529caa7e90b992bdf71bacb4249f5a47cb0b
+  checksum: 10c0/9b7378c63c93192fd3ea5a64f659de8f5e7ac5d9a588aa4f27e96700a7bf47cff0c40344f5d91294bc7b156a30f9f818791abaf8293b9072705666c5265e2f76
   languageName: node
   linkType: hard
 
@@ -10716,20 +10718,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-lyra@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-lyra@npm:3.13.0-next.12"
+"@webex/internal-plugin-lyra@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-lyra@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-feature": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-locus": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-feature": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-locus": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     bowser: "npm:^2.11.0"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/ef1e5de1140fcaf04b8b3d0130f55a4af397574a611872f5353b656f5aaa2ee418783a0639bcf5a73075fe8726e0ab0a4b7444a6a98146cdb70d4d9f12876d91
+  checksum: 10c0/9ae01c09a04b8fc5ba5814ce10a31dc14c880ec7a49e3da9358dd8b201bd98e17dc734e4b809df744ae2091d4528f2a60f95ff2368949c9e8e5043a79914bad0
   languageName: node
   linkType: hard
 
@@ -10757,51 +10759,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-mercury@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-mercury@npm:3.13.0"
+"@webex/internal-plugin-mercury@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-mercury@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/common-timers": "npm:3.13.0"
-    "@webex/internal-plugin-device": "npm:3.13.0"
-    "@webex/internal-plugin-feature": "npm:3.13.0"
-    "@webex/internal-plugin-metrics": "npm:3.13.0"
-    "@webex/test-helper-chai": "npm:3.13.0"
-    "@webex/test-helper-mocha": "npm:3.13.0"
-    "@webex/test-helper-mock-web-socket": "npm:3.13.0"
-    "@webex/test-helper-mock-webex": "npm:3.13.0"
-    "@webex/test-helper-refresh-callback": "npm:3.13.0"
-    "@webex/test-helper-test-users": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/common-timers": "npm:3.13.1"
+    "@webex/internal-plugin-device": "npm:3.13.1"
+    "@webex/internal-plugin-feature": "npm:3.13.1"
+    "@webex/internal-plugin-metrics": "npm:3.13.1"
+    "@webex/test-helper-chai": "npm:3.13.1"
+    "@webex/test-helper-mocha": "npm:3.13.1"
+    "@webex/test-helper-mock-web-socket": "npm:3.13.1"
+    "@webex/test-helper-mock-webex": "npm:3.13.1"
+    "@webex/test-helper-refresh-callback": "npm:3.13.1"
+    "@webex/test-helper-test-users": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     backoff: "npm:^2.5.0"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
     ws: "npm:^8.17.1"
-  checksum: 10c0/e6c3d04ce71160c0fea65c53d7d3166d4e8c3a58c7e8184443ce8f22a5cb300c86258a49cfaa7e008e5afc61ade69cb26b9ae704aaa18815299c1af5287906ee
+  checksum: 10c0/dc68769486255a06d14bea780cac93d3f9f3f5d4af4f54bc698a185048a6d422d78916e86a7a61fada604703087bc2a5a2668c65bfc54f783dab0a22744ed79b
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-mercury@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-mercury@npm:3.13.0-next.8"
+"@webex/internal-plugin-mercury@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-mercury@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-feature": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-metrics": "npm:3.13.0-next.8"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-web-socket": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/test-helper-refresh-callback": "npm:3.13.0-next.3"
-    "@webex/test-helper-test-users": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-feature": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-web-socket": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/test-helper-refresh-callback": "npm:3.13.1-next.4"
+    "@webex/test-helper-test-users": "npm:3.13.1-next.3"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     backoff: "npm:^2.5.0"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
     ws: "npm:^8.17.1"
-  checksum: 10c0/fe8c93a5410ffc7063fa6282900be6e1d17bb0a05280d0f03a6219c09ce680a72a9d5ee23f3b0a3e1e3abcc552a0576aa11eb84b4134a5d30541f35d27e74102
+  checksum: 10c0/96d8898e06fd5e3bc227a4b48c915c41a7d5b018d1550a644e2d5961a69935f9a71a0a885839155c1b6dca6c0cef474fcf2d22bf187c12794ef0e990e46590e4
   languageName: node
   linkType: hard
 
@@ -10818,39 +10820,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-metrics@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-metrics@npm:3.13.0"
+"@webex/internal-plugin-metrics@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-metrics@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/common-timers": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/common-timers": "npm:3.13.1"
     "@webex/event-dictionary-ts": "npm:^1.0.2220"
-    "@webex/test-helper-chai": "npm:3.13.0"
-    "@webex/test-helper-mock-webex": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/test-helper-chai": "npm:3.13.1"
+    "@webex/test-helper-mock-webex": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     ip-anonymize: "npm:^0.1.0"
     isbot: "npm:5.2.1"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/c1923d43cd35727e0d7bfb3ae1c055a35d850a5a0e188f8955a0bf437cf0f0de2cf5a15c4a60d225c707c1833986d901dd68c3949d61ce7975185398bcf83c13
+  checksum: 10c0/f335580238c13f612f4bcd75cb6573e2a7444288aea40686e569dd59e0d58b14306fa7f1b6473e1f7cf1bcfb5ca60e668849872a0a5affe4787271306fbb7600
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-metrics@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-metrics@npm:3.13.0-next.8"
+"@webex/internal-plugin-metrics@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/internal-plugin-metrics@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
     "@webex/event-dictionary-ts": "npm:^1.0.2220"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     ip-anonymize: "npm:^0.1.0"
     isbot: "npm:5.2.1"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/b6c2144d33dc8b1faae0c37c826bd4e51ef95fa632ac094f742a12d8d4b7753c2d1988caa64620403295a480ffce1fa3ce5696c0ece515401af837edff7306b6
+  checksum: 10c0/aebff01275f57b675c5d4f652e2c6d476875ee06c6b915cd776357233545a4076d6f799056ff1f0eecd0ae161f1f00ab7e3e9b9c35038332799230441d1dd113
   languageName: node
   linkType: hard
 
@@ -10870,19 +10872,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-presence@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-presence@npm:3.13.0-next.8"
+"@webex/internal-plugin-presence@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-presence@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/test-helper-test-users": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/test-helper-test-users": "npm:3.13.1-next.3"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/273e40a3eb07e170afff2d00351b0e1bb8df55a033721ab4adb1daa0312dc801779cff9261a010ba0599172666e0aee3c99d49b5bddaa401f04742fa4caa6194
+  checksum: 10c0/ae2cf848f3a1a489189f221000721fe48abf63d446b6f9f77ee3001fd7b8b0aed7a35cb5d29eddc78426602c2ea46f55be5380bb625049149e4af770995d7a2a
   languageName: node
   linkType: hard
 
@@ -10901,18 +10903,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-search@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-search@npm:3.13.0-next.12"
+"@webex/internal-plugin-search@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-search@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/092f43c1a601d2f777cc8b33603f436bf9eb0c6941fbb5770cd5cbf7552cbb9706cf2b6a68dbcf9b4e539eacd8aea0bd8c2c13b8345920138d66adb7fa05f40e
+  checksum: 10c0/a74696d51d9c07ff4a1362ecc692f16890b3ee132c46273a75079fbbee912a793f3d36d0d95a8bcfa8afe3cc6141f711ad5cee0fb099027e5392f1c96f244b98
   languageName: node
   linkType: hard
 
@@ -10933,34 +10935,34 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-support@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/internal-plugin-support@npm:3.13.0-next.12"
+"@webex/internal-plugin-support@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-support@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-search": "npm:3.13.0-next.12"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-file": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/test-helper-test-users": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-search": "npm:3.13.1-next.13"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-file": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/test-helper-test-users": "npm:3.13.1-next.3"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/ada3c8c9311de6cf82839edc222fcc81c5f741cc64c323e8f1896f3511f8588226b18582b1fc64e3f587f045aca6435a948d2fdb143ff6653b9eeb1dfb1570c1
+  checksum: 10c0/2a9683f84d6a12d5825b66d3c2a0cb22ee748f622b2f538c78105d67fcd9e6a65f97ab4fe9e15aa98829c85dde29ce6a2242ba6d036bb15147af61677efd70bc
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-task@npm:^3.13.0-next.12":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-task@npm:3.13.0"
+"@webex/internal-plugin-task@npm:^3.13.1-next.13":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-task@npm:3.13.1"
   dependencies:
-    "@webex/internal-plugin-conversation": "npm:3.13.0"
-    "@webex/internal-plugin-device": "npm:3.13.0"
-    "@webex/internal-plugin-encryption": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/internal-plugin-conversation": "npm:3.13.1"
+    "@webex/internal-plugin-device": "npm:3.13.1"
+    "@webex/internal-plugin-encryption": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/ecc770d8e4c2c6b214ebcc2c2cc579d3a026571090985d804b65141c70d4c2bbcba01d058a2e840b9fa3f9bb452d67eed8c07f65bc6eb82e1d4bc34965669790
+  checksum: 10c0/726b335f66c8dc7949aa147d235016e256f6e0c7943363d551a5f2a92df0dbb305d95f3a926df4191ec09996de5945aba185cc99923e43129b0a8f1aa1188bf7
   languageName: node
   linkType: hard
 
@@ -10980,47 +10982,47 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-user@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/internal-plugin-user@npm:3.13.0"
+"@webex/internal-plugin-user@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/internal-plugin-user@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/internal-plugin-device": "npm:3.13.0"
-    "@webex/test-helper-chai": "npm:3.13.0"
-    "@webex/test-helper-mock-webex": "npm:3.13.0"
-    "@webex/test-helper-test-users": "npm:3.13.0"
-    "@webex/webex-core": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/internal-plugin-device": "npm:3.13.1"
+    "@webex/test-helper-chai": "npm:3.13.1"
+    "@webex/test-helper-mock-webex": "npm:3.13.1"
+    "@webex/test-helper-test-users": "npm:3.13.1"
+    "@webex/webex-core": "npm:3.13.1"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/91922232047b8be5be22c7aa15bc91c71967e5e4b295b019becaf1d9c6fa4379c0d0b6dafbf8deeb4bc6fb3bb5da82fe71a2972437acb22c73bd02860c50b300
+  checksum: 10c0/0777623a7a792573d5fcef66ee5d6f674e36616c4894b4929c0ba960d2afb2c539f728193d18e4513073520e8fa42648a6b4ef3a609871cd40e0efc1c79a471a
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-user@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-user@npm:3.13.0-next.8"
+"@webex/internal-plugin-user@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/internal-plugin-user@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/test-helper-test-users": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/test-helper-test-users": "npm:3.13.1-next.3"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/60512d12641a60743b3243455e641db1a6091fbbc8eda50a865268ee13c12b466eb4f4c172020b7714d1487b1e6fcc992124cfb9af66e4a79eb9b7f58483a530
+  checksum: 10c0/ea674babb6c11e4fa231eddd4952e78e43dbbe0d2e2de9ad1d628ce49682e5faaadc001549b01428dc1a1c70c276e7c04dbba7ddefd75d2b4914a6575d3f2b59
   languageName: node
   linkType: hard
 
-"@webex/internal-plugin-voicea@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/internal-plugin-voicea@npm:3.13.0-next.8"
+"@webex/internal-plugin-voicea@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/internal-plugin-voicea@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-llm": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-llm": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/fc147326feb266f0c3fc455b21d15bd191d7fb3c0aaa845bc001698b0af8223341a125e5527cd277c424a1291321e3b6dbfffcbc527e41f788505ed352496851
+  checksum: 10c0/3ab78252c858792c305e01137bdb0f180494ae1d5befd91bf6e4d2b8ca8c85fd31605f8da8fd63f6f477318814463596f1df21d5720526d55a9a242b92468973
   languageName: node
   linkType: hard
 
@@ -11031,27 +11033,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/kms-caroots@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/kms-caroots@npm:3.13.0"
+"@webex/kms-caroots@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/kms-caroots@npm:3.13.1"
   dependencies:
     asn1js: "npm:3.0.10"
     pkijs: "npm:3.3.3"
   bin:
     webex-kms-caroots: ./cli.js
-  checksum: 10c0/1a5b8780611cf60e540281b790169fa38aa9d6b4448084a6691c169a8ce6d1071e3b9243227364bb40c0b74b211ea9446c5e21f00ceeb8ad8a54f25c3ac93155
+  checksum: 10c0/8ff8bff7f09b6b5d113036db38187d9272ba0661dd08e863383e881243dc54b52169cfa214eb5aec5def0d8804b4c9b84d5bc2f8eaa51272cf3dc0a53ab843ae
   languageName: node
   linkType: hard
 
-"@webex/kms-caroots@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/kms-caroots@npm:3.13.0-next.3"
+"@webex/kms-caroots@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/kms-caroots@npm:3.13.1-next.4"
   dependencies:
     asn1js: "npm:3.0.10"
     pkijs: "npm:3.3.3"
   bin:
     webex-kms-caroots: ./cli.js
-  checksum: 10c0/31c67a26fcdfd84913e3a48ab69cde767afe1be710ff874a7fa517d1e8383c2a7ffcbc9f08732dcbde4b09563ac888f5d8468a0576b0ac654a1316e9b7d6296f
+  checksum: 10c0/cbc64ff7273c04052db58c84b77fa37a2eb6623e241d45ffb1cb228ea815afe7d5bc9af6d2a9e24d92eb7c080d7e36db504045f813483af1c826dc380eb7d81f
   languageName: node
   linkType: hard
 
@@ -11068,14 +11070,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/media-helpers@npm:3.13.0-next.4":
-  version: 3.13.0-next.4
-  resolution: "@webex/media-helpers@npm:3.13.0-next.4"
+"@webex/media-helpers@npm:3.13.1-next.5":
+  version: 3.13.1-next.5
+  resolution: "@webex/media-helpers@npm:3.13.1-next.5"
   dependencies:
-    "@webex/internal-media-core": "npm:2.32.4"
+    "@webex/internal-media-core": "npm:2.32.5"
     "@webex/ts-events": "npm:^1.1.0"
     "@webex/web-media-effects": "npm:2.40.0"
-  checksum: 10c0/47e9de9c378708489436d0ef0b0645d046c701ffd6bdd3e1ad1b6c8d2db0ccb3ddf2ae2eac1057b9e940e3a66a519ea54f1a36757a03b757e6e6fe4d6709c401
+  checksum: 10c0/2291c212c5be3e68bf3ca7aa27f913185502a6897039b55ecf2cb5f9791d1bed9a68f8aa50597b27c504f91ac058dbb15863aa58ecda6e38b134cf49719788a7
   languageName: node
   linkType: hard
 
@@ -11109,40 +11111,40 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-attachment-actions@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-attachment-actions@npm:3.13.0-next.12"
+"@webex/plugin-attachment-actions@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-attachment-actions@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     debug: "npm:^4.3.4"
     lodash: "npm:^4.17.21"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-messages": 3.13.0-next.12
-    "@webex/plugin-people": 3.13.0-next.8
-  checksum: 10c0/67981a8a4dab6491bc34c149016cfa7f324b8f2886832e410e5427972e8dad4a6294e46208625ebe55078ce487ce6f49a4ac70d2ac5b5c4ad19667a19566baee
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-messages": 3.13.1-next.13
+    "@webex/plugin-people": 3.13.1-next.13
+  checksum: 10c0/1cbc830de4c1d3427f5ba7bf47731a66e2ceaae68376bb939c77ee5e86a120c81d88c1e0c12647c4854f8b83091f23d879e90d8eb75e232803d65cc0f52a0704
   languageName: node
   linkType: hard
 
-"@webex/plugin-authorization-browser-first-party@npm:3.13.0-next.9":
-  version: 3.13.0-next.9
-  resolution: "@webex/plugin-authorization-browser-first-party@npm:3.13.0-next.9"
+"@webex/plugin-authorization-browser-first-party@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-authorization-browser-first-party@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/storage-adapter-local-storage": "npm:3.13.0-next.8"
-    "@webex/test-helper-automation": "npm:3.13.0-next.3"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/test-helper-test-users": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/storage-adapter-local-storage": "npm:3.13.1-next.10"
+    "@webex/test-helper-automation": "npm:3.13.1-next.4"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/test-helper-test-users": "npm:3.13.1-next.3"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     crypto-js: "npm:^4.1.1"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/9763a69d793ff354e3cf2a7462e22d4167f2c92747a866ee38682538e1bd985a25b3626414c3edd76977fdcde4ead528b6ebf7c8eff3ec8a91448fc7021ecbf0
+  checksum: 10c0/f76b7f6d2293b3ae223c56f1a60191c2289743347a32cb8f37eac7dc80f596c61882fac3c531dd4733d9c5121ce1da71acdafc76a66b60b18c4e4ecff6957a96
   languageName: node
   linkType: hard
 
@@ -11163,20 +11165,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-authorization-browser@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-authorization-browser@npm:3.13.0-next.8"
+"@webex/plugin-authorization-browser@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-authorization-browser@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/plugin-authorization-node": "npm:3.13.0-next.8"
-    "@webex/storage-adapter-local-storage": "npm:3.13.0-next.8"
-    "@webex/storage-adapter-spec": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/plugin-authorization-node": "npm:3.13.1-next.10"
+    "@webex/storage-adapter-local-storage": "npm:3.13.1-next.10"
+    "@webex/storage-adapter-spec": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     jsonwebtoken: "npm:^9.0.2"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/6e7d3562f9746bbeb4a9189b17a32d02f7629312291cfc0afa5ab06c8489ed359c887efeb3069899939ebb340c956a09d83982631752a829260966094f824fa5
+  checksum: 10c0/b61594781a466d3f770a84f562680281adfa376884d0aeaf219b6d2694b5631512de08bf367e2c68621a6f4dfce00bbf029f2333c3126c7581f331973440e3ba
   languageName: node
   linkType: hard
 
@@ -11193,16 +11195,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-authorization-node@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-authorization-node@npm:3.13.0-next.8"
+"@webex/plugin-authorization-node@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-authorization-node@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     jsonwebtoken: "npm:^9.0.0"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/27775b7b03e4b7dfba689f222fdbb7c16d094c00da52bc876bc8938d0ce76579d8521281ae8fb3de45b91d1667305431d225b4feabe218109dfede445e7ec099
+  checksum: 10c0/7cd5049089fffacd57e485001408af72d5fd59008338b55f01d85d04881e4051e8c37ca27ddda8585529c0b59174ec7763b8f3675a9b47ec88f0dcb379d0d3b1
   languageName: node
   linkType: hard
 
@@ -11216,13 +11218,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-authorization@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-authorization@npm:3.13.0-next.8"
+"@webex/plugin-authorization@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-authorization@npm:3.13.1-next.10"
   dependencies:
-    "@webex/plugin-authorization-browser": "npm:3.13.0-next.8"
-    "@webex/plugin-authorization-node": "npm:3.13.0-next.8"
-  checksum: 10c0/1e4ea39d6c8d05b151983cc9fad552f84785a1ef18a2e7276cf09fa7b82d1715b2261b91b24ba5febdaa5f77361289a969b814852fb22cde915ca7f2fe574b19
+    "@webex/plugin-authorization-browser": "npm:3.13.1-next.10"
+    "@webex/plugin-authorization-node": "npm:3.13.1-next.10"
+  checksum: 10c0/1a1310291f0aec2ebe579e4c016a231e71a87797801bc98d019ec087ae7da3ed13070111bc46260a76ea33406be484112642b60c9a494a5a8412af4cae983905
   languageName: node
   linkType: hard
 
@@ -11244,31 +11246,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-device-manager@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-device-manager@npm:3.13.0-next.12"
+"@webex/plugin-device-manager@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-device-manager@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-calendar": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-lyra": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-search": "npm:3.13.0-next.12"
-    "@webex/plugin-authorization": "npm:3.13.0-next.8"
-    "@webex/plugin-logger": "npm:3.13.0-next.8"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-calendar": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-lyra": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-search": "npm:3.13.1-next.13"
+    "@webex/plugin-authorization": "npm:3.13.1-next.10"
+    "@webex/plugin-logger": "npm:3.13.1-next.10"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/9d8b96dfd5dd0d907452c055c768899caec2add951e3b6fb14514b3e2a358b6bb339cd2504e52c6acd15e4197cb227ddc6f9b29aa398bbf76efbfcd91a641434
+  checksum: 10c0/f61f92258f13ff744fcd861963265ed89d037f6edc77560efd8ad8a8663358f1ee30526f8d413df1ff320881b868a14e0a1b9ea5cc95d066065adbb53a187302
   languageName: node
   linkType: hard
 
-"@webex/plugin-encryption@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-encryption@npm:3.13.0-next.12"
+"@webex/plugin-encryption@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-encryption@npm:3.13.1-next.13"
   dependencies:
-    "@webex/internal-plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/webex-core": "npm:3.13.0-next.8"
-  checksum: 10c0/38bf18ee6f218050c255c4b0ffc6b1d6377a2976cfac9a1479464a83a551708f96b4a38dbd0f0e4bcdd2e930a2af835784ca51aff62c5e965e35959be5b3ecbd
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
+  checksum: 10c0/26c2a9c268f72f8062dd7dbd9d0b34acd5d4a09e15f471e9f0af2fd28c76cce9df251971521a7597a13a47432eeb7846d529efa65c2bf6d213a1dbfd3bda96f0
   languageName: node
   linkType: hard
 
@@ -11286,17 +11288,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-logger@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-logger@npm:3.13.0-next.8"
+"@webex/plugin-logger@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-logger@npm:3.13.1-next.10"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
-    "@webex/test-helper-mock-webex": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
+    "@webex/test-helper-mock-webex": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/c6e0e428ccc7eed87a35bc2d3a706813f110bc9e04d2853a45d9a617a499413e56a08bf74be69de9156034330172a710a03f136ba0623a37a63bd3290a8fe0b6
+  checksum: 10c0/33b547a86ce5e3046c807c8774d4459cdff1adb63b4471cb2cee412959dbe85470cf9e6bf7223124248c4feb92c8b72ed845eab0b3d2852d514c38880d17aae2
   languageName: node
   linkType: hard
 
@@ -11327,28 +11329,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-meetings@npm:3.13.0-next.16":
-  version: 3.13.0-next.16
-  resolution: "@webex/plugin-meetings@npm:3.13.0-next.16"
+"@webex/plugin-meetings@npm:3.13.1-next.17":
+  version: 3.13.1-next.17
+  resolution: "@webex/plugin-meetings@npm:3.13.1-next.17"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
+    "@webex/common": "npm:3.13.1-next.4"
     "@webex/event-dictionary-ts": "npm:^1.0.2215"
-    "@webex/internal-media-core": "npm:2.32.4"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-identity": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-llm": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-metrics": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-support": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-user": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-voicea": "npm:3.13.0-next.8"
-    "@webex/media-helpers": "npm:3.13.0-next.4"
-    "@webex/plugin-people": "npm:3.13.0-next.8"
-    "@webex/plugin-rooms": "npm:3.13.0-next.12"
+    "@webex/internal-media-core": "npm:2.32.5"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-identity": "npm:3.13.1-next.11"
+    "@webex/internal-plugin-llm": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-support": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-user": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-voicea": "npm:3.13.1-next.13"
+    "@webex/media-helpers": "npm:3.13.1-next.5"
+    "@webex/plugin-people": "npm:3.13.1-next.13"
+    "@webex/plugin-rooms": "npm:3.13.1-next.13"
     "@webex/ts-sdp": "npm:^1.8.1"
     "@webex/web-capabilities": "npm:^1.13.1"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     ampersand-collection: "npm:^2.0.2"
     bowser: "npm:^2.11.0"
     btoa: "npm:^1.2.1"
@@ -11362,7 +11364,7 @@ __metadata:
     uuid: "npm:^3.3.2"
     webrtc-adapter: "npm:^8.1.2"
     xxh3-ts: "npm:^2.0.1"
-  checksum: 10c0/c75e63d7a8ac8fb913a088348110eed61295fa0e7a1deefb395b2ff9a649cbdb781f854104daf885ed4b2ca8496a7070efcef0603929ba95dd5221affcb759a1
+  checksum: 10c0/3d7c56de33168ce0c95d266d07e98cf8307d8ef5feb112f7a9f397ec98017fe7f7dfd2834d95acc48d807cc8a169f9b0cfa4193a2413e7926de8add686112864
   languageName: node
   linkType: hard
 
@@ -11384,22 +11386,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-memberships@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-memberships@npm:3.13.0-next.12"
+"@webex/plugin-memberships@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-memberships@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     debug: "npm:^4.3.4"
     lodash: "npm:^4.17.21"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-messages": 3.13.0-next.12
-    "@webex/plugin-people": 3.13.0-next.8
-    "@webex/plugin-rooms": 3.13.0-next.12
-  checksum: 10c0/8803f75e5d4c9a7818558eae0b89a499762dd53f9ac837e029b693614ff1e198276e9a50eeae1e02b4429099da8283b903e39b60113f176e9d329aa88de9a0bb
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-messages": 3.13.1-next.13
+    "@webex/plugin-people": 3.13.1-next.13
+    "@webex/plugin-rooms": 3.13.1-next.13
+  checksum: 10c0/167132257a2894c8a7ec60565d427c5ab8506b9a7d0fcbea882299057f7f70d00447fabc378899ca6f0725a5da8ef60befc980816dd499cb4220450456da4a06
   languageName: node
   linkType: hard
 
@@ -11421,22 +11423,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-messages@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-messages@npm:3.13.0-next.12"
+"@webex/plugin-messages@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-messages@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     debug: "npm:^4.3.4"
     lodash: "npm:^4.17.21"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-people": 3.13.0-next.8
-    "@webex/plugin-rooms": 3.13.0-next.12
-  checksum: 10c0/e40bfd47458e44fc8e02202d81690b7b9d1cb16d493ce1a7fd5fb9095598d611502bf123bad5fd77a4376e676e1777bd2b5e44990a7c53c31e3408ef82943de3
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-people": 3.13.1-next.13
+    "@webex/plugin-rooms": 3.13.1-next.13
+  checksum: 10c0/00bfa9a94dc78285c3539521b32ac1d375c666ed8bb1406ed1b00b3d27e83f02799f8bd8954fb9d57bbb43c26d3c0a13ce171577c2600b5ca4cdeee1e959dcc0
   languageName: node
   linkType: hard
 
@@ -11451,14 +11453,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-people@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-people@npm:3.13.0-next.8"
+"@webex/plugin-people@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-people@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
-  checksum: 10c0/0e87e2e4d12fd0c0ad680ba1d163d499f4f5a9f5d3f6b39b02a51e4d8444de6ad2b256dd26319326c294abb5c50329e844ab8a6e59b68d9b518be8ede1a57845
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
+  checksum: 10c0/746ad92bab75204d9b8e6aaf70d470d5b86054e219c254fe7299827d41177db50d4bc8c1f25ef473de89826d54ac6471a77313abbbe8dece3850ad37778b06e7
   languageName: node
   linkType: hard
 
@@ -11480,20 +11482,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-rooms@npm:3.13.0-next.12":
-  version: 3.13.0-next.12
-  resolution: "@webex/plugin-rooms@npm:3.13.0-next.12"
+"@webex/plugin-rooms@npm:3.13.1-next.13":
+  version: 3.13.1-next.13
+  resolution: "@webex/plugin-rooms@npm:3.13.1-next.13"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/internal-plugin-conversation": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/internal-plugin-conversation": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     debug: "npm:^4.3.4"
     lodash: "npm:^4.17.21"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-people": 3.13.0-next.8
-  checksum: 10c0/3517385a78feebe0d10d7a2bc064e9a354cbf930f104f9ae577b518242b1a9b2457a1ef448caf44d791290fac5e9de329561e5e66725bebf66a2ee9bf6271f68
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-people": 3.13.1-next.13
+  checksum: 10c0/7b0a0666f3e0f2b0606976dd7770fc9249d4e034b51b3d6d6d2cef772dcb4c0c50d2c7e73c75caebf8c2dbf24d1b8fb8a571c7fde8639defc4600eee42f0b06b
   languageName: node
   linkType: hard
 
@@ -11510,17 +11512,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-team-memberships@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-team-memberships@npm:3.13.0-next.8"
+"@webex/plugin-team-memberships@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-team-memberships@npm:3.13.1-next.10"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-rooms": 3.13.0-next.12
-    "@webex/plugin-teams": 3.13.0-next.8
-  checksum: 10c0/369b29faacc1e1ddc96258fec382ccba24fd99c65623c306ada3ff8ff750052e24fa9a0cb45079f2eaec8e54a28165140777cb5068743b9d62fad872f90f021a
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-rooms": 3.13.1-next.13
+    "@webex/plugin-teams": 3.13.1-next.10
+  checksum: 10c0/123000093bdc874accb3eab528382a8b08cf94df063c007ab9c9178a7d770fb6f926a206f8a09eac897f225e577b47351fe131a3081308df8e6a488ced4e178d
   languageName: node
   linkType: hard
 
@@ -11540,18 +11542,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-teams@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-teams@npm:3.13.0-next.8"
+"@webex/plugin-teams@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-teams@npm:3.13.1-next.10"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-memberships": 3.13.0-next.12
-    "@webex/plugin-rooms": 3.13.0-next.12
-  checksum: 10c0/228ef8130c2d9df1013a4a28916a5ff97d9bb2a12620780d62099633a175a083e7fe6c34e1a8e1aa8c359a59df4d0f75c3b37b3997245ced7619fed0d661827b
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-memberships": 3.13.1-next.13
+    "@webex/plugin-rooms": 3.13.1-next.13
+  checksum: 10c0/c79976f0be9133d4324e9e7f489bd7f949a4e4e56f73b9b05bdf7646a176ea6f319ce5b6ab7b3a79572b2f73c09eb9da41f1e089a03257516a00a96830ee0525
   languageName: node
   linkType: hard
 
@@ -11567,16 +11569,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/plugin-webhooks@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/plugin-webhooks@npm:3.13.0-next.8"
+"@webex/plugin-webhooks@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/plugin-webhooks@npm:3.13.1-next.10"
   dependencies:
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
   peerDependencies:
-    "@webex/plugin-logger": 3.13.0-next.8
-    "@webex/plugin-rooms": 3.13.0-next.12
-  checksum: 10c0/ef4d40b388d4077c771c2ee4e885dfacfbde4cf6f958185d2332fcafa2f4323e0a3c51ebb1c8d8340780c66642dd07418d900dafc123f6a525b0ba4802346b80
+    "@webex/plugin-logger": 3.13.1-next.10
+    "@webex/plugin-rooms": 3.13.1-next.13
+  checksum: 10c0/9949a3e33f4d952ba4f5b2964623d0d56280179a5d79cb81b942d2e9dd5c5031ec1f1973803f00d7d33e2b8faf63337ced9dd5a869593ffedc7d65c173efb4e9
   languageName: node
   linkType: hard
 
@@ -11616,14 +11618,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/storage-adapter-local-storage@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/storage-adapter-local-storage@npm:3.13.0-next.8"
+"@webex/storage-adapter-local-storage@npm:3.13.1-next.10":
+  version: 3.13.1-next.10
+  resolution: "@webex/storage-adapter-local-storage@npm:3.13.1-next.10"
   dependencies:
-    "@webex/storage-adapter-spec": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
-    "@webex/webex-core": "npm:3.13.0-next.8"
-  checksum: 10c0/ca9171cbda4ed31151d4fb55a05432ae9fce9bdb70ae856662db45cd18c4a3080ac901de30913f1c77bba15819be21aa088ca24e71a9cf144c0823fa32eb3068
+    "@webex/storage-adapter-spec": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
+    "@webex/webex-core": "npm:3.13.1-next.9"
+  checksum: 10c0/252c7666d90c37d4abf30806e9078578f36c51702e7850b3ae0cecd1a884e9d4b962a1387cc7863bd5d8baf4dab1fccdb6fa0e509294e812118e2b6c4a7e148f
   languageName: node
   linkType: hard
 
@@ -11636,21 +11638,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/storage-adapter-spec@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/storage-adapter-spec@npm:3.13.0"
+"@webex/storage-adapter-spec@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/storage-adapter-spec@npm:3.13.1"
   dependencies:
-    "@webex/test-helper-chai": "npm:3.13.0"
-  checksum: 10c0/a661aec231722f4f4431e316d3f9b0dc2f04891541b3426c350340f18f0249d96d4ba6d83cf6296996bfd43e633c80c531ce62146974d56b100e1003254cddf8
+    "@webex/test-helper-chai": "npm:3.13.1"
+  checksum: 10c0/b0b7f529072d0e14f7ec0e5d06900738d20655766db152f78f5fb867707a135ef209c57d760ede3e6be078b1625640e284a2c65f664d6bf0fea04330e21ad497
   languageName: node
   linkType: hard
 
-"@webex/storage-adapter-spec@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/storage-adapter-spec@npm:3.13.0-next.3"
+"@webex/storage-adapter-spec@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/storage-adapter-spec@npm:3.13.1-next.4"
   dependencies:
-    "@webex/test-helper-chai": "npm:3.13.0-next.3"
-  checksum: 10c0/2a3ab54de199be37f95d50ed5c44b2b2f142501af88d9a32d135f6509ef6bbac369a8b27256b8d7690735c967c38787b985727b0dc24d1cf01b047f766b8f6c7
+    "@webex/test-helper-chai": "npm:3.13.1-next.4"
+  checksum: 10c0/5784e15f19ac8b97ffad25ba89cfd6acc5a1ce05eca72025842ac33962a7ca9aeacda494ee9f1fa1fd601ad38592f5b40ec99fb48fbef8b2958747f21c03c529
   languageName: node
   linkType: hard
 
@@ -11685,14 +11687,14 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@webex/test-helper-automation@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-automation@npm:3.13.0-next.3"
+"@webex/test-helper-automation@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-automation@npm:3.13.1-next.4"
   dependencies:
     es6-promise: "npm:^4.2.8"
     lodash: "npm:^4.17.21"
     require-dir: "npm:^0.3.2"
-  checksum: 10c0/e06b3b2f502b0d740e29450b714bd89ec5272fe88fbbae1791e7dd5071b14937553b3d3f3a4fae23bbb8389eb1e425969e814787a152a66b2cf92f629ea26fa7
+  checksum: 10c0/a3da8f9ea057c9a45369799bd5144c9e5567ab23da9437d7ee50c56ec04c0fa7663db2ba9dba8968b548e5cbbedbfe29ca6bb6ee2cbbf4d772ec77e9bfeda6e6
   languageName: node
   linkType: hard
 
@@ -11707,25 +11709,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-chai@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-chai@npm:3.13.0"
+"@webex/test-helper-chai@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-chai@npm:3.13.1"
   dependencies:
-    "@webex/test-helper-file": "npm:3.13.0"
+    "@webex/test-helper-file": "npm:3.13.1"
     check-error: "npm:^1.0.2"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/170dde80ce2c72ec9c8ccb64d44992e1051d93faf054ff67dc02a31e294d9788683ea012375e751ce84901d69b81c9f2af6b0a00f9fd8841ce0daaeb1be40625
+  checksum: 10c0/de669f7ac9d42fd6eb7615c1cf205a4f8ad978c5631568d7f805ef009473b0d79aedc77bf0f7a664b4c1b53d905d3d67698afb022845eb9f6cb731354b2d9309
   languageName: node
   linkType: hard
 
-"@webex/test-helper-chai@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-chai@npm:3.13.0-next.3"
+"@webex/test-helper-chai@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-chai@npm:3.13.1-next.4"
   dependencies:
-    "@webex/test-helper-file": "npm:3.13.0-next.3"
+    "@webex/test-helper-file": "npm:3.13.1-next.4"
     check-error: "npm:^1.0.2"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/22f3dbec5d91ddd24c5d6daa0beeee3b52e8ad1291ffb64750f60548339f051794a0c16d16c38257919837d1adce9aaa102e9eabb467b2c304614c4a84e39899
+  checksum: 10c0/ec7cda3765c1414a89c515e232459e8e7852f1ee90c9c337e5c5b123855c2d1728b4df077d713891afe713b8c312592d1d91185b9d8bba4a03c288079d8ad52e
   languageName: node
   linkType: hard
 
@@ -11742,29 +11744,29 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-file@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-file@npm:3.13.0"
+"@webex/test-helper-file@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-file@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/test-helper-make-local-url": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/test-helper-make-local-url": "npm:3.13.1"
     es6-promise: "npm:^4.2.8"
     file-type: "npm:^16.0.1"
     xhr: "npm:^2.5.0"
-  checksum: 10c0/d406d277952fe332b382c5818749e1d4d00b94406e06b2856d0448c58ba5c16290cbea6cb6bbb3536a0a0d8b40ed3298140c099d37745a1cac34b94035dc54f0
+  checksum: 10c0/bf6519600c9cef4dffc1f9b38a897b14f00f5b306444199a9087dd036434ae09bacd9f565deb1fda1a039640b1af62acfc44ec75f91ecc2a7c3b0e02d58ebf6a
   languageName: node
   linkType: hard
 
-"@webex/test-helper-file@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-file@npm:3.13.0-next.3"
+"@webex/test-helper-file@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-file@npm:3.13.1-next.4"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/test-helper-make-local-url": "npm:3.13.0-next.3"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/test-helper-make-local-url": "npm:3.13.1-next.4"
     es6-promise: "npm:^4.2.8"
     file-type: "npm:^16.0.1"
     xhr: "npm:^2.5.0"
-  checksum: 10c0/5bb3da5731dab827c8edf7de178e3d9f8c03644a6796bddeff195eb4992da08406d3105d85b5a8ce577a20fb2ef5df6089b0ab0a858b5a509c3eaae11c6955b8
+  checksum: 10c0/b453bd203adb4809c4892bda518ae7e61183e2381edbe5937a0c79d5ec731c806f4761a73008364308304415cdf2e74a98ab9f7b843344196e272331009806b5
   languageName: node
   linkType: hard
 
@@ -11775,17 +11777,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-make-local-url@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-make-local-url@npm:3.13.0"
-  checksum: 10c0/57fcc68fca7c11e20ee8d65e4e841b8ac44b25a5e94c409c72beaca187b78140b241b526b5dac11614fa46d8d9d6cda7cc86235b94a45c61c517ec9c365d6580
+"@webex/test-helper-make-local-url@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-make-local-url@npm:3.13.1"
+  checksum: 10c0/4ea9f2404ba307825a430038ad8f530d38e540debbf62c846e7679c8783dac6f97f3d6f6359c5dc4edfa06d56e829a82900f70512bcd72c0e8f94bc489a2a47e
   languageName: node
   linkType: hard
 
-"@webex/test-helper-make-local-url@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-make-local-url@npm:3.13.0-next.3"
-  checksum: 10c0/e6061b00f221bab2eaafba91c531178b89621e0790ec3db0a7c9c200df759f335ae056552185a1a12739aa535c7a3dc9dc3a557457f09b89a61f4ab46fec1d46
+"@webex/test-helper-make-local-url@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-make-local-url@npm:3.13.1-next.4"
+  checksum: 10c0/5f2cf57f23785f539592431b1fbc3afb4226b4ae17301af494767383529af9ff7a39c68103ccd14d6b8c20ade9fb5bbf70eb00ca0f3371eaa702b51f385aa222
   languageName: node
   linkType: hard
 
@@ -11798,21 +11800,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mocha@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-mocha@npm:3.13.0"
+"@webex/test-helper-mocha@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-mocha@npm:3.13.1"
   dependencies:
     bowser: "npm:^2.11.0"
-  checksum: 10c0/24b5765b6564a7fb9a78a72c71289156a84362073e585fc655c81fa21d383b250bb107120aaa4d7be9ee0add9ac88b6f83a039c4ac009ec05b51f54d770883d9
+  checksum: 10c0/486783fb7a567e1eb24261c0d0d61e1f4aa06a0a69a58aee505508634cd8b9e7cc220e47c52405d0d0863af1d9913e5d3356bc2bd15353e3450485aee5780b16
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mocha@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-mocha@npm:3.13.0-next.3"
+"@webex/test-helper-mocha@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-mocha@npm:3.13.1-next.4"
   dependencies:
     bowser: "npm:^2.11.0"
-  checksum: 10c0/b7eea345c64fd04abc791dfd5f31ff6d10a5574395c582bdcc80c120c1eeeb6239ea2cd6b1041292217d90664c6078e40336c143a7a581545b87f6792a8d8ca4
+  checksum: 10c0/ab3e9d4da0eb600bdd8a51e945af0bb714c63048ce9db1ce0854b5580f1376034b1c5049bab1e9a4874c8be0bfb8163afe59869ba23ad410fa84b2675e0df0dc
   languageName: node
   linkType: hard
 
@@ -11823,17 +11825,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mock-web-socket@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-mock-web-socket@npm:3.13.0"
-  checksum: 10c0/aaada6bba5c08670e8db451fff091741b85cf2373052c79f5fc4a5784b09e28423e6e03945836e3da7c64b0967c3ca92f9b0c3dce0f8573e860b1079c965a2e7
+"@webex/test-helper-mock-web-socket@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-mock-web-socket@npm:3.13.1"
+  checksum: 10c0/d630655f1a288a7dc29b02dc07f1c32bc78e07c0cbf8a2f19db5de89a90a742a451d1d2a996e8a7693dd80915ace8c7e632cb5432b0c9f8d16668548b1622eed
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mock-web-socket@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-mock-web-socket@npm:3.13.0-next.3"
-  checksum: 10c0/5171b4b0b813f64ea40c9345dfdfc902ce8e5acc44af76115ad7d6ef79bec6e99246babe3a67f1da95e4adab604c1ca31f7ad72abd4e9f545b0bfaf43954672f
+"@webex/test-helper-mock-web-socket@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-mock-web-socket@npm:3.13.1-next.4"
+  checksum: 10c0/a0e85091c7b694987a9ab0d0cc201875d56a5f40b744d3f3f0b795605a4b36edce6386169d212b391be6ca9405a31e7d06d68d50504ddb0b3b06b432036001b8
   languageName: node
   linkType: hard
 
@@ -11848,25 +11850,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mock-webex@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-mock-webex@npm:3.13.0"
+"@webex/test-helper-mock-webex@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-mock-webex@npm:3.13.1"
   dependencies:
     ampersand-state: "npm:^5.0.3"
     es6-promise: "npm:^4.2.8"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/538154703153eab8004453df208d19dd27a7765c6e4f08753945cb430119582dc9d08a01373efdd382a0c17b6ff1646e85eae58599003c0cc69cc90a520d045a
+  checksum: 10c0/d0e7a14eb53ca719581e70e2fbc5b5771fc82b185923d6f78e54df7a9ee4a111b925d362156c33dbd43b1f1fe557021f7ba37bedd023f1255aae0d4952674a8a
   languageName: node
   linkType: hard
 
-"@webex/test-helper-mock-webex@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-mock-webex@npm:3.13.0-next.3"
+"@webex/test-helper-mock-webex@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-mock-webex@npm:3.13.1-next.4"
   dependencies:
     ampersand-state: "npm:^5.0.3"
     es6-promise: "npm:^4.2.8"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/cddac8a9ba8a2bb19d5f806f8265f3471027df823b4f3f07c7a6b6710d8c9a2888c8922099d149479e8bf2f13a8db128313d16401f1d03fbf4fc038fd07d06e8
+  checksum: 10c0/369d797c265193d4961648443b9b578d8f6fbe476690fd2b4aaf5f4bf8ba8eaf90dc5b614f50c3e3054f689c54a4cdb6937d03242ba5e9c74950ad37fd63d469
   languageName: node
   linkType: hard
 
@@ -11877,17 +11879,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-refresh-callback@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-refresh-callback@npm:3.13.0"
-  checksum: 10c0/0f47828652148e17cc66d81a7f9efe682e3efca6aad5c364b4a2a2cbd8018aff75ce30f1dc51207f09c0c0e530852366df6bc9a1d49ccba6f606ef03737a043a
+"@webex/test-helper-refresh-callback@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-refresh-callback@npm:3.13.1"
+  checksum: 10c0/e712f0ad139cfc07cb631ad787549e8da846fe23f5ce4e152e276be7c3354b190db51c065571e9a91d19c8c3f3cc0de4e149943bb78e6a4e6024bcc91637c177
   languageName: node
   linkType: hard
 
-"@webex/test-helper-refresh-callback@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-refresh-callback@npm:3.13.0-next.3"
-  checksum: 10c0/8daad44a59d5ce2e794abdeecf9795181aa7964b215fe039ab9bb5466fae19fd03fef52910f471a77c5b995da50d2abaa5bce4f46499d4086553b46a71f9f6fc
+"@webex/test-helper-refresh-callback@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-refresh-callback@npm:3.13.1-next.4"
+  checksum: 10c0/eb325a0c4d9dcb6a43e53a8ea95b18984112698665e216ab18e4a0f6ed002cf97110e8b167d18bb19ac4ed3ba244f2a9a5e4e4b7580a3462ff92c25dcff56647
   languageName: node
   linkType: hard
 
@@ -11900,21 +11902,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-retry@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-retry@npm:3.13.0"
+"@webex/test-helper-retry@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-retry@npm:3.13.1"
   dependencies:
     es6-promise: "npm:^4.2.8"
-  checksum: 10c0/db707cb8ff496d9a676a3cca9f2d571f31b470ff7a08aace702f64187b49cd011ed68e2f039ed94cc7b8776ecf085f05963eb2fb3779aafe1cc928b0addb357e
+  checksum: 10c0/5dc382ab9e0aac59003ba620c021ff46a0efa22db5e8a20ade94e0f827bc9ba146c565730684de299cbe40e12f18473eb9d8eb3e5b5b6cf8f98d016c79d7595b
   languageName: node
   linkType: hard
 
-"@webex/test-helper-retry@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-retry@npm:3.13.0-next.3"
+"@webex/test-helper-retry@npm:3.13.1-next.4":
+  version: 3.13.1-next.4
+  resolution: "@webex/test-helper-retry@npm:3.13.1-next.4"
   dependencies:
     es6-promise: "npm:^4.2.8"
-  checksum: 10c0/27ca252420cb791db5da858f919b8f9255ecb4230d94e6eb7df694f7291993c7496c2de6adea72df2788f16fdd30aa06ec88ccb8edb71a0300223ee9fac1fe62
+  checksum: 10c0/37253f16e35f04410c81aaf2b5bb7d960e00cd4cc774f1ecb8e4f911ebd2e4b16758aede59958999aa86cbd0c9e92ee4b662aa5bd28849add940dd8bb74f82d9
   languageName: node
   linkType: hard
 
@@ -11933,25 +11935,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-helper-test-users@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-helper-test-users@npm:3.13.0"
+"@webex/test-helper-test-users@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-helper-test-users@npm:3.13.1"
   dependencies:
-    "@webex/test-helper-retry": "npm:3.13.0"
-    "@webex/test-users": "npm:3.13.0"
+    "@webex/test-helper-retry": "npm:3.13.1"
+    "@webex/test-users": "npm:3.13.1"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/b3368921ce9249cff8020c3fcf3ee8058cac0e6933b051761f88a2ac2f0e60e62c91c4b7f90a7d15055f88803f0f5f891d804d0b8d974edf3a40ebe951e12f11
+  checksum: 10c0/0f644356ed81c9fb40cc3f4bf95a833bbd0434fb997c9b7ae95933f81c0ced83eb3d9834dc998a4788561803081aa3dc6cbb9fefc0b3104b3cce48e71d7c817b
   languageName: node
   linkType: hard
 
-"@webex/test-helper-test-users@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-helper-test-users@npm:3.13.0-next.3"
+"@webex/test-helper-test-users@npm:3.13.1-next.3":
+  version: 3.13.1-next.3
+  resolution: "@webex/test-helper-test-users@npm:3.13.1-next.3"
   dependencies:
-    "@webex/test-helper-retry": "npm:3.13.0-next.3"
-    "@webex/test-users": "npm:3.13.0-next.3"
+    "@webex/test-helper-retry": "npm:3.13.1-next.4"
+    "@webex/test-users": "npm:3.13.1-next.3"
     lodash: "npm:^4.17.21"
-  checksum: 10c0/104d146728775a808ba1570fbe1d0cd114b6f4a467cc891d863a8beeba512dba7df6f36b4450171bd7985d976945c3f8aabd37aa070be9aad939494efbae050c
+  checksum: 10c0/283fbd60d64c6f967f73ca4a3aa9c2e1cad466a900dd0241ad5b5827b1d892faed6d8fdbf9867f0ecaae6035ea4c575f92c99fa6af1edd35c584ab53c63ab5c9
   languageName: node
   linkType: hard
 
@@ -11969,31 +11971,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/test-users@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/test-users@npm:3.13.0"
+"@webex/test-users@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/test-users@npm:3.13.1"
   dependencies:
-    "@webex/http-core": "npm:3.13.0"
-    "@webex/test-helper-mocha": "npm:3.13.0"
+    "@webex/http-core": "npm:3.13.1"
+    "@webex/test-helper-mocha": "npm:3.13.1"
     btoa: "npm:^1.2.1"
     lodash: "npm:^4.17.21"
     node-random-name: "npm:^1.0.1"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/439002e78d49c6dbbd2a5dd7025757d3a6131318bdd7539e13a735830164ea86767b179a7572c79f865cf34c88d5103d11698cdb00a1d7743aaf5a17c64a61f0
+  checksum: 10c0/432e19bcfa9ad7078514ad6d14d02231e432ab0d32a9cc34fc53bb9184a8cc154c07998bf467c0af4352b0c1e06a7ea0b3f016995cca5fe1a88a8ed6965fc482
   languageName: node
   linkType: hard
 
-"@webex/test-users@npm:3.13.0-next.3":
-  version: 3.13.0-next.3
-  resolution: "@webex/test-users@npm:3.13.0-next.3"
+"@webex/test-users@npm:3.13.1-next.3":
+  version: 3.13.1-next.3
+  resolution: "@webex/test-users@npm:3.13.1-next.3"
   dependencies:
-    "@webex/http-core": "npm:3.13.0-next.3"
-    "@webex/test-helper-mocha": "npm:3.13.0-next.3"
+    "@webex/http-core": "npm:3.13.1-next.4"
+    "@webex/test-helper-mocha": "npm:3.13.1-next.4"
     btoa: "npm:^1.2.1"
     lodash: "npm:^4.17.21"
     node-random-name: "npm:^1.0.1"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/f7797152c4612a6922f6c4b1ae8eca37806cff6c61a8dd270dbdaf0e4a27dea18cd0c415f00c578b20cc41dccf9e9cb9f6a83a244ea919586ced65356e88f1be
+  checksum: 10c0/378235ca1e689f0c1e22c927f0422e7f4b12f35baabc6e22e2645d27ab034721585f8580a889957f93ed938138295fcc637d4a14404911d6896cd2d3830739db
   languageName: node
   linkType: hard
 
@@ -12046,6 +12048,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@webex/ts-sdp@npm:2.1.0":
+  version: 2.1.0
+  resolution: "@webex/ts-sdp@npm:2.1.0"
+  checksum: 10c0/c79be919ef559cce67da2b0fa7a1b6940b0c94958926c1182a43c2a57bbc6f0fa627b8cb298de1bff3ad8d0e7dd43b0177d50d3822ea590ccb08200e5ed2aef7
+  languageName: node
+  linkType: hard
+
 "@webex/ts-sdp@npm:^1.0.1":
   version: 1.7.0
   resolution: "@webex/ts-sdp@npm:1.7.0"
@@ -12062,22 +12071,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/web-client-media-engine@npm:3.47.4":
-  version: 3.47.4
-  resolution: "@webex/web-client-media-engine@npm:3.47.4"
+"@webex/web-capabilities@npm:^1.14.0":
+  version: 1.14.1
+  resolution: "@webex/web-capabilities@npm:1.14.1"
+  dependencies:
+    bowser: "npm:^2.11.0"
+  checksum: 10c0/11966793dcc0651ea012ab57591e060fdc9cd692ef1d65d117b4d41f8f7a9dd75a4cb40d152f172213eb80e4d3d00684c4ddc8f93543b87552d7b204b488e48d
+  languageName: node
+  linkType: hard
+
+"@webex/web-client-media-engine@npm:3.47.7":
+  version: 3.47.7
+  resolution: "@webex/web-client-media-engine@npm:3.47.7"
   dependencies:
     "@webex/json-multistream": "npm:^2.4.3"
     "@webex/rtcstats": "npm:^1.5.5"
     "@webex/ts-events": "npm:^1.2.1"
-    "@webex/ts-sdp": "npm:1.8.2"
-    "@webex/web-capabilities": "npm:^1.13.1"
+    "@webex/ts-sdp": "npm:2.1.0"
+    "@webex/web-capabilities": "npm:^1.14.0"
     "@webex/web-media-effects": "npm:2.40.0"
     "@webex/webrtc-core": "npm:2.15.3"
     async: "npm:^3.2.4"
     js-logger: "npm:^1.6.1"
     typed-emitter: "npm:^2.1.0"
     uuid: "npm:^8.3.2"
-  checksum: 10c0/1aa01559050da11f76ec6f8c3c613807f65d2c61bef4474a651f69fb3b5bd1e3f82177c0fcfb674cbbda99519036359cb63a6b816e591e7fdac1ca511510388d
+  checksum: 10c0/ab85c3391c1302b946cf0b7d7972a4b3e7286dd4c094fa2a079bc96aa7df190b30102052e4554000033385d9ecf96c657bcf222ec7fcfb99b7fe72b3ed5c57a9
   languageName: node
   linkType: hard
 
@@ -12119,14 +12137,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@webex/webex-core@npm:3.13.0":
-  version: 3.13.0
-  resolution: "@webex/webex-core@npm:3.13.0"
+"@webex/webex-core@npm:3.13.1":
+  version: 3.13.1
+  resolution: "@webex/webex-core@npm:3.13.1"
   dependencies:
-    "@webex/common": "npm:3.13.0"
-    "@webex/common-timers": "npm:3.13.0"
-    "@webex/http-core": "npm:3.13.0"
-    "@webex/storage-adapter-spec": "npm:3.13.0"
+    "@webex/common": "npm:3.13.1"
+    "@webex/common-timers": "npm:3.13.1"
+    "@webex/http-core": "npm:3.13.1"
+    "@webex/storage-adapter-spec": "npm:3.13.1"
     ampersand-collection: "npm:^2.0.2"
     ampersand-events: "npm:^2.0.2"
     ampersand-state: "npm:^5.0.3"
@@ -12135,18 +12153,18 @@ __metadata:
     jsonwebtoken: "npm:^9.0.0"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/d4ca1b24f63ab6d0d7d2f6adec7fa86017715f076767e1fad8387c399639ed9f92c12b8298f85a2e413dfae06dd8c82cb0e51a7de0646381107f36993db87770
+  checksum: 10c0/7dfc999351c94ae0d6ada16f339e91dfcf545ddfa8fe5db2215ff3147692d03986bc5d475cbe229b7562479b44043491fbe7bab3df27beedbd3e2f60654589b7
   languageName: node
   linkType: hard
 
-"@webex/webex-core@npm:3.13.0-next.8":
-  version: 3.13.0-next.8
-  resolution: "@webex/webex-core@npm:3.13.0-next.8"
+"@webex/webex-core@npm:3.13.1-next.9":
+  version: 3.13.1-next.9
+  resolution: "@webex/webex-core@npm:3.13.1-next.9"
   dependencies:
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/common-timers": "npm:3.13.0-next.3"
-    "@webex/http-core": "npm:3.13.0-next.3"
-    "@webex/storage-adapter-spec": "npm:3.13.0-next.3"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/common-timers": "npm:3.13.1-next.4"
+    "@webex/http-core": "npm:3.13.1-next.4"
+    "@webex/storage-adapter-spec": "npm:3.13.1-next.4"
     ampersand-collection: "npm:^2.0.2"
     ampersand-events: "npm:^2.0.2"
     ampersand-state: "npm:^5.0.3"
@@ -12155,7 +12173,7 @@ __metadata:
     jsonwebtoken: "npm:^9.0.0"
     lodash: "npm:^4.17.21"
     uuid: "npm:^3.3.2"
-  checksum: 10c0/e38d849031c0d07d86f6cb2060d2e2bc685bfbefbb14b56815b2fee8fdaa983533c696acb85ed081a91b8294aa68b154030080ff351309cc5dccce9b3a35ee26
+  checksum: 10c0/f7faf6c291a5c1614444010b97dfb5ed3034a5cd06eef6d8b781ebd4f5ed57d6f1c3795e492218f6e283475d4d2082578cdc180cfcd8ada477d216174a68c83e
   languageName: node
   linkType: hard
 
@@ -13845,7 +13863,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"base64-js@npm:*, base64-js@npm:^1.0.2, base64-js@npm:^1.3.0, base64-js@npm:^1.3.1":
+"base64-js@npm:*, base64-js@npm:1.5.1, base64-js@npm:^1.0.2, base64-js@npm:^1.3.0, base64-js@npm:^1.3.1":
   version: 1.5.1
   resolution: "base64-js@npm:1.5.1"
   checksum: 10c0/f23823513b63173a001030fae4f2dabe283b99a9d324ade3ad3d148e218134676f1ee8568c877cd79ec1c53158dcf2d2ba527a97c606618928ba99dd930102bf
@@ -30876,7 +30894,7 @@ __metadata:
     ts-loader: "npm:^9.5.1"
     typescript: "npm:^5.6.3"
     typescript-eslint: "npm:^8.24.1"
-    webex: "npm:3.13.0-next.22"
+    webex: "npm:3.13.1-next.25"
     webpack: "npm:^5.94.0"
     webpack-cli: "npm:^5.1.4"
     webpack-dev-server: "npm:^5.1.0"
@@ -35010,43 +35028,47 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webex@npm:3.13.0-next.22":
-  version: 3.13.0-next.22
-  resolution: "webex@npm:3.13.0-next.22"
+"webex@npm:3.13.1-next.25":
+  version: 3.13.1-next.25
+  resolution: "webex@npm:3.13.1-next.25"
   dependencies:
     "@babel/polyfill": "npm:^7.12.1"
     "@babel/runtime-corejs2": "npm:^7.14.8"
-    "@webex/calling": "npm:3.13.0-next.11"
-    "@webex/common": "npm:3.13.0-next.3"
-    "@webex/contact-center": "npm:3.13.0-next.18"
-    "@webex/internal-plugin-calendar": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-device": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-dss": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-llm": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-mercury": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-presence": "npm:3.13.0-next.8"
-    "@webex/internal-plugin-support": "npm:3.13.0-next.12"
-    "@webex/internal-plugin-task": "npm:^3.13.0-next.12"
-    "@webex/internal-plugin-voicea": "npm:3.13.0-next.8"
-    "@webex/plugin-attachment-actions": "npm:3.13.0-next.12"
-    "@webex/plugin-authorization": "npm:3.13.0-next.8"
-    "@webex/plugin-authorization-browser-first-party": "npm:3.13.0-next.9"
-    "@webex/plugin-device-manager": "npm:3.13.0-next.12"
-    "@webex/plugin-encryption": "npm:3.13.0-next.12"
-    "@webex/plugin-logger": "npm:3.13.0-next.8"
-    "@webex/plugin-meetings": "npm:3.13.0-next.16"
-    "@webex/plugin-memberships": "npm:3.13.0-next.12"
-    "@webex/plugin-messages": "npm:3.13.0-next.12"
-    "@webex/plugin-people": "npm:3.13.0-next.8"
-    "@webex/plugin-rooms": "npm:3.13.0-next.12"
-    "@webex/plugin-team-memberships": "npm:3.13.0-next.8"
-    "@webex/plugin-teams": "npm:3.13.0-next.8"
-    "@webex/plugin-webhooks": "npm:3.13.0-next.8"
-    "@webex/storage-adapter-local-storage": "npm:3.13.0-next.8"
-    "@webex/webex-core": "npm:3.13.0-next.8"
+    "@webex/calling": "npm:3.13.1-next.14"
+    "@webex/common": "npm:3.13.1-next.4"
+    "@webex/contact-center": "npm:3.13.1-next.25"
+    "@webex/internal-plugin-calendar": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-device": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-dss": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-identity": "npm:3.13.1-next.11"
+    "@webex/internal-plugin-llm": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-mercury": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-metrics": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-presence": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-support": "npm:3.13.1-next.13"
+    "@webex/internal-plugin-task": "npm:^3.13.1-next.13"
+    "@webex/internal-plugin-user": "npm:3.13.1-next.10"
+    "@webex/internal-plugin-voicea": "npm:3.13.1-next.13"
+    "@webex/plugin-attachment-actions": "npm:3.13.1-next.13"
+    "@webex/plugin-authorization": "npm:3.13.1-next.10"
+    "@webex/plugin-authorization-browser-first-party": "npm:3.13.1-next.10"
+    "@webex/plugin-device-manager": "npm:3.13.1-next.13"
+    "@webex/plugin-encryption": "npm:3.13.1-next.13"
+    "@webex/plugin-logger": "npm:3.13.1-next.10"
+    "@webex/plugin-meetings": "npm:3.13.1-next.17"
+    "@webex/plugin-memberships": "npm:3.13.1-next.13"
+    "@webex/plugin-messages": "npm:3.13.1-next.13"
+    "@webex/plugin-people": "npm:3.13.1-next.13"
+    "@webex/plugin-rooms": "npm:3.13.1-next.13"
+    "@webex/plugin-team-memberships": "npm:3.13.1-next.10"
+    "@webex/plugin-teams": "npm:3.13.1-next.10"
+    "@webex/plugin-webhooks": "npm:3.13.1-next.10"
+    "@webex/storage-adapter-local-storage": "npm:3.13.1-next.10"
+    "@webex/webex-core": "npm:3.13.1-next.9"
     lodash: "npm:^4.17.21"
     safe-buffer: "npm:^5.2.0"
-  checksum: 10c0/9cfa0942a8ac04b3206827b63d22477c481c08af7cc1c67e08c1bf9beaafb0449e4419247580cf27c4a3fd0ba70e11bc7ab85f0107b3aa963970bb83b6f1ce7e
+  checksum: 10c0/8996f249992375009e0a7057d84d496e6b6f26a23d29bf6b7725ccbb4a719c68eb902e48a127c57b97c4502790e60f44684fe9a760a1e71b3aa6178a550a5529
   languageName: node
   linkType: hard
 

@@ -77,6 +77,8 @@ class Store implements IStore {
   wellnessEventSequence = 0;
   legacyAgentState = '';
   legacyAuxCodeId = '';
+  manageChannelAvailability = false;
+  channelStates: IStore['channelStates'] = {};
   private wellnessIdleCodeRequestGeneration = 0;
 
   constructor() {
@@ -139,6 +141,7 @@ class Store implements IStore {
           this.wellnessAgentSessionId = registeredSessionId;
           this.legacyAuxCodeId = registeredSessionId ? response.lastStateAuxCodeId || '' : '';
           this.legacyAgentState = this.legacyAuxCodeId ? (this.legacyAuxCodeId === '0' ? 'Available' : 'Idle') : '';
+          this.manageChannelAvailability = response.manageChannelAvailability === true;
         });
         this.teams = response.teams;
         this.loginOptions = response.webRtcEnabled
