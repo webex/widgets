@@ -623,6 +623,10 @@ type GranularRequestBookkeeping = {
   // does not recapture it from the store's mutable primary timestamp (which a later per-channel
   // change advances), which would shorten untouched channels' displayed idle duration.
   loginBaseline: number | undefined;
+  // Monotonic counter bumped on every reset (session change). An in-flight action captures it and
+  // re-checks after each await, so a continuation that outlived its session (logout/relogin on the
+  // same cc instance) cannot dispatch a queued group into — or release the guard of — the new one.
+  generation: number;
 };
 const granularRequestBookkeeping: GranularRequestBookkeeping = {
   sessionId: undefined,
@@ -631,6 +635,7 @@ const granularRequestBookkeeping: GranularRequestBookkeeping = {
   activeRequestId: null,
   inFlight: false,
   loginBaseline: undefined,
+  generation: 0,
 };
 // Detaches the unmounted-gap retire listeners (see attachUnmountedRetireListeners); set while the
 // widget is unmounted, undefined otherwise.
@@ -645,6 +650,9 @@ export const resetGranularRequestBookkeeping = () => {
   granularRequestBookkeeping.activeRequestId = null;
   granularRequestBookkeeping.inFlight = false;
   granularRequestBookkeeping.loginBaseline = undefined;
+  // Bump (never reset to 0) so any in-flight action that captured an earlier generation is detected
+  // as stale and cannot act on the new session.
+  granularRequestBookkeeping.generation += 1;
   // Drop any session-scoped listeners left attached from a previous (now-ended) session.
   detachUnmountedRetireListeners?.();
 };
@@ -719,6 +727,11 @@ export const useGranularAgentState = ({
   const bookkeeping = granularRequestBookkeeping;
   // The foreground request id for the current action, created lazily on its first real SDK request.
   const pendingRunIdRef = useRef<number | null>(null);
+  // The session generation this hook's current action belongs to, captured when the action starts.
+  // After an await it may no longer match the bookkeeping if a logout/relogin reset the session, in
+  // which case this (now-superseded) continuation must not dispatch further or touch the new guard.
+  const actionGenerationRef = useRef(bookkeeping.generation);
+  const isActionStale = () => actionGenerationRef.current !== bookkeeping.generation;
   // Latest confirmed channel states. A multi-group Apply awaits between the Available and Idle
   // groups, during which a notification can advance the store and re-render this hook; the async
   // closure still holds the pre-Apply snapshot, so read the second group's diff from this ref to
@@ -882,12 +895,17 @@ export const useGranularAgentState = ({
       }
       throw error;
     }
+    // A logout/relogin during the await supersedes this action; don't report its success into the
+    // new session.
+    if (isActionStale()) return;
     onStateChange?.(idleCode, channelType);
   };
 
   const runStateChange = async (requests: () => Promise<void>) => {
     if (bookkeeping.inFlight) return;
     bookkeeping.inFlight = true;
+    // This action belongs to the current session generation; see isActionStale.
+    actionGenerationRef.current = bookkeeping.generation;
     // Prune any earlier request that already drained before starting a new one.
     bookkeeping.activeRequests.forEach((pending, id) => {
       if (pending.size === 0) bookkeeping.activeRequests.delete(id);
@@ -906,7 +924,9 @@ export const useGranularAgentState = ({
         method: 'runStateChange',
       });
     } finally {
-      bookkeeping.inFlight = false;
+      // Only release the guard if this action still owns the session; a logout/relogin during an
+      // await bumps the generation and the new session owns the guard now.
+      if (!isActionStale()) bookkeeping.inFlight = false;
       setIsPending(false);
     }
   };
@@ -930,7 +950,9 @@ export const useGranularAgentState = ({
       const toAvailable = channelTypes.filter((channelType) => changes[channelType] === true);
       const toIdle = channelTypes.filter((channelType) => changes[channelType] === false);
       await requestStateChange(AGENT_STATE_AVAILABLE, availableIdleCode, toAvailable);
-      if (toIdle.length === 0) return;
+      // A logout/relogin on the same cc instance during the Available group's await starts a new
+      // session; do not dispatch this superseded action's Idle group into it.
+      if (toIdle.length === 0 || isActionStale()) return;
       // Resolve the idle code from the latest confirmed map (the first group's await may have moved
       // it), consistent with how the second group diffs channel state below.
       const idleCode = getLastSetIdleCode(channelStatesRef.current, idleCodes);

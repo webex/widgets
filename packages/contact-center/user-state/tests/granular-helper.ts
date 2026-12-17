@@ -615,6 +615,41 @@ describe('useGranularAgentState', () => {
     });
   });
 
+  it('should not dispatch a queued group into a new session after a logout/relogin mid-Apply', async () => {
+    const sessionA: ChannelStates = {
+      telephony: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+    };
+    let resolveFirst: (value: {data: object}) => void = () => undefined;
+    setAgentState
+      .mockImplementationOnce(() => new Promise<{data: object}>((resolve) => (resolveFirst = resolve)))
+      .mockResolvedValue({data: {}});
+    const first = renderGranularHook(sessionA, undefined, 'session-a');
+    let applyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      applyPromise = first.result.current.applyChannelAvailability({telephony: true, chat: false});
+    });
+    // The Available group (Voice) is in flight. Logout + relogin on the same cc instance: unmount
+    // the old widget and mount a fresh session.
+    first.unmount();
+    renderGranularHook(
+      {
+        telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+        chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      },
+      undefined,
+      'session-b'
+    );
+    setAgentState.mockClear();
+    // The old continuation now resolves its first group and would otherwise dispatch the Idle group.
+    await act(async () => {
+      resolveFirst({data: {}});
+      await applyPromise;
+    });
+    // The superseded action must not dispatch its queued Idle group into the new session.
+    expect(setAgentState).not.toHaveBeenCalled();
+  });
+
   it('should surface a failure for a pending channel a newer edit did not target', async () => {
     const channelStates: ChannelStates = {
       telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
