@@ -1,0 +1,166 @@
+name: Update Contact Center SDK
+
+on:
+  schedule:
+    - cron: "30 12 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-sdk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          cache: yarn
+
+      - name: Check for SDK update
+        id: check
+        run: |
+          current_version="$(node -p "require('./packages/contact-center/store/package.json').dependencies['@webex/contact-center']")"
+          version="$(npm view @webex/contact-center@next version)"
+          webex_version="$(npm view webex@next version)"
+          webex_sdk_version="$(npm view "webex@$webex_version" dependencies.@webex/contact-center)"
+
+          if [ "$webex_sdk_version" != "$version" ]; then
+            echo "::error::webex@$webex_version bundles @webex/contact-center@$webex_sdk_version, not @$version"
+            exit 1
+          fi
+
+          echo "current_version=$current_version" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "webex_version=$webex_version" >> "$GITHUB_OUTPUT"
+
+          if [ "$version" = "$current_version" ]; then
+            echo "No new @webex/contact-center version on the next dist-tag ($version); skipping install/build/PR."
+            echo "has_update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Enable Corepack
+        if: steps.check.outputs.has_update == 'true'
+        run: corepack enable
+
+      - name: Install dependencies
+        if: steps.check.outputs.has_update == 'true'
+        run: yarn install --immutable
+
+      - name: Update SDK
+        if: steps.check.outputs.has_update == 'true'
+        env:
+          CURRENT_VERSION: ${{ steps.check.outputs.current_version }}
+          VERSION: ${{ steps.check.outputs.version }}
+          WEBEX_VERSION: ${{ steps.check.outputs.webex_version }}
+        run: |
+          yarn workspace @webex/cc-store add "@webex/contact-center@$VERSION"
+          yarn workspace samples-cc-react-app add "@webex/contact-center@$VERSION"
+          yarn workspace samples-cc-react-app add "webex@$WEBEX_VERSION"
+
+          perl -pi -e "s/\\Q$CURRENT_VERSION\\E/$VERSION/g" \
+            packages/contact-center/store/ai-docs/store-spec.md \
+            ai-docs/CONTRACTS.md
+
+      - name: Build workspace dependencies
+        if: steps.check.outputs.has_update == 'true'
+        run: yarn build:dev
+
+      - name: Validate SDK update
+        if: steps.check.outputs.has_update == 'true'
+        run: |
+          yarn workspace @webex/cc-store test:unit
+          yarn workspace samples-cc-react-app build
+
+      - name: Prepare PR body from template
+        if: steps.check.outputs.has_update == 'true'
+        id: pr-body
+        env:
+          SDK_VERSION: ${{ steps.check.outputs.version }}
+          WEBEX_VERSION: ${{ steps.check.outputs.webex_version }}
+        run: |
+          node <<'NODE_SCRIPT'
+          const fs = require('fs');
+
+          const sdkVersion = process.env.SDK_VERSION;
+          const webexVersion = process.env.WEBEX_VERSION;
+
+          let body = fs.readFileSync('.github/PULL_REQUEST_TEMPLATE.md', 'utf8');
+
+          // Fill in the live PR template rather than keeping a second, hand-duplicated
+          // copy in this workflow. If the template's structure/wording changes, only
+          // the marker strings below need updating - everything else (new sections,
+          // reordered headings, instructional comments) flows through automatically.
+          const replace = (search, replacement) => {
+            if (!body.includes(search)) {
+              throw new Error(
+                `PULL_REQUEST_TEMPLATE.md marker not found, update this workflow: ${JSON.stringify(search)}`
+              );
+            }
+            body = body.split(search).join(replacement);
+          };
+
+          replace(
+            '#< INSERT LINK TO ISSUE >',
+            'N/A (automated weekly dependency update, no linked issue)'
+          );
+          replace(
+            '< DESCRIBE THE CONTEXT OF THE ISSUE >',
+            'Keeping `@webex/contact-center` in sync with the latest `next` pre-release so the widgets keep building against a current, compatible SDK contract.'
+          );
+          replace(
+            '< DESCRIBE YOUR CHANGES >',
+            [
+              'Automated weekly update of the Contact Center SDK from the npm `next` dist-tag:',
+              '',
+              `- \`@webex/contact-center\`: \`${sdkVersion}\``,
+              `- \`webex\`: \`${webexVersion}\``,
+            ].join('\n')
+          );
+          replace('- [ ] Tooling change', '- [x] Tooling change');
+          replace(
+            '- [ ] The testing is done with the amplify link\n< ENUMERATE TESTS PERFORMED, WHETHER MANUAL OR AUTOMATED >',
+            '- [ ] The testing is done with the amplify link\n`yarn workspace @webex/cc-store test:unit` and `yarn workspace samples-cc-react-app build` both passed in this workflow run before the PR was opened.'
+          );
+          replace(
+            '- [ ] GAI was not used (or, no additional notation is required)',
+            '- [x] GAI was not used (or, no additional notation is required)'
+          );
+          replace('- [ ] This PR is related to', '- [x] This PR is related to');
+          replace('  - [ ] Automation', '  - [x] Automation');
+          replace(
+            '- [ ] I have not skipped any automated checks',
+            '- [x] I have not skipped any automated checks'
+          );
+          replace(
+            '- [ ] All existing and new tests passed',
+            '- [x] All existing and new tests passed'
+          );
+
+          fs.writeFileSync('/tmp/pr-body.md', body);
+          NODE_SCRIPT
+
+          echo "body_path=/tmp/pr-body.md" >> "$GITHUB_OUTPUT"
+
+      - name: Create pull request
+        if: steps.check.outputs.has_update == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.AUTOMATION_ACCOUNT_TOKEN }}
+          branch: automation/update-contact-center-sdk
+          delete-branch: true
+          title: "chore(cc): update SDK to ${{ steps.check.outputs.version }}"
+          commit-message: "chore(cc): update SDK to ${{ steps.check.outputs.version }}"
+          body-path: ${{ steps.pr-body.outputs.body_path }}
+          labels: dependencies,contact-center
