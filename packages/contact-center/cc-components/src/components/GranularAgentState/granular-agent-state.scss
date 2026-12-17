@@ -270,6 +270,9 @@ $granular-focus-ring:
 .granular-state-menu-item {
   display: flex;
   align-items: center;
+  // mdc-buttonsimple centers its slotted content by default; align the menu rows to the start so
+  // the icon + label sit left-aligned like the desktop menu.
+  justify-content: flex-start;
   gap: 0.75rem;
   box-sizing: border-box;
   width: 100%;
@@ -282,11 +285,13 @@ $granular-focus-ring:
   text-align: left;
   cursor: pointer;
 
-  &:hover:not(:disabled) {
+  // mdc-buttonsimple reflects a `disabled` attribute (it is not a native/form element that matches
+  // the :disabled pseudo-class), so gate the hover/disabled styling on the attribute instead.
+  &:hover:not([disabled]) {
     background: var(--mds-color-theme-background-primary-hover);
   }
 
-  &:disabled {
+  &[disabled] {
     color: var(--mds-color-theme-text-primary-disabled);
     cursor: not-allowed;
   }

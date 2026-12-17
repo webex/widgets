@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Divider, Icon, Searchfield, Text} from '@momentum-design/components/dist/react';
+import {Buttonsimple, Divider, Icon, Searchfield, Text} from '@momentum-design/components/dist/react';
 import {withMetrics} from '@webex/cc-ui-logging';
 import {ChannelAvailabilityChanges, GranularAgentStateComponentProps} from './granular-agent-state.types';
 import ChannelAvatar from './channel-avatar';
@@ -40,7 +40,6 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
     onContainerMouseEnter,
     onContainerMouseLeave,
     onPillFocus,
-    onPillBlur,
   } = useGranularAgentStatePanel();
 
   // Menu search is local to the open menu view: focus the field when the menu opens (like desktop)
@@ -81,9 +80,8 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
       onKeyDown={onContainerKeyDown}
       data-testid="granular-agent-state-container"
     >
-      <button
+      <Buttonsimple
         ref={pillRef}
-        type="button"
         className={`granular-state-pill${isMultiChannel ? ' multi-channel' : ''}`}
         title={primary.displayState}
         aria-label={`${primary.label}: ${primary.displayState}. ${granularAgentStateLabels.stateSelector}`}
@@ -91,7 +89,6 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
         aria-describedby={showPreview ? previewId : undefined}
         onClick={toggle}
         onFocus={onPillFocus}
-        onBlur={onPillBlur}
         data-testid="granular-state-pill"
       >
         <span className="granular-state-pill-primary">
@@ -128,7 +125,7 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
           </span>
         )}
         <Icon name={isOpen ? 'arrow-up-bold' : 'arrow-down-bold'} size={1} title="" />
-      </button>
+      </Buttonsimple>
       {showPreview && (
         <ul
           id={previewId}
@@ -160,8 +157,7 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
                 data-testid="granular-state-search"
               />
               {!isSearching && (
-                <button
-                  type="button"
+                <Buttonsimple
                   className="granular-state-menu-item granular-state-set-available"
                   disabled={isPending}
                   onClick={() => runAndClose(setAllAvailable)}
@@ -178,12 +174,11 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
                       ? granularAgentStateLabels.setAvailableAllChannels
                       : granularAgentStateLabels.available}
                   </Text>
-                </button>
+                </Buttonsimple>
               )}
               {!isSearching && isMultiChannel && (
                 <>
-                  <button
-                    type="button"
+                  <Buttonsimple
                     className="granular-state-menu-item granular-state-manage-channels"
                     disabled={isPending}
                     onClick={showManageView}
@@ -193,7 +188,7 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
                       {granularAgentStateLabels.manageChannelAvailability}
                     </Text>
                     <Icon name="arrow-right-bold" size={1} title="" />
-                  </button>
+                  </Buttonsimple>
                   <Divider />
                   <Text tagname="span" type="body-midsize-bold" className="granular-state-menu-heading">
                     {granularAgentStateLabels.setIdleAllChannels}
@@ -205,9 +200,8 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
               )}
               <div className="granular-state-idle-list" data-testid="granular-state-idle-list">
                 {filteredIdleCodes.map((code) => (
-                  <button
+                  <Buttonsimple
                     key={code.id}
-                    type="button"
                     className="granular-state-menu-item"
                     disabled={isPending}
                     onClick={() => runAndClose(() => setAllIdle(code))}
@@ -217,7 +211,7 @@ const GranularAgentStateComponent: React.FunctionComponent<GranularAgentStateCom
                     <Text tagname="span" type="body-midsize-regular">
                       {code.name}
                     </Text>
-                  </button>
+                  </Buttonsimple>
                 ))}
                 {isSearching && filteredIdleCodes.length === 0 && (
                   <Text tagname="span" type="body-midsize-regular" className="granular-state-no-match">

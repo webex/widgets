@@ -1,4 +1,5 @@
-import {useEffect, useLayoutEffect, useRef, useState, KeyboardEvent as ReactKeyboardEvent} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState, KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {Buttonsimple} from '@momentum-design/components/dist/react';
 
 let previewSequence = 0;
 
@@ -25,9 +26,20 @@ export const useGranularAgentStatePanel = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLUListElement>(null);
-  const pillRef = useRef<HTMLButtonElement>(null);
+  const pillRef = useRef<React.ElementRef<typeof Buttonsimple>>(null);
   // Closing the panel refocuses the pill; that programmatic focus must not reopen the hover preview.
   const closingRef = useRef(false);
+
+  // Buttonsimple exposes a focus event (onPillFocus) but no blur event, so hide the preview when
+  // focus leaves the pill by listening for focusout, which crosses the web component's shadow
+  // boundary (composed + bubbling) unlike a plain blur.
+  useEffect(() => {
+    const pill = pillRef.current;
+    if (!pill) return undefined;
+    const handleFocusOut = () => setIsPillFocused(false);
+    pill.addEventListener('focusout', handleFocusOut);
+    return () => pill.removeEventListener('focusout', handleFocusOut);
+  }, []);
 
   const previewIdRef = useRef<string | undefined>(undefined);
   if (!previewIdRef.current) {
@@ -143,6 +155,5 @@ export const useGranularAgentStatePanel = () => {
       if (closingRef.current) closingRef.current = false;
       else setIsPreviewDismissed(false);
     },
-    onPillBlur: () => setIsPillFocused(false),
   };
 };

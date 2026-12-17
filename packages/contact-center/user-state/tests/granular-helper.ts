@@ -650,6 +650,74 @@ describe('useGranularAgentState', () => {
     expect(setAgentState).not.toHaveBeenCalled();
   });
 
+  it('should diff a queued group that outlived a remount against the live map, not the unmounted snapshot', async () => {
+    const sessionA: ChannelStates = {
+      telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+      chat: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      email: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+    };
+    let resolveEmail: (value: {data: object}) => void = () => undefined;
+    setAgentState
+      // Earlier request: Chat -> Available. Resolves on the first channel but Chat keeps settling
+      // (no success notification yet), so its outstanding target remains.
+      .mockResolvedValueOnce({data: {}})
+      // Apply's Available group: Email -> Available, held in flight.
+      .mockImplementationOnce(() => new Promise<{data: object}>((resolve) => (resolveEmail = resolve)))
+      // Apply's queued Idle group: Chat -> Idle.
+      .mockResolvedValue({data: {}});
+
+    const first = renderGranularHook(sessionA, undefined, 'session-a');
+    await act(async () => {
+      await first.result.current.applyChannelAvailability({chat: true});
+    });
+
+    // Agent applies Email on / Chat off; the Available (Email) group is in flight.
+    let applyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      applyPromise = first.result.current.applyChannelAvailability({email: true, chat: false});
+    });
+
+    // Host remounts the widget within the same session while Email is pending.
+    first.unmount();
+    const second = renderHook(
+      ({channelStates}: {channelStates: ChannelStates}) =>
+        useGranularAgentState({
+          cc,
+          agentId: 'agent1',
+          channelStates,
+          idleCodes,
+          logger,
+          onStateChange,
+          agentSessionId: 'session-a',
+        }),
+      {initialProps: {channelStates: sessionA}}
+    );
+
+    // Chat's success lands on the new mount: it retires the outstanding target, and the store now
+    // confirms Chat Available (the new mount re-renders with the live map).
+    act(() => {
+      listeners.get('agent:stateChangeSuccess')?.({channelType: 'chat', agentSessionId: 'session-a'});
+    });
+    second.rerender({
+      channelStates: {
+        telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+        chat: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},
+        email: {agentState: 'Idle', pendingIdle: false, auxCodeId: 'code1'},
+      },
+    });
+
+    setAgentState.mockClear();
+    // Email resolves, so the queued Idle group runs. It must diff Chat against the live map
+    // (Available) and still send Chat -> Idle, not treat it as a no-op from the unmounted hook's
+    // stale Idle snapshot (which would leave Chat Available and routable).
+    await act(async () => {
+      resolveEmail({data: {}});
+      await applyPromise;
+    });
+    expect(setAgentState).toHaveBeenCalledWith(expect.objectContaining({state: 'Idle', channelType: ['chat']}));
+    second.unmount();
+  });
+
   it('should surface a failure for a pending channel a newer edit did not target', async () => {
     const channelStates: ChannelStates = {
       telephony: {agentState: 'Available', pendingIdle: false, auxCodeId: '0'},

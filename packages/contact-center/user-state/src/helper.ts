@@ -627,6 +627,11 @@ type GranularRequestBookkeeping = {
   // re-checks after each await, so a continuation that outlived its session (logout/relogin on the
   // same cc instance) cannot dispatch a queued group into — or release the guard of — the new one.
   generation: number;
+  // Latest confirmed channel states, updated on every render of the currently mounted hook. Kept at
+  // session scope (not a per-mount ref) so a queued group whose action outlived a widget remount
+  // diffs against the live map from the new mount, not the unmounted hook's frozen snapshot — else
+  // a channel the agent switched off could be filtered out as a no-op and left Available/routable.
+  latestChannelStates: ChannelStates;
 };
 const granularRequestBookkeeping: GranularRequestBookkeeping = {
   sessionId: undefined,
@@ -636,6 +641,7 @@ const granularRequestBookkeeping: GranularRequestBookkeeping = {
   inFlight: false,
   loginBaseline: undefined,
   generation: 0,
+  latestChannelStates: {},
 };
 // Detaches the unmounted-gap retire listeners (see attachUnmountedRetireListeners); set while the
 // widget is unmounted, undefined otherwise.
@@ -653,6 +659,7 @@ export const resetGranularRequestBookkeeping = () => {
   // Bump (never reset to 0) so any in-flight action that captured an earlier generation is detected
   // as stale and cannot act on the new session.
   granularRequestBookkeeping.generation += 1;
+  granularRequestBookkeeping.latestChannelStates = {};
   // Drop any session-scoped listeners left attached from a previous (now-ended) session.
   detachUnmountedRetireListeners?.();
 };
@@ -732,13 +739,6 @@ export const useGranularAgentState = ({
   // which case this (now-superseded) continuation must not dispatch further or touch the new guard.
   const actionGenerationRef = useRef(bookkeeping.generation);
   const isActionStale = () => actionGenerationRef.current !== bookkeeping.generation;
-  // Latest confirmed channel states. A multi-group Apply awaits between the Available and Idle
-  // groups, during which a notification can advance the store and re-render this hook; the async
-  // closure still holds the pre-Apply snapshot, so read the second group's diff from this ref to
-  // avoid dropping a channel whose stored state has since moved under it.
-  const channelStatesRef = useRef<ChannelStates>(channelStates);
-  channelStatesRef.current = channelStates;
-
   // Reset the module-level bookkeeping when the station session changes. agentSessionId rotates on
   // every login/relogin, so a genuine new session drops the previous session's outstanding targets,
   // while a widget remount within the same session (same id) keeps them — the GranularAgentStateGate
@@ -747,6 +747,12 @@ export const useGranularAgentState = ({
     resetGranularRequestBookkeeping();
     bookkeeping.sessionId = agentSessionId;
   }
+  // Publish the latest confirmed channel states at session scope. A multi-group Apply awaits between
+  // the Available and Idle groups, during which a notification can advance the store; and that
+  // action can even outlive a widget remount. Reading queued groups from this session-scoped map
+  // (updated by whichever hook is currently mounted) rather than a per-mount ref keeps them diffing
+  // against the live state instead of an unmounted hook's frozen snapshot.
+  bookkeeping.latestChannelStates = channelStates;
   // A fresh login seeds channels without their own stateChangeTimestamp, so their timers run from
   // the login time. Capture that login baseline once per session and use it as the fallback for
   // those channels, instead of the store's mutable primary timestamp: otherwise a later change on
@@ -835,7 +841,7 @@ export const useGranularAgentState = ({
   // wins), so a channel still settling toward a superseded target is filtered by where it is
   // actually heading, not by its stale stored state.
   const effectiveChannelStates = (): ChannelStates => {
-    const latest = channelStatesRef.current;
+    const latest = bookkeeping.latestChannelStates;
     const effective: ChannelStates = {...latest};
     [...bookkeeping.activeRequests.keys()]
       .sort((a, b) => a - b)
@@ -955,7 +961,7 @@ export const useGranularAgentState = ({
       if (toIdle.length === 0 || isActionStale()) return;
       // Resolve the idle code from the latest confirmed map (the first group's await may have moved
       // it), consistent with how the second group diffs channel state below.
-      const idleCode = getLastSetIdleCode(channelStatesRef.current, idleCodes);
+      const idleCode = getLastSetIdleCode(bookkeeping.latestChannelStates, idleCodes);
       if (!idleCode) throw new Error('No idle code available');
       await requestStateChange(AGENT_STATE_IDLE, idleCode, toIdle);
     });

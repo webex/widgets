@@ -98,7 +98,7 @@ describe('GranularAgentStateComponent', () => {
       const preview = screen.getByTestId('granular-state-preview');
       expect(preview).toBeInTheDocument();
       expect(screen.getByTestId('granular-state-pill')).toHaveAttribute('aria-describedby', preview.id);
-      fireEvent.blur(screen.getByTestId('granular-state-pill'));
+      fireEvent.focusOut(screen.getByTestId('granular-state-pill'));
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
     });
 
@@ -110,7 +110,7 @@ describe('GranularAgentStateComponent', () => {
       fireEvent.keyDown(screen.getByTestId('granular-agent-state-container'), {key: 'Escape'});
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
       // A new focus interaction brings the preview back.
-      fireEvent.blur(pill);
+      fireEvent.focusOut(pill);
       fireEvent.focus(pill);
       expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
     });
@@ -128,7 +128,7 @@ describe('GranularAgentStateComponent', () => {
       expect(screen.queryByTestId('granular-state-panel')).not.toBeInTheDocument();
       expect(screen.queryByTestId('granular-state-preview')).not.toBeInTheDocument();
       // A fresh focus interaction still brings the preview back.
-      fireEvent.blur(pill);
+      fireEvent.focusOut(pill);
       fireEvent.focus(pill);
       expect(screen.getByTestId('granular-state-preview')).toBeInTheDocument();
     });
@@ -349,9 +349,9 @@ describe('GranularAgentStateComponent', () => {
       openMenu();
       const menu = screen.getByTestId('granular-state-menu');
       expect(menu).not.toHaveAttribute('role', 'menu');
-      expect(screen.getByTestId('granular-state-set-available')).toBeDisabled();
+      expect(isDisabled('granular-state-set-available')).toBe(true);
       expect(screen.getByTestId('granular-state-set-available')).not.toHaveAttribute('role', 'menuitem');
-      expect(screen.getByTestId('granular-state-idle-code-code1')).toBeDisabled();
+      expect(isDisabled('granular-state-idle-code-code1')).toBe(true);
     });
 
     it('should close when the window loses focus, like switching to another tab or window', () => {
