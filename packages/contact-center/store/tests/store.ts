@@ -2,7 +2,7 @@ import {makeAutoObservable} from 'mobx';
 import Webex from '@webex/contact-center';
 import store from '../src/store'; // Adjust the import path as necessary
 import {IStore} from '../src/store.types';
-import {mockProfile} from '@webex/test-fixtures';
+import {mockProfile} from '../../test-fixtures/src/fixtures';
 
 let webexInitSpy;
 console.log = jest.fn(); // Mock console.log
