@@ -2,9 +2,8 @@ import {makeAutoObservable} from 'mobx';
 import Webex from '@webex/contact-center';
 import store from '../src/store'; // Adjust the import path as necessary
 import {IStore} from '../src/store.types';
-import {mockProfile} from '@webex/test-fixtures';
+import {mockProfile} from '../../test-fixtures/src/fixtures';
 
-let mockShouldCallback = true;
 let webexInitSpy;
 console.log = jest.fn(); // Mock console.log
 
@@ -17,7 +16,7 @@ jest.mock('mobx', () => ({
 jest.mock('@webex/contact-center', () => ({
   init: jest.fn(() => ({
     once: jest.fn((event, callback) => {
-      if (event === 'ready' && mockShouldCallback) {
+      if (event === 'ready') {
         callback();
       }
     }),
@@ -250,12 +249,60 @@ describe('Store', () => {
       await storeInstance.init(initParams, jest.fn());
 
       expect(webexInitSpy).toHaveBeenCalledWith({
-        config: initParams.webexConfig,
+        config: {
+          ...initParams.webexConfig,
+          services: {waitForCatalogInit: true, catalogInitTimeout: 4500},
+        },
         credentials: {access_token: initParams.access_token},
       });
 
       expect(storeInstance.registerCC).toHaveBeenCalledWith(mockWebex);
     });
+
+    it('preserves host service configuration when initializing the SDK', async () => {
+      webexInitSpy.mockReturnValue(mockWebex);
+      jest.spyOn(storeInstance, 'registerCC').mockResolvedValue();
+      const services = {waitForCatalogInit: false, catalogInitTimeout: 3000, useCatalogOverride: true};
+
+      await storeInstance.init({webexConfig: {services}, access_token: 'fake_token'}, jest.fn());
+
+      expect(webexInitSpy).toHaveBeenLastCalledWith({
+        config: {services},
+        credentials: {access_token: 'fake_token'},
+      });
+    });
+
+    it('reports a startup postauth 401 before wiring listeners or registering', async () => {
+      webexInitSpy.mockReturnValue({
+        ...mockWebex,
+        internal: {services: {catalogInitError: {stage: 'postauth', statusCode: 401}}},
+      });
+      const registerCC = jest.spyOn(storeInstance, 'registerCC').mockClear();
+      const setupEventListeners = jest.fn();
+
+      await expect(
+        storeInstance.init({webexConfig: {}, access_token: 'fake_token'}, setupEventListeners)
+      ).rejects.toMatchObject({
+        message: 'invalid_access_token',
+        reason: 'invalid_access_token',
+        statusCode: 401,
+      });
+
+      expect(setupEventListeners).not.toHaveBeenCalled();
+      expect(registerCC).not.toHaveBeenCalled();
+    });
+
+    it.each([{stage: 'preauth', statusCode: 401}, {stage: 'postauth', statusCode: 403}, {stage: 'startup'}])(
+      'keeps the normal registration flow after a $stage catalog error with status $statusCode',
+      async (catalogInitError) => {
+        webexInitSpy.mockReturnValue({...mockWebex, internal: {services: {catalogInitError}}});
+        const registerCC = jest.spyOn(storeInstance, 'registerCC').mockClear().mockResolvedValue();
+
+        await storeInstance.init({webexConfig: {}, access_token: 'fake_token'}, jest.fn());
+
+        expect(registerCC).toHaveBeenCalledTimes(1);
+      }
+    );
 
     it('sets enableWxBetterTogether from webexConfig.cc at init', async () => {
       //@ts-expect-error  To be fixed in SDK - https://jira-eng-sjc12.cisco.com/jira/browse/CAI-6762
@@ -318,21 +365,27 @@ describe('Store', () => {
       );
     });
 
-    it('should reject the promise if Webex SDK fails to initialize', async () => {
+    it('rejects if Webex SDK fails to initialize before the deadline and ignores late readiness', async () => {
       const initParams = {
         webexConfig: {anyConfig: true},
         access_token: 'fake_token',
       };
 
-      mockShouldCallback = false;
-
-      jest.spyOn(storeInstance, 'registerCC').mockResolvedValue();
-
-      const initPromise = storeInstance.init(initParams, jest.fn());
+      const delayedWebex = {...mockWebex, once: jest.fn()};
+      webexInitSpy.mockReturnValue(delayedWebex);
+      const registerCC = jest.spyOn(storeInstance, 'registerCC').mockClear().mockResolvedValue();
+      const setupEventListeners = jest.fn();
+      const initPromise = storeInstance.init(initParams, setupEventListeners);
 
       jest.runAllTimers(); // Fast-forward the timers to simulate timeout
 
       await expect(initPromise).rejects.toThrow('Webex SDK failed to initialize');
+
+      const [, onReady] = delayedWebex.once.mock.calls[0];
+      onReady();
+
+      expect(setupEventListeners).not.toHaveBeenCalled();
+      expect(registerCC).not.toHaveBeenCalled();
     });
 
     it('should clear timeout and reject if Webex.init throws synchronously', async () => {
@@ -350,7 +403,10 @@ describe('Store', () => {
       await expect(storeInstance.init(initParams, jest.fn())).rejects.toThrow('sync init error');
 
       expect(initSpy).toHaveBeenCalledWith({
-        config: initParams.webexConfig,
+        config: {
+          ...initParams.webexConfig,
+          services: {waitForCatalogInit: true, catalogInitTimeout: 4500},
+        },
         credentials: {
           access_token: initParams.access_token,
         },

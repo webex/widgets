@@ -1045,7 +1045,7 @@ class StoreWrapper implements IStoreWrapper {
 
   setOnError = (callback: (widgetName: string, error: Error) => void) => {
     this.onErrorCallback = (widgetName: string, error: Error) => {
-      this.store.cc.webex.internal.newMetrics.submitBehavioralEvent({
+      this.store.cc?.webex?.internal?.newMetrics?.submitBehavioralEvent({
         product: 'wxcc-widgets',
         agent: 'browser',
         target: 'browser',
