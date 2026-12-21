@@ -421,7 +421,9 @@ const CallControlCADComponent: React.FC<CallControlComponentProps> = (props) => 
               <div className="call-status">
                 {!controls?.main?.wrapup?.isVisible && isHeld && (
                   <>
-                    <span className="dot">•</span>
+                    <span className="call-status-separator" aria-hidden="true">
+                      •
+                    </span>
                     <div className="on-hold">
                       <Icon name="call-hold-filled" size={1} className="call-hold-filled-icon" />
                       <span className="on-hold-chip-text">
