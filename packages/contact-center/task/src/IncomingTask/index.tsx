@@ -34,7 +34,8 @@ const IncomingTaskInternal: React.FunctionComponent<IncomingTaskProps> = observe
   }
 );
 
-const IncomingTask: React.FunctionComponent<IncomingTaskProps> = (props) => {
+const IncomingTask: React.FunctionComponent<IncomingTaskProps> = observer((props) => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -45,6 +46,6 @@ const IncomingTask: React.FunctionComponent<IncomingTaskProps> = (props) => {
       <IncomingTaskInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {IncomingTask};

@@ -637,3 +637,14 @@ tests: AI summary cases in `tests/helper.ts`.
 
 - Repo architecture: [`ARCHITECTURE.md`](../../../../ai-docs/ARCHITECTURE.md) · Registry: [`SPEC_INDEX.md`](../../../../ai-docs/SPEC_INDEX.md) · Contracts: [`CONTRACTS.md`](../../../../ai-docs/CONTRACTS.md)
 - Coverage state & contracts baseline: `.sdd/manifest.json`
+
+## Multi-region recovery
+
+The existing observer shells for CallControl, CallControlCAD, IncomingTask,
+TaskList, and OutdialCall return no active controls while the store's recovery
+snapshot blocks station actions. Their internals and effects remount after
+`ready`. The store continues consuming normal SDK Task removal and hydration;
+widgets do not retain or recreate retired SDK Tasks. The read-only transcript
+surface keeps its existing behavior. No task method gains a recovery retry.
+Verification: `tests/CallControl/index.tsx`, existing task suites, and the store's
+complete-snapshot/reactivity tests.

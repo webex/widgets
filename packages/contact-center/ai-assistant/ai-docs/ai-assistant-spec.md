@@ -335,3 +335,12 @@ tests: receiver summary cases in `tests/ai-assistant/index.tsx`.
 
 - Repo architecture: `../../../../ai-docs/ARCHITECTURE.md` · Registry: `../../../../ai-docs/SPEC_INDEX.md`
 - Coverage state & contracts baseline: `.sdd/manifest.json`
+
+## Multi-region recovery
+
+The existing observer boundary pauses AI Assistant internals while the shared
+store blocks recovery actions. Wellness unmount cleanup does not send a competing
+Available restoration while SDK recovery owns station restoration. Normal unmount
+restoration retains its existing behavior outside recovery. Source:
+`src/ai-assistant/index.tsx`, `src/wellness/useWellnessBreak.ts`. Verification:
+`tests/wellness.orchestrator.ts` covers the recovery-specific cleanup behavior.

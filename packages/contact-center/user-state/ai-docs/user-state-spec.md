@@ -351,3 +351,12 @@ Evidence: `src/helper.ts`, `src/user-state/index.tsx`,
 ## Traceability
 - Repo architecture: `../../../../ai-docs/ARCHITECTURE.md` · Registry: `../../../../ai-docs/SPEC_INDEX.md` · Contracts: `../../../../ai-docs/CONTRACTS.md`
 - Coverage state & contracts baseline: `.sdd/manifest.json`
+
+## Multi-region recovery
+
+The observer at `src/user-state/index.tsx` pauses the widget internals while
+`store.isRecoveryBlocking` is true. It also waits while the SDK snapshot reports
+`autoAvailable` as `waitingForVoice` or `requesting`. Unmounting the internals
+stops their effects and avoids a competing widget-owned state transition. They
+resume with current station state and the normal voice-readiness checks.
+Verification: `tests/user-state/index.tsx` and SDK snapshot tests in the store.

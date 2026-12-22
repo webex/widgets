@@ -376,3 +376,11 @@ except the remount `key` (R-009), which has no dedicated assertion.
 - Repo architecture: [`ARCHITECTURE.md`](../../../../ai-docs/ARCHITECTURE.md) · Registry: [`SPEC_INDEX.md`](../../../../ai-docs/SPEC_INDEX.md)
 - Contracts: [`CONTRACTS.md`](../../../../ai-docs/CONTRACTS.md) (`cc-widgets.DigitalChannels`)
 - Coverage state & contracts baseline: `.sdd/manifest.json`
+
+## Multi-region recovery
+
+The observer boundary in `src/digital-channels/index.tsx` pauses the digital
+widget internals while `store.isRecoveryBlocking` is true. They remount after
+station readiness using the normal current-Task and token/initialization hooks.
+Routing and SDK task replacement remain SDK-owned. Existing Digital Channels
+unit suites cover its normal initialization and cleanup behavior.

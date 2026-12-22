@@ -15,6 +15,7 @@ jest.mock('@webex/contact-center', () => ({
   })),
   TASK_EVENTS: createEnumProxy(),
   CC_EVENTS: createEnumProxy(),
+  REGION_RECOVERY_EVENTS: {STATE_CHANGE: 'region:stateChange'},
   WELLNESS_BREAK_NOTIFICATION_ACTIONS: {
     PROVIDE_WELLNESS_BREAK: 'PROVIDE_WELLNESS_BREAK',
     SUGGEST_WELLNESS_BREAK: 'SUGGEST_WELLNESS_BREAK',

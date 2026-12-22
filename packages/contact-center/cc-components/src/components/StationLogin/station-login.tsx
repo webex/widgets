@@ -3,7 +3,17 @@ import {StationLoginComponentProps} from './station-login.types';
 import './station-login.style.scss';
 import {SignInErrors, StationLoginLabels} from './constants';
 import {LoginOptions, DESKTOP} from '@webex/cc-store';
-import {Button, Icon, Select, Option, Text, Tooltip, Input} from '@momentum-design/components/dist/react';
+import {
+  Button,
+  Icon,
+  Select,
+  Option,
+  Text,
+  Tooltip,
+  Input,
+  Spinner,
+  Dialog,
+} from '@momentum-design/components/dist/react';
 import {
   ccCancelButtonClicked,
   continueClicked,
@@ -51,6 +61,9 @@ const StationLoginComponent: React.FunctionComponent<StationLoginComponentProps>
     setSelectedTeamId,
     hideDesktopLogin,
     allowInternationalDn,
+    regionRecoveryState,
+    onRecoveryRetry,
+    isRecoveryRetrying,
   } = props;
 
   // Determine the regex to use for dial number validation:
@@ -90,8 +103,72 @@ const StationLoginComponent: React.FunctionComponent<StationLoginComponentProps>
     );
   }, [showMultipleLoginAlert, showCCSignOutModal, showSaveConfirmDialog]);
 
+  if (regionRecoveryState?.status === 'recovering' || isRecoveryRetrying) {
+    return (
+      <Dialog
+        visible
+        size="fullscreen"
+        role="alertdialog"
+        aria-label={StationLoginLabels.RECOVERING_TITLE}
+        aria-live="assertive"
+        aria-busy="true"
+        className="region-recovery-overlay"
+        data-testid="region-recovery-status"
+        onKeyDownCapture={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }}
+      >
+        <div slot="dialog-body" className="region-recovery-content" tabIndex={0}>
+          <Spinner className="region-recovery-spinner" />
+          <Text tagname="h2" type="body-large-bold" className="region-recovery-title">
+            {StationLoginLabels.RECOVERING_TITLE}
+          </Text>
+          <Text tagname="p" type="body-midsize-regular" className="region-recovery-message">
+            {StationLoginLabels.RECOVERING_DESCRIPTION}
+          </Text>
+          <Text tagname="p" type="body-midsize-regular" className="region-recovery-message">
+            {StationLoginLabels.RECOVERING_NOTE}
+          </Text>
+          <Text tagname="p" type="body-midsize-regular" className="region-recovery-message">
+            {StationLoginLabels.RECOVERING_STAY}
+          </Text>
+        </div>
+      </Dialog>
+    );
+  }
+
+  if (regionRecoveryState?.status === 'unavailable') {
+    const authenticationRequired = regionRecoveryState.reason === 'authentication-failed';
+    const onRecoveryAction = authenticationRequired ? onCCSignOut : onRecoveryRetry;
+    return (
+      <div role="status" aria-live="polite" data-testid="region-recovery-status">
+        <Text tagname="h2" type="body-large-bold">
+          {StationLoginLabels.UNAVAILABLE_TITLE}
+        </Text>
+        <Text tagname="p" type="body-midsize-regular">
+          {authenticationRequired
+            ? StationLoginLabels.AUTHENTICATION_REQUIRED
+            : StationLoginLabels.UNAVAILABLE_DESCRIPTION}
+        </Text>
+        {onRecoveryAction && (
+          <Button onClick={onRecoveryAction}>
+            {authenticationRequired ? StationLoginLabels.SIGN_OUT : StationLoginLabels.RETRY_CONNECTION}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
+      {regionRecoveryState?.status === 'stationLoginRequired' && (
+        <Text tagname="p" role="status" aria-live="polite">
+          {StationLoginLabels.STATION_LOGIN_REQUIRED}
+        </Text>
+      )}
       {/* TODO: Replace dialog with momentum-design modal component once available */}
       <dialog data-testid="multi-sign-in-modal" ref={multiSignInModalRef} className="dialog-modal">
         <Text tagname="h2" type="body-large-bold" className="modal-text">

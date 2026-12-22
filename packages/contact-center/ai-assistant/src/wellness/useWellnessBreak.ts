@@ -950,7 +950,7 @@ export const useWellnessBreak = (input: UseWellnessBreakInput): WellnessBreakVie
       if (!captured && (phaseRef.current === 'offer-pending' || phaseRef.current === 'request-pending')) {
         store.setWellnessBreakState({phase: 'idle'});
       }
-      if (!restoring && captured && latest.agentSessionId) {
+      if (!restoring && captured && latest.agentSessionId && !store.isRecoveryBlocking) {
         const operation = operationRef.current;
         const pendingStateRequest = pendingStateRequestRef.current;
         void (async () => {

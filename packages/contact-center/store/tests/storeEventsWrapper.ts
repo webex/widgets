@@ -1980,6 +1980,33 @@ describe('storeEventsWrapper', () => {
       expect(cc.on).toHaveBeenCalledWith(CC_EVENTS.AGENT_RELOGIN_SUCCESS, expect.any(Function));
     });
 
+    it('reflects the accepted station state before recovery controls resume', () => {
+      const cc = storeWrapper.store.cc;
+      Object.assign(storeWrapper.store, {
+        isRecoveryBlocking: true,
+        regionRecoveryState: {status: 'recovering', reason: 'region-switch'},
+      });
+      storeWrapper.setupIncomingTaskHandler(cc);
+      const listener = (cc.on as jest.Mock).mock.calls.find(([event]) => event === CC_EVENTS.AGENT_RELOGIN_SUCCESS)[1];
+      listener({
+        ...mockAgentProfilePayload,
+        auxCodeId: 'restored-idle',
+        lastStateChangeTimestamp: 123,
+        lastIdleCodeChangeTimestamp: 122,
+      });
+      Object.assign(storeWrapper.store, {isRecoveryBlocking: false, regionRecoveryState: undefined});
+      expect(storeWrapper.currentState).toBe('restored-idle');
+      expect(storeWrapper.lastStateChangeTimestamp).toBe(123);
+      expect(storeWrapper.lastIdleCodeChangeTimestamp).toBe(122);
+      expect(storeWrapper.isAgentLoggedIn).toBe(true);
+    });
+
+    it('clears the recovery display on confirmed station logout', () => {
+      storeWrapper.store.regionRecoveryState = {status: 'recovering', reason: 'region-switch'};
+      storeWrapper.cleanUpStore();
+      expect(storeWrapper.regionRecoveryState).toBeUndefined();
+    });
+
     it('should set agentProfile on Relogin and Login', async () => {
       const cc = storeWrapper['store'].cc;
       const onSpy = jest.spyOn(storeWrapper['cc'], 'on');

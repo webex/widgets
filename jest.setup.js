@@ -24,6 +24,7 @@ jest.mock('@webex/contact-center', () => ({
   })),
   TASK_EVENTS: createEnumProxy(),
   CC_EVENTS: createEnumProxy(),
+  REGION_RECOVERY_EVENTS: {STATE_CHANGE: 'region:stateChange'},
   VOICE_CONNECTION_EVENTS: {STATE_CHANGE: 'voice:connectionStateChange'},
   VOICE_CONNECTION_STATUS: {READY: 'ready', UNAVAILABLE: 'unavailable', NOT_REQUIRED: 'not-required'},
   VoiceLineStatus: {

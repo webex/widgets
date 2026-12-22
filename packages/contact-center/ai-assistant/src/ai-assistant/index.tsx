@@ -86,15 +86,15 @@ const AIAssistantInternal: React.FunctionComponent<IAIAssistantProps> = observer
   );
 });
 
-const AIAssistant: React.FunctionComponent<IAIAssistantProps> = (props) => (
+const AIAssistant: React.FunctionComponent<IAIAssistantProps> = observer((props) => (
   <ErrorBoundary
     fallbackRender={() => <></>}
     onError={(error: Error) => {
       if (store.onErrorCallback) store.onErrorCallback('AIAssistant', error);
     }}
   >
-    <AIAssistantInternal {...props} />
+    {!store.isRecoveryBlocking && <AIAssistantInternal {...props} />}
   </ErrorBoundary>
-);
+));
 
 export {AIAssistant};

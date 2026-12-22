@@ -82,7 +82,8 @@ const CallControlCADInternal: React.FunctionComponent<CallControlProps> = observ
   }
 );
 
-const CallControlCAD: React.FunctionComponent<CallControlProps> = (props) => {
+const CallControlCAD: React.FunctionComponent<CallControlProps> = observer((props) => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -93,6 +94,6 @@ const CallControlCAD: React.FunctionComponent<CallControlProps> = (props) => {
       <CallControlCADInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {CallControlCAD};

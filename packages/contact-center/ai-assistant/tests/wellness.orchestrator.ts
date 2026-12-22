@@ -42,6 +42,7 @@ jest.mock('@webex/cc-store', () => ({
 }));
 
 type StoreMock = {
+  isRecoveryBlocking?: boolean;
   cc: {
     setAgentState: jest.Mock;
     apiAIAssistant: {
@@ -86,6 +87,7 @@ describe('useWellnessBreak', () => {
   });
 
   afterEach(() => {
+    storeMock.isRecoveryBlocking = false;
     jest.useRealTimers();
     window.Audio = OriginalAudio;
   });
@@ -812,6 +814,21 @@ describe('useWellnessBreak', () => {
     expect(storeMock.cc.setAgentState).toHaveBeenLastCalledWith(
       expect.objectContaining({state: 'Available', auxCodeId: '0', lastStateChangeReason: 'wellness-break-complete'})
     );
+  });
+
+  it('leaves Available restoration to the SDK when recovery unmounts the widget', async () => {
+    const provide = {...event, actionEvent: 'PROVIDE_WELLNESS_BREAK' as const};
+    const {result, unmount} = renderHook(() =>
+      useWellnessBreak({...baseInput, wellnessBreakState: {phase: 'offer-pending', event: provide}})
+    );
+    await act(async () => result.current.onAccept('card'));
+    const stateChanges = storeMock.cc.setAgentState.mock.calls.length;
+    storeMock.isRecoveryBlocking = true;
+    unmount();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(storeMock.cc.setAgentState).toHaveBeenCalledTimes(stateChanges);
   });
 
   it('waits for a pending break-state request before restoring on unmount', async () => {

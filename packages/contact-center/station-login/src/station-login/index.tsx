@@ -43,6 +43,7 @@ const StationLoginInternal: React.FunctionComponent<StationLoginProps> = observe
       showE911Modal,
       setShowE911Modal,
       updateEmergencyModalAcknowledgment,
+      regionRecoveryState,
     } = store;
 
     const result = useStationLogin({
@@ -61,6 +62,7 @@ const StationLoginInternal: React.FunctionComponent<StationLoginProps> = observe
     });
 
     const instanceIdRef = useRef<symbol>();
+    const [isRecoveryRetrying, setIsRecoveryRetrying] = useState(false);
     if (!instanceIdRef.current) {
       instanceIdRef.current = Symbol('station-login-instance');
     }
@@ -83,6 +85,17 @@ const StationLoginInternal: React.FunctionComponent<StationLoginProps> = observe
       // rendering again for the rest of the session.
     }, [showE911Modal]);
 
+    const retryConnection = async () => {
+      setIsRecoveryRetrying(true);
+      try {
+        await store.registerCC();
+      } catch (error) {
+        store.onErrorCallback?.('StationLogin', error);
+      } finally {
+        setIsRecoveryRetrying(false);
+      }
+    };
+
     const dialNumberRegex = cc?.agentConfig?.regexUS;
     const props: StationLoginComponentProps = {
       ...result,
@@ -99,6 +112,9 @@ const StationLoginInternal: React.FunctionComponent<StationLoginProps> = observe
       profileMode,
       hideDesktopLogin,
       allowInternationalDn,
+      regionRecoveryState,
+      isRecoveryRetrying,
+      onRecoveryRetry: retryConnection,
     };
 
     const handleE911SaveAndContinue = async () => {
@@ -122,7 +138,7 @@ const StationLoginInternal: React.FunctionComponent<StationLoginProps> = observe
     return (
       <>
         <StationLoginComponent {...props} />
-        {ownsE911Modal && (
+        {ownsE911Modal && !store.isRecoveryBlocking && (
           <E911Modal isOpen={showE911Modal} onSaveAndContinue={handleE911SaveAndContinue} onCancel={handleE911Cancel} />
         )}
       </>
