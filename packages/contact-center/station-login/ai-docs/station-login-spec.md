@@ -397,3 +397,17 @@ has both a positive and a negative case.
 - Repo architecture: `../../../../ai-docs/ARCHITECTURE.md` · Registry: `../../../../ai-docs/SPEC_INDEX.md`
 - Contracts: `../../../../ai-docs/CONTRACTS.md` (`cc-widgets.StationLogin`)
 - Coverage state & contracts baseline: `.sdd/manifest.json`
+
+## Multi-region recovery
+
+`src/station-login/index.tsx` passes the shared store recovery snapshot to the
+existing Station Login presentation. It remains mounted during recovery and shows
+the Agent Desktop-style full-screen overlay through Momentum components. The
+normal station form returns for `stationLoginRequired`; manual Retry connection
+calls `store.registerCC()` once and routes rejection to the existing host error
+callback. Authentication sign-out uses the existing `onCCSignOut` contract.
+E911 does not overlay the recovery surface while station actions are blocked.
+No new host property or custom-element attribute is introduced.
+
+Verification: existing station-login tests plus recovery presentation coverage in
+`cc-components/tests/components/StationLogin/station-login.tsx`.

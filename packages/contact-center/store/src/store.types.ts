@@ -44,6 +44,7 @@ import type {
   AISummaryResponse,
   AISummarySections,
   WebexSDK,
+  RegionRecoveryState,
 } from '@webex/contact-center';
 import type {RealTimeAssistanceParams} from 'node_modules/@webex/contact-center/dist/types/types';
 import {
@@ -244,6 +245,7 @@ type WithWebex = {
 /** Host init config read from `webexConfig.cc` before `store.init()`. */
 type WebexCcInitConfig = {
   enableWxBetterTogether?: boolean;
+  allowAutomatedRelogin?: boolean;
 };
 
 type WithWebexConfig = {
@@ -291,6 +293,10 @@ type RealTimeTranscriptionEventPayload = {
 };
 
 interface IStore {
+  /** Latest complete SDK recovery snapshot; omitted fields are cleared on each event. */
+  regionRecoveryState?: RegionRecoveryState;
+  /** Station and task actions stay paused until the SDK accepts the station. */
+  readonly isRecoveryBlocking: boolean;
   featureFlags: {[key: string]: boolean};
   teams: Team[];
   loginOptions: string[];
@@ -521,6 +527,7 @@ const ERROR_TRIGGERING_IDLE_CODES = {
 };
 
 export type {
+  RegionRecoveryState,
   IContactCenter,
   ITask,
   Profile,

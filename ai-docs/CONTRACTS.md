@@ -81,3 +81,14 @@ SDK edit card using an empty-string baseline; resolution and unknown keys remain
 - When a public surface is added/changed/removed, update this catalog, the owning module spec summary, the SDK detail source where relevant, and `.sdd/manifest.json` in the same change.
 - For incompatible changes, include the consumer transition/deprecation plan in the owning module spec and summarize it in the Compatibility / deprecation column.
 - Cross-reference: security posture → [`SECURITY.md`](SECURITY.md); current dependencies/flags → [`SERVICE_STATE.md`](SERVICE_STATE.md).
+
+## Multi-region recovery surfaces
+
+The store exposes optional `regionRecoveryState: RegionRecoveryState` and derived
+read-only `isRecoveryBlocking: boolean`, with the SDK snapshot type
+`RegionRecoveryState`. The existing init config
+accepts `cc.allowAutomatedRelogin`. These additions consume published
+`@webex/contact-center@3.13.1-next.27`; the React sample uses matching Webex.
+The existing widget and custom-element names, attributes, and callbacks stay the
+same. Station Login owns the default recovery display; custom hosts can observe
+the store. See the two consumer guides in `docs/beta/` and the owning module specs.

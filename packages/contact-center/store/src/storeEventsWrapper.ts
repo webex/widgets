@@ -203,6 +203,12 @@ class StoreWrapper implements IStoreWrapper {
   get isAgentLoggedIn() {
     return this.store.isAgentLoggedIn;
   }
+  get regionRecoveryState() {
+    return this.store.regionRecoveryState;
+  }
+  get isRecoveryBlocking() {
+    return this.store.isRecoveryBlocking;
+  }
   get taskList() {
     return this.store.taskList;
   }
@@ -1996,6 +2002,9 @@ class StoreWrapper implements IStoreWrapper {
       method: 'handleMultiLoginCloseSession',
     });
     if (data && typeof data === 'object' && data.type === 'AgentMultiLoginCloseSession') {
+      runInAction(() => {
+        this.store.regionRecoveryState = undefined;
+      });
       if (data.agentSessionId && data.agentSessionId === this.store.wellnessAgentSessionId) {
         this.resetWellnessSession();
       }
@@ -2261,6 +2270,7 @@ class StoreWrapper implements IStoreWrapper {
     });
     runInAction(() => {
       this.setIsAgentLoggedIn(false);
+      this.store.regionRecoveryState = undefined;
       this.setDeviceType('AGENT_DN');
       this.setDialNumber('');
       this.setCurrentTask(null);
@@ -2368,6 +2378,12 @@ class StoreWrapper implements IStoreWrapper {
           if (event === CC_EVENTS.AGENT_RELOGIN_SUCCESS) {
             this.setAgentProfile(payload);
             this.setTeamId(payload.teamId);
+            if (this.store.isRecoveryBlocking) {
+              this.setIsAgentLoggedIn(true);
+              this.setCurrentState(payload.auxCodeId?.trim() || DEFAULT_CODE);
+              this.setLastStateChangeTimestamp(payload.lastStateChangeTimestamp);
+              this.setLastIdleCodeChangeTimestamp(payload.lastIdleCodeChangeTimestamp);
+            }
             this.captureWellnessSession(payload);
           }
         });

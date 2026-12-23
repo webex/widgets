@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import {fireEvent, render} from '@testing-library/react';
+import {fireEvent, render, waitFor} from '@testing-library/react';
 import {LoginOptions} from '@webex/cc-store';
 import StationLoginComponent from '../../../src/components/StationLogin/station-login';
 import {StationLoginLabels, SignInErrors} from '../../../src/components/StationLogin/constants';
@@ -90,6 +90,89 @@ describe('Station Login Component', () => {
     saveLoginOptions: jest.fn(),
     saveError: undefined,
   };
+
+  it('shows the Agent Desktop recovery overlay with Momentum components', async () => {
+    const {getByRole, getByTestId, queryByTestId, container, rerender} = render(
+      <StationLoginComponent {...props} regionRecoveryState={{status: 'recovering', reason: 'region-switch'}} />
+    );
+    const overlay = getByTestId('region-recovery-status');
+    await waitFor(() => expect(overlay).toHaveAttribute('visible'));
+    expect(getByRole('alertdialog')).toHaveAttribute('aria-busy', 'true');
+    expect(overlay.tagName).toBe('MDC-DIALOG');
+    expect(overlay).toHaveAttribute('size', 'fullscreen');
+    expect(container).toContainElement(overlay);
+    expect(overlay.querySelector('mdc-spinner')).toBeInTheDocument();
+    [
+      StationLoginLabels.RECOVERING_TITLE,
+      StationLoginLabels.RECOVERING_DESCRIPTION,
+      StationLoginLabels.RECOVERING_NOTE,
+      StationLoginLabels.RECOVERING_STAY,
+    ].forEach((text) => expect(overlay).toHaveTextContent(text));
+    expect(overlay.querySelectorAll('mdc-text')).toHaveLength(4);
+    expect(overlay.querySelector('mdc-button')).not.toBeInTheDocument();
+    fireEvent.keyDown(overlay, {key: 'Escape'});
+    await waitFor(() => expect(overlay).toHaveAttribute('visible'));
+    expect(queryByTestId('login-option-select')).not.toBeInTheDocument();
+    expect(props.login).not.toHaveBeenCalled();
+
+    rerender(<StationLoginComponent {...props} regionRecoveryState={{status: 'ready', reason: 'region-switch'}} />);
+    expect(queryByTestId('region-recovery-status')).not.toBeInTheDocument();
+    expect(getByTestId('login-option-select')).toBeInTheDocument();
+  });
+
+  it('uses the existing station form when the SDK requires station login', () => {
+    const {getByRole, getByTestId} = render(
+      <StationLoginComponent
+        {...props}
+        regionRecoveryState={{status: 'stationLoginRequired', reason: 'region-switch'}}
+      />
+    );
+    expect(getByRole('status')).toHaveTextContent(StationLoginLabels.STATION_LOGIN_REQUIRED);
+    expect(getByTestId('login-option-select')).toBeInTheDocument();
+  });
+
+  it('retries only after the agent chooses to reconnect', () => {
+    const retry = jest.fn();
+    const {getByText} = render(
+      <StationLoginComponent
+        {...props}
+        onRecoveryRetry={retry}
+        regionRecoveryState={{status: 'unavailable', reason: 'recovery-failed'}}
+      />
+    );
+    expect(retry).not.toHaveBeenCalled();
+    fireEvent.click(getByText(StationLoginLabels.RETRY_CONNECTION));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses application sign-out for terminal authentication failures', () => {
+    const retry = jest.fn();
+    const signOut = jest.fn();
+    const {getByText} = render(
+      <StationLoginComponent
+        {...props}
+        onRecoveryRetry={retry}
+        onCCSignOut={signOut}
+        regionRecoveryState={{status: 'unavailable', reason: 'authentication-failed'}}
+      />
+    );
+    fireEvent.click(getByText(StationLoginLabels.SIGN_OUT));
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(retry).not.toHaveBeenCalled();
+  });
+
+  it('shows authentication guidance without a dead action when the host owns sign-in', () => {
+    const {queryByRole, getByText} = render(
+      <StationLoginComponent
+        {...props}
+        onCCSignOut={undefined}
+        regionRecoveryState={{status: 'unavailable', reason: 'authentication-failed'}}
+      />
+    );
+    expect(getByText(StationLoginLabels.AUTHENTICATION_REQUIRED)).toBeInTheDocument();
+    expect(queryByRole('button')).not.toBeInTheDocument();
+    expect(queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
 
   // Mock all utility functions
   const mockHandleLoginOptionChanged = jest.fn();

@@ -28,7 +28,8 @@ const TaskListInternal: React.FunctionComponent<TaskListProps> = observer(
   }
 );
 
-const TaskList: React.FunctionComponent<TaskListProps> = (props) => {
+const TaskList: React.FunctionComponent<TaskListProps> = observer((props) => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -39,6 +40,6 @@ const TaskList: React.FunctionComponent<TaskListProps> = (props) => {
       <TaskListInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {TaskList};

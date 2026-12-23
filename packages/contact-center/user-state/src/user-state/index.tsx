@@ -55,7 +55,9 @@ const UserStateInternal: React.FunctionComponent<IUserStateProps> = observer(({o
   return <UserStateComponent {...props} />;
 });
 
-const UserState: React.FunctionComponent<IUserStateProps> = (props) => {
+const UserState: React.FunctionComponent<IUserStateProps> = observer((props) => {
+  const autoAvailable = store.regionRecoveryState?.autoAvailable;
+  if (store.isRecoveryBlocking || autoAvailable === 'waitingForVoice' || autoAvailable === 'requesting') return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -66,6 +68,6 @@ const UserState: React.FunctionComponent<IUserStateProps> = (props) => {
       <UserStateInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {UserState};

@@ -51,7 +51,8 @@ const DigitalChannelsInternal: React.FunctionComponent = observer(() => {
   );
 });
 
-const DigitalChannels: React.FunctionComponent = () => {
+const DigitalChannels: React.FunctionComponent = observer(() => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -62,6 +63,6 @@ const DigitalChannels: React.FunctionComponent = () => {
       <DigitalChannelsInternal />
     </ErrorBoundary>
   );
-};
+});
 
 export {DigitalChannels};

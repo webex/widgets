@@ -73,7 +73,8 @@ const CallControlInternal: React.FunctionComponent<CallControlProps> = observer(
   }
 );
 
-const CallControl: React.FunctionComponent<CallControlProps> = (props) => {
+const CallControl: React.FunctionComponent<CallControlProps> = observer((props) => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -84,6 +85,6 @@ const CallControl: React.FunctionComponent<CallControlProps> = (props) => {
       <CallControlInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {CallControl};

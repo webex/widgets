@@ -19,7 +19,8 @@ const OutdialCallInternal: React.FunctionComponent<OutdialProps> = observer((pro
   return <OutdialCallComponent {...resultProps} />;
 });
 
-const OutdialCall: React.FunctionComponent<OutdialProps> = (props) => {
+const OutdialCall: React.FunctionComponent<OutdialProps> = observer((props) => {
+  if (store.isRecoveryBlocking) return null;
   return (
     <ErrorBoundary
       fallbackRender={() => <></>}
@@ -30,6 +31,6 @@ const OutdialCall: React.FunctionComponent<OutdialProps> = (props) => {
       <OutdialCallInternal {...props} />
     </ErrorBoundary>
   );
-};
+});
 
 export {OutdialCall};

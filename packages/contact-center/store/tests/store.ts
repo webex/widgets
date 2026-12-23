@@ -15,6 +15,7 @@ jest.mock('mobx', () => ({
 }));
 
 jest.mock('@webex/contact-center', () => ({
+  REGION_RECOVERY_EVENTS: {STATE_CHANGE: 'region:stateChange'},
   init: jest.fn(() => ({
     once: jest.fn((event, callback) => {
       if (event === 'ready' && mockShouldCallback) {
@@ -22,6 +23,8 @@ jest.mock('@webex/contact-center', () => ({
       }
     }),
     cc: {
+      on: jest.fn(),
+      off: jest.fn(),
       register: jest.fn().mockResolvedValue(mockProfile),
       LoggerProxy: {
         error: jest.fn(),
@@ -74,6 +77,7 @@ describe('Store', () => {
     expect(makeAutoObservable).toHaveBeenCalledWith(storeInstance, {
       cc: expect.any(Function),
       aiSummaries: expect.any(Function),
+      regionRecoveryState: expect.any(Function),
     });
   });
 

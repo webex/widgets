@@ -161,3 +161,14 @@ Add rows here if a WS6 spec is later published for this component.
 | WS6 artifact | Relevance to this repo | Link |
 |---|---|---|
 | _none_ | — | — |
+
+## Multi-region recovery integration
+
+The existing Store → SDK boundary consumes `region:stateChange` before
+registration. A single observable snapshot drives the existing widget observers;
+Station Login presents recovery and action-required states, while action widgets
+pause their internals until readiness. SDK task events still supply task removal
+and replacement. SDK connection discovery, retry schedules, station restoration,
+and automatic Available remain in the SDK. This feature adds no widget-side
+recovery coordinator or transport abstraction. Consumer guidance:
+`docs/beta/Webex_Contact_Center_Widgets_Multi_Region_Recovery_Beta.md`.

@@ -125,3 +125,47 @@ mdc-input {
 .error-text-color {
   color: var(--color-theme-text-error-normal, #ab0a15);
 }
+
+.region-recovery-overlay {
+  --mdc-dialog-primary-background-color: transparent;
+  --mdc-dialog-backdrop-color: color-mix(
+    in srgb,
+    var(--mds-color-theme-background-solid-primary-normal, #fff) 90%,
+    transparent
+  );
+
+  position: fixed;
+  inset: 0;
+  transform: none;
+  filter: none;
+
+  &::part(dialog-close-btn) {
+    display: none;
+  }
+
+  .region-recovery-content {
+    max-width: 39rem;
+    text-align: center;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .region-recovery-spinner {
+    --mdc-spinner-size: 3.75rem;
+    --mdc-spinner-default-color: var(--mds-color-theme-text-primary-normal);
+
+    margin: 0 auto;
+  }
+
+  .region-recovery-title {
+    color: var(--mds-color-theme-text-primary-normal);
+    margin: 1rem 0 0.5rem;
+  }
+
+  .region-recovery-message {
+    color: var(--mds-color-theme-text-secondary-normal);
+    margin: 0 0 0.5rem;
+  }
+}

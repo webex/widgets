@@ -718,3 +718,21 @@ connection, then try reconnecting.`), and `Reconnect` action. Retry is delegated
 optional host callback; reconnect failures use safe generic copy. Evidence:
 `src/components/UserState/user-state.tsx`, `user-state.types.ts`, and
 `tests/components/UserState/user-state.tsx`.
+
+## Multi-region recovery presentation
+
+Station Login accepts optional `regionRecoveryState`, `onRecoveryRetry`, and
+`isRecoveryRetrying` presentation props. Recovery uses a viewport-wide Momentum
+Dialog inside the host's Momentum theme provider, following the existing E911
+Dialog pattern. Momentum manages the backdrop and keyboard focus. The centered
+Spinner and Text use Agent Desktop's four English messages, 60px spinner, 624px content width, and translucent theme background. The recovery
+overlay has no dismiss action; it closes when the SDK reports a new status.
+Terminal `unavailable` guidance and its retry/sign-out action render inline, so
+host authentication remains accessible. For `stationLoginRequired`, it shows the
+existing station form with guidance. A terminal authentication
+failure offers the existing application sign-out callback when supplied. It never
+renders a retry or sign-out button without an action callback. SDK behavior stays
+in the store and widget layers. Existing default rendering is unchanged.
+
+Source: `src/components/StationLogin/station-login.tsx` and its co-located types
+and constants. Verification: `tests/components/StationLogin/station-login.tsx`.

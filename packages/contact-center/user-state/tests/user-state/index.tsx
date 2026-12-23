@@ -46,12 +46,22 @@ jest.mock('@webex/cc-store', () => {
 });
 
 const mutableStore = store as unknown as {
+  isRecoveryBlocking: boolean;
+  regionRecoveryState?: {autoAvailable?: string};
   currentState: string;
   wellbeingBreakIdleCode?: {id: string; name: string; isSystem: boolean; isDefault: boolean};
   wellnessIdleCodeLookupPending: boolean;
 };
 
 describe('UserState Component', () => {
+  it.each(['waitingForVoice', 'requesting'])('waits for SDK automatic Available while it is %s', (autoAvailable) => {
+    const hook = jest.spyOn(helper, 'useUserState');
+    mutableStore.regionRecoveryState = {autoAvailable};
+    const {container} = render(<UserState />);
+    expect(container).toBeEmptyDOMElement();
+    expect(hook).not.toHaveBeenCalled();
+    mutableStore.regionRecoveryState = undefined;
+  });
   let workerMock;
   const onStateChange = jest.fn();
 

@@ -1,5 +1,6 @@
 import {makeAutoObservable, observable, runInAction} from 'mobx';
-import Webex, {ITask} from '@webex/contact-center';
+import Webex, {ITask, REGION_RECOVERY_EVENTS} from '@webex/contact-center';
+import type {RegionRecoveryState} from '@webex/contact-center';
 import {
   IContactCenter,
   Profile,
@@ -23,6 +24,7 @@ import {getFeatureFlags} from './util';
 
 class Store implements IStore {
   private static instance: Store;
+  regionRecoveryState: RegionRecoveryState | undefined = undefined;
   teams: Team[] = [];
   loginOptions: string[] = [];
   cc: IContactCenter;
@@ -83,8 +85,20 @@ class Store implements IStore {
     makeAutoObservable(this, {
       cc: observable.ref,
       aiSummaries: observable.ref,
+      regionRecoveryState: observable.ref,
     });
   }
+
+  get isRecoveryBlocking(): boolean {
+    return Boolean(this.regionRecoveryState && this.regionRecoveryState.status !== 'ready');
+  }
+
+  private handleRegionRecoveryStateChange = (state: RegionRecoveryState): void => {
+    runInAction(() => {
+      this.regionRecoveryState = state;
+      if (state.status === 'stationLoginRequired') this.isAgentLoggedIn = false;
+    });
+  };
 
   public static getInstance(): Store {
     if (!Store.instance) {
@@ -98,7 +112,12 @@ class Store implements IStore {
 
   registerCC(webex?: WithWebex['webex']): Promise<void> {
     if (webex) {
-      if (this.cc !== webex.cc) this.aiSummaries = {};
+      if (this.cc !== webex.cc) {
+        this.cc?.off(REGION_RECOVERY_EVENTS.STATE_CHANGE, this.handleRegionRecoveryStateChange);
+        this.aiSummaries = {};
+        this.regionRecoveryState = undefined;
+        webex.cc.on(REGION_RECOVERY_EVENTS.STATE_CHANGE, this.handleRegionRecoveryStateChange);
+      }
       this.cc = webex.cc;
     }
 
@@ -127,6 +146,7 @@ class Store implements IStore {
             ? response.agentSessionId
             : '';
         runInAction(() => {
+          if (this.regionRecoveryState?.status === 'unavailable') this.regionRecoveryState = undefined;
           // Silent session restoration can omit orgId and the relogin event.
           this.agentProfile.orgId = response.orgId || webex?.credentials?.getOrgId() || this.agentProfile.orgId;
           this.agentProfile.agentSessionId = registeredSessionId || undefined;

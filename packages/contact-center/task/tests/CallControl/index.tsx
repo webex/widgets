@@ -13,6 +13,17 @@ const onWrapUpCb = jest.fn();
 const onRecordingToggleCb = jest.fn();
 
 describe('CallControl Component', () => {
+  it.each(['recovering', 'stationLoginRequired', 'unavailable'] as const)(
+    'pauses call controls and their hooks while recovery is %s',
+    (status) => {
+      const hook = jest.spyOn(helper, 'useCallControl');
+      store.store.regionRecoveryState = {status, reason: 'region-switch'};
+      const {container} = render(<CallControl />);
+      expect(container).toBeEmptyDOMElement();
+      expect(hook).not.toHaveBeenCalled();
+      store.store.regionRecoveryState = undefined;
+    }
+  );
   beforeEach(() => {
     jest.clearAllMocks();
     // Suppress console.error for error boundary tests

@@ -763,6 +763,7 @@ function App() {
                     {store.isAgentLoggedIn && (
                       <Button
                         id="logoutAgent"
+                        disabled={store.isRecoveryBlocking}
                         onClick={stationLogout}
                         color="positive"
                         className="stationLogoutButtonClass"
