@@ -95,6 +95,13 @@ Archive links and paths outside `package/` are rejected before extraction.
 
 ## Known regression
 
+Parcel `2.16.4` uses `@mischnic/json-sourcemap@0.1.1`, which requests an undefined `json` dialect.
+Lezer `1.4.14` rejects that request with `Undefined dialect json specified` before Parcel builds
+the consumer. The fixture overrides `@lezer/lr` to `1.4.13` so both `npm ci` and the candidate
+archive install keep the compatible parser. Keep this override until the Parcel dependency is
+fixed and all five consumer builds and browser checks pass without it.
+See [Parcel issue #10422](https://github.com/parcel-bundler/parcel/issues/10422).
+
 Momentum UI `26.201.9` emits a `::part(icon) path` selector from `MeetingRowContent.style.scss`
 that Vite and Parcel reject. The fork run at `fbfb39d1` passed Webpack, Rollup, and esbuild but failed
 those two builds. Sampled later versions contain the same Sass block. Version `26.214.0` also
