@@ -46,6 +46,7 @@
     "packageExports": true
   },
   "overrides": {
+    "@lezer/lr": "1.4.13",
     "@momentum-design/components": {
       ".": "0.133.23",
       "@momentum-design/animations": "0.4.3",
