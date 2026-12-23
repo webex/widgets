@@ -66,6 +66,8 @@ tests/
 |---|---|---|---|---|---|---|
 | `cc-widgets.UserState` | SDK (React export) | `UserState` React component; props `onStateChange?: (state: IdleCode \| ICustomState) => void`, `onVoiceReconnect?: () => void \| Promise<void>` | Render agent state, recover from sustained browser voice loss, and delegate retry to the host | additive optional callback | `packages/contact-center/user-state/src/index.ts`, props in `src/user-state.types.ts` | `../../../../ai-docs/CONTRACTS.md` |
 | `cc-widgets.UserState` (custom element) | event | custom element `widget-cc-user-state`; `onStateChange` and `onVoiceReconnect` exposed as function props by r2wc | Mount the widget as a Web Component in a non-React host | additive function prop; tag name remains stable | `packages/contact-center/cc-widgets/src/wc.ts` (`WebUserState`) | `../../../../ai-docs/CONTRACTS.md` |
+| `cc-widgets.GranularAgentState` | SDK (React export) | `GranularAgentState` React component; prop `onStateChange?: (idleCode: IdleCode, channelTypes: ChannelType[]) => void` | Per-channel (granular) agent state for agents whose profile has Manage Channel Availability | additive; V1 `UserState` unchanged | `packages/contact-center/user-state/src/granular-agent-state/index.tsx` | `../../../../ai-docs/CONTRACTS.md` |
+| `cc-widgets.GranularAgentState` (custom element) | event | custom element `widget-cc-granular-agent-state`; `onStateChange` function prop | Mount the granular widget as a Web Component | additive | `packages/contact-center/cc-widgets/src/wc.ts` (`WebGranularAgentState`) | `../../../../ai-docs/CONTRACTS.md` |
 
 Compatibility notes:
 - `onStateChange` is invoked with an `IdleCode` (the matching idle code for `currentState`) or an `ICustomState` (when the store holds a `customState` with a `developerName`). Changing which object is passed is a breaking change for consumers.
@@ -347,6 +349,64 @@ state, keeps the recovery dialog open with neutral (non-Idle) copy so the host-p
 `onVoiceReconnect` action remains reachable, and reports a user-safe inline failure via `stateChangeError`.
 Evidence: `src/helper.ts`, `src/user-state/index.tsx`,
 `cc-components/src/components/UserState/user-state.tsx`, and `cc-widgets/src/wc.ts`.
+
+## Granular agent state addendum (WXCC-15791)
+
+`GranularAgentState` is the public widget for a station session that already has per-channel state
+(`store.isGranularAgentStateActive`). `store.manageChannelAvailability` is the profile flag for the
+next station login; a restored session keeps the version it was logged in with, so the two can
+differ until the agent logs in again. `UserState` and `useUserState` are unchanged and remain the
+widget for a V1 session. Hosts choose one:
+
+```tsx
+store.isGranularAgentStateActive ? <GranularAgentState onStateChange={cb} /> : <UserState onStateChange={cb} />
+```
+
+- **Gate:** renders nothing until `store.isGranularAgentStateActive` (a per-channel map has been
+  received), so the hook and its timer never run for V1 sessions.
+- **Data:** `store.channelStates`, set from the `agent:stationLoginSuccess` / `agent:reloginSuccess`
+  payloads and replaced from each per-channel `agent:stateChangeSuccess` (`data.channelStates`).
+  V1 sessions still update through `agent:stateChange`; that event has no `channelStates`.
+- **Requests:** `cc.setAgentState({state, auxCodeId, agentId, lastStateChangeReason: '', channelType})`
+  with only the channels not already in the requested state. "Set as Available" includes every
+  channel that is not already Available (including Engaged, Reserved and WrapUp), matching desktop.
+  An idle reason targets all channels. Manage Channel Availability sends the Available channels
+  first, then the Idle channels with the most recently changed selectable idle code (latest
+  `lastIdleCodeChangeTimestamp`, else `stateChangeTimestamp`; display order breaks ties), else the
+  default idle code. A second request is ignored while the first promise is in flight, and the menu
+  actions are disabled.
+- **UI:** pill (primary channel = first of Voice, Chat, Email, Social; `idle-code time/total idle time`
+  when the idle code changed), hover preview, menu (search, set all Available, Manage Channel
+  Availability, idle reasons), and the Manage Channel Availability panel. Presentational components
+  live in `cc-components/src/components/GranularAgentState/`.
+- **Capacity `(x/y)`:** each hover preview row of a busy digital channel shows slots in use out of
+  all slots, for example `Email : Engaged (2/5)`. The numbers come from the channel's
+  `availableChannelCount`, `totalChannelCount`, `manuallyAssignedChannelCount` and
+  `totalManuallyAssignedChannelCount`, with the desktop's formula (`getChannelCapacity`). Like the desktop, it is
+  hidden for Voice, Idle (RONA included), Available and pending Idle (`shouldShowCapacity`). It is
+  not shown in the pill or in Manage Channel Availability.
+- **Timers:** a channel with no `stateChangeTimestamp` (the SDK's fresh-login seed) uses a
+  captured session-login baseline so the pill and preview do not stay at 00:00. The hook snapshots
+  the store `lastStateChangeTimestamp` once when the granular session begins and reuses it as the
+  fallback; it is not re-read on later changes, so moving one channel does not reset the timers of
+  untouched channels (which carry no timestamp of their own). The baseline resets when the session
+  ends (channel states cleared).
+- **Errors:** a rejected request logs the error and shows an inline alert; channel state is not
+  changed locally. `setAgentState` resolves on the first channel, so a later `agent:stateChangeFailed`
+  for a channel in that request also shows the alert. `onStateChange` is called with the chosen idle
+  code (or the Available code) and the channels that request targeted when the promise resolves; a
+  mixed Manage Channel Availability change fires it once per Available/Idle group.
+- **Overlapping requests:** because `setAgentState` resolves on the first channel, the agent can
+  start another selection while earlier channels from a prior request are still settling. Each
+  request keeps, per pending channel, the state it asked that channel to reach; a new request is
+  filtered against the stored state overlaid with these outstanding targets (newest wins). So a
+  channel still in transit toward a now-superseded state is re-sent to honour the latest pick
+  rather than being skipped as a no-op, and a repeated identical selection is correctly deduped.
+- **Consumer responsibility:** the widget ignores a second request while the first promise is in
+  flight. V1-only behaviours (browser-voice-loss forced idle, wellness) are not part of this widget.
+
+Evidence: `src/helper.ts` (`useGranularAgentState`), `src/granular-agent-state/index.tsx`,
+`cc-components/src/components/GranularAgentState/`, `cc-widgets/src/wc.ts`.
 
 ## Traceability
 - Repo architecture: `../../../../ai-docs/ARCHITECTURE.md` · Registry: `../../../../ai-docs/SPEC_INDEX.md` · Contracts: `../../../../ai-docs/CONTRACTS.md`
