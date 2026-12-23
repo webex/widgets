@@ -21,6 +21,8 @@ import {
 
 import {getFeatureFlags} from './util';
 
+type CatalogInitError = {stage: string; statusCode?: number};
+
 class Store implements IStore {
   private static instance: Store;
   teams: Team[] = [];
@@ -274,23 +276,44 @@ class Store implements IStore {
       return this.registerCC(options.webex);
     }
     return new Promise((resolve, reject) => {
+      let readyTimedOut = false;
       const timer = setTimeout(() => {
+        readyTimedOut = true;
         reject(new Error('Webex SDK failed to initialize'));
       }, 6000);
 
       try {
+        const services = options.webexConfig?.services as Record<string, unknown> | undefined;
         //@ts-expect-error  To be fixed in SDK - https://jira-eng-sjc12.cisco.com/jira/browse/CAI-6762
         const webex = Webex.init({
-          config: options.webexConfig,
+          config: {
+            ...options.webexConfig,
+            services: {
+              waitForCatalogInit: true,
+              catalogInitTimeout: 4500,
+              ...services,
+            },
+          },
           credentials: {
             access_token: options.access_token,
           },
         });
 
         webex.once('ready', () => {
+          if (readyTimedOut) return;
+
+          clearTimeout(timer);
+          // SDK releases before the startup catalog result was added omit this field.
+          const startup = webex as {internal?: {services?: {catalogInitError?: CatalogInitError}}};
+          const catalogError = startup.internal?.services?.catalogInitError;
+          if (catalogError?.stage === 'postauth' && catalogError.statusCode === 401) {
+            const reason = 'invalid_access_token';
+            reject(Object.assign(new Error(reason), {reason, statusCode: 401}));
+            return;
+          }
+
           try {
             setupEventListeners(webex.cc);
-            clearTimeout(timer);
             this.registerCC(webex)
               .then(() => {
                 this.logger.log('CC-Widgets: Store init(): store initialization complete', {
@@ -307,7 +330,6 @@ class Store implements IStore {
                 reject(error);
               });
           } catch (error) {
-            clearTimeout(timer);
             if (this.logger) {
               this.logger.error(`CC-Widgets: Store init(): setupEventListeners failed - ${error}`, {
                 module: 'cc-store#store.ts',

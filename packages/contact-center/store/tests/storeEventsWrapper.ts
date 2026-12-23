@@ -858,6 +858,23 @@ describe('storeEventsWrapper', () => {
       expect(wrappedError.message).toBe('Store initialization failed: init failed as string');
     });
 
+    it('forwards a startup 401 to the host before Contact Center metrics are available', async () => {
+      const error = Object.assign(new Error('invalid_access_token'), {reason: 'invalid_access_token', statusCode: 401});
+      const onError = jest.fn();
+      const {cc} = storeWrapper['store'];
+      storeWrapper['store'].cc = undefined;
+      storeWrapper['store'].init = jest.fn().mockRejectedValue(error);
+      storeWrapper.setOnError(onError);
+
+      try {
+        await expect(storeWrapper.init({webexConfig: {}, access_token: 'fake_token'})).rejects.toBe(error);
+        expect(onError).toHaveBeenCalledWith('Store', error);
+      } finally {
+        storeWrapper['store'].cc = cc;
+        storeWrapper.onErrorCallback = undefined;
+      }
+    });
+
     it('should handle task assignment and call onTaskAssigned callback', () => {
       const mockTaskAssignedCallback = jest.fn();
       storeWrapper.setTaskAssigned(mockTaskAssignedCallback);
