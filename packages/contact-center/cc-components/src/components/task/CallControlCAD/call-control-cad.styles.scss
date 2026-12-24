@@ -80,13 +80,6 @@
   z-index: 10;
 }
 
-.dot {
-  color: var(--mds-color-theme-inverted-outline-button-normal);
-  font-size: 0.875rem;
-  display: inline;
-  filter: brightness(0.1);
-}
-
 .caller-info {
   display: flex;
   align-items: flex-start;
@@ -166,6 +159,11 @@
   align-items: center;
   gap: 0.25rem;
   flex-wrap: nowrap;
+
+  .call-status-separator {
+    color: var(--mds-color-theme-outline-primary-normal);
+    font-size: 0.875rem;
+  }
 }
 
 .call-icon-background {

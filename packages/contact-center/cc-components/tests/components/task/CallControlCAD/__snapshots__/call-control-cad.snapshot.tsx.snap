@@ -1018,7 +1018,8 @@ exports[`CallControlCADComponent Snapshots should render basic call states and m
           class="call-status"
         >
           <span
-            class="dot"
+            aria-hidden="true"
+            class="call-status-separator"
           >
             •
           </span>

@@ -268,6 +268,8 @@ describe('CallControlCADComponent', () => {
     const consultProps = {
       ...defaultProps,
       consultAgentName: 'Consult Agent',
+      isHeld: true,
+      holdTime: 65,
       controls: createMockTaskUIControls({
         main: {endConsult: enabledControl},
         consult: {
@@ -283,6 +285,12 @@ describe('CallControlCADComponent', () => {
     const consultScreen = render(<CallControlCADComponent {...consultProps} />);
     const consultContainer = consultScreen.container.querySelector('.call-control-consult-container');
     expect(consultContainer).toBeInTheDocument();
+    expect(consultScreen.getByText('On hold - 01:05')).toBeInTheDocument();
+    expect(consultScreen.getByText('•')).toHaveAttribute('aria-hidden', 'true');
+
+    consultScreen.rerender(<CallControlCADComponent {...consultProps} isHeld={false} />);
+    expect(consultScreen.queryByText(/On hold/)).not.toBeInTheDocument();
+    expect(consultScreen.queryByText('•')).not.toBeInTheDocument();
     consultScreen.unmount();
 
     // Test that consultation is hidden for non-telephony
